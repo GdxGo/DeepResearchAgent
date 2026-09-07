@@ -1,0 +1,4 @@
+{"id":"framework-comparison-001","category":"comparison","question":"Compare LangGraph and Pydantic AI for building a stateful production research agent.","required_topics":["state management","structured output","testing","deployment"]}
+{"id":"project-license-001","category":"fresh_fact","question":"What license does the current LangGraph repository use, according to its official repository?","required_topics":["license","official source"]}
+{"id":"agent-evaluation-001","category":"multi_hop","question":"Explain how trajectory evaluation differs from final-answer evaluation for tool-using agents.","required_topics":["trajectory","final answer","failure diagnosis"]}
+
