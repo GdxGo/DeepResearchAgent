@@ -1,4 +1,8 @@
 {"id":"framework-comparison-001","category":"comparison","question":"Compare LangGraph and Pydantic AI for building a stateful production research agent.","required_topics":["state management","structured output","testing","deployment"]}
 {"id":"project-license-001","category":"fresh_fact","question":"What license does the current LangGraph repository use, according to its official repository?","required_topics":["license","official source"]}
 {"id":"agent-evaluation-001","category":"multi_hop","question":"Explain how trajectory evaluation differs from final-answer evaluation for tool-using agents.","required_topics":["trajectory","final answer","failure diagnosis"]}
-
+{"id":"research-loop-001","category":"architecture","question":"Explain why a deep research agent separates planning, evidence collection, gap analysis, synthesis, and citation verification.","required_topics":["planning","evidence","gap analysis","citation verification"]}
+{"id":"citation-quality-001","category":"citation","question":"Explain citation correctness and citation completeness, and why a research agent should measure both.","required_topics":["citation correctness","citation completeness","supported claims"]}
+{"id":"agent-safety-001","category":"safety","question":"Describe practical defenses against prompt injection and SSRF in a web research agent.","required_topics":["prompt injection","SSRF","untrusted content","network"]}
+{"id":"agent-reliability-001","category":"reliability","question":"Explain how execution budgets, retries, graceful degradation, and traces improve research-agent reliability.","required_topics":["budgets","retries","graceful degradation","traces"]}
+{"id":"retrieval-quality-001","category":"retrieval","question":"Explain how source authority, source diversity, deduplication, and content extraction affect research quality.","required_topics":["source authority","source diversity","deduplication","content extraction"]}

@@ -2,14 +2,36 @@
 
 import asyncio
 import json
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+import aiosqlite
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+
 from deep_research_agent.config import Settings
+from deep_research_agent.evidence import build_claim_evidence
 from deep_research_agent.fetcher import SafePageFetcher
 from deep_research_agent.graph import DeepResearchGraph, ResearchState
-from deep_research_agent.model_gateway import OpenAICompatibleResearchModel
-from deep_research_agent.models import ResearchReport, ResearchRequest
+from deep_research_agent.model_gateway import (
+    ModelStageLimits,
+    OpenAICompatibleResearchModel,
+)
+from deep_research_agent.models import (
+    CLAIM_EVIDENCE_METHOD,
+    CitationAssessment,
+    CitationIssue,
+    GapAnalysis,
+    ResearchPlan,
+    ResearchReport,
+    ResearchRequest,
+    RunMetrics,
+    SourceRecord,
+    TokenUsage,
+    TraceEvent,
+)
 from deep_research_agent.search import TavilySearchProvider
 
 
@@ -17,19 +39,69 @@ class ConfigurationError(RuntimeError):
     """Raised when credentials required for a real research run are missing."""
 
 
+def checkpoint_serializer() -> JsonPlusSerializer:
+    """Create the local-checkpoint serializer with an explicit project allowlist."""
+
+    return JsonPlusSerializer(
+        pickle_fallback=True,
+        allowed_msgpack_modules=[
+            CitationAssessment,
+            CitationIssue,
+            GapAnalysis,
+            ResearchPlan,
+            SourceRecord,
+            TokenUsage,
+            TraceEvent,
+        ],
+    )
+
+
 class ResearchService:
     """Run research graphs and persist their externally useful result."""
 
-    def __init__(self, graph: DeepResearchGraph, *, run_directory: Path) -> None:
+    def __init__(
+        self,
+        graph: DeepResearchGraph,
+        *,
+        run_directory: Path,
+        search_credits_per_query: int = 2,
+        input_cost_per_million_tokens_usd: float = 0.0,
+        output_cost_per_million_tokens_usd: float = 0.0,
+        checkpoint_connection: aiosqlite.Connection | None = None,
+    ) -> None:
         self._graph = graph
         self._run_directory = run_directory
+        self._search_credits_per_query = search_credits_per_query
+        self._input_cost_per_million_tokens_usd = input_cost_per_million_tokens_usd
+        self._output_cost_per_million_tokens_usd = output_cost_per_million_tokens_usd
+        self._checkpoint_connection = checkpoint_connection
 
-    async def run(self, request: ResearchRequest) -> ResearchReport:
-        run_id = uuid4().hex
+    @property
+    def supports_resume(self) -> bool:
+        return self._checkpoint_connection is not None
+
+    async def run(
+        self,
+        request: ResearchRequest,
+        *,
+        run_id: str | None = None,
+        resume: bool = False,
+        progress_callback: Callable[[str], Awaitable[None]] | None = None,
+    ) -> ResearchReport:
+        run_id = run_id or uuid4().hex
+        started_at = datetime.now(UTC)
+        config = {"configurable": {"thread_id": run_id}}
         initial_state: ResearchState = {
+            "run_id": run_id,
+            "started_at": started_at,
             "question": request.question,
+            "profile": request.profile,
             "max_iterations": request.max_iterations,
             "max_results_per_query": request.max_results_per_query,
+            "max_search_queries": request.max_search_queries,
+            "max_total_sources": request.max_total_sources,
+            "max_model_calls": request.max_model_calls,
+            "max_elapsed_seconds": request.max_elapsed_seconds,
             "iteration": 0,
             "plan": None,
             "pending_queries": [],
@@ -38,11 +110,77 @@ class ResearchService:
             "report_markdown": "",
             "citation_assessment": None,
             "errors": [],
+            "model_calls_used": 0,
+            "search_queries_used": 0,
+            "pages_fetched": 0,
+            "token_usage": TokenUsage(),
+            "trace": [],
         }
-        state = await self._graph.compiled.ainvoke(initial_state)
+        graph_input: ResearchState | None = initial_state
+        if resume:
+            if not self.supports_resume:
+                raise RuntimeError("This service was created without durable checkpoints.")
+            checkpoint = await self._graph.compiled.aget_state(config)
+            if checkpoint.values:
+                # Paused wall-clock time must not consume the run's active soft-time budget.
+                await self._graph.compiled.aupdate_state(config, {"started_at": started_at})
+                graph_input = None
+
+        if progress_callback is None:
+            if self.supports_resume:
+                state = await self._graph.compiled.ainvoke(
+                    graph_input,
+                    config=config,
+                    durability="sync",
+                )
+            else:
+                state = await self._graph.compiled.ainvoke(graph_input)
+        else:
+            async for update in self._graph.compiled.astream(
+                graph_input,
+                config=config,
+                stream_mode="updates",
+                durability="sync",
+            ):
+                for node_name in update:
+                    await progress_callback(node_name)
+            snapshot = await self._graph.compiled.aget_state(config)
+            state = snapshot.values
+
+        elapsed_ms = round((datetime.now(UTC) - started_at).total_seconds() * 1000)
+        token_usage = state["token_usage"]
+        estimated_cost = self._estimate_model_cost(token_usage)
+        metrics = RunMetrics(
+            elapsed_ms=elapsed_ms,
+            model_calls=state["model_calls_used"],
+            search_queries=state["search_queries_used"],
+            search_credits=state["search_queries_used"] * self._search_credits_per_query,
+            pages_fetched=state["pages_fetched"],
+            sources_collected=len(state["sources"]),
+            token_usage=token_usage,
+            estimated_model_cost_usd=estimated_cost,
+            evidence_context_characters=sum(
+                event.evidence_context_characters for event in state["trace"]
+            ),
+            output_token_limit_total=sum(
+                event.output_token_limit for event in state["trace"] if event.category == "model"
+            ),
+            output_token_budget_adherence=all(
+                event.output_token_limit == 0
+                or event.usage.output_tokens <= event.output_token_limit
+                for event in state["trace"]
+                if event.category == "model"
+            ),
+        )
+        claim_evidence, claim_evidence_summary = build_claim_evidence(
+            state["report_markdown"],
+            state["sources"],
+            state["citation_assessment"],
+        )
         report = ResearchReport(
             run_id=run_id,
             question=request.question,
+            profile=request.profile,
             answer_markdown=state["report_markdown"],
             plan=state["plan"],
             sources=state["sources"],
@@ -50,9 +188,21 @@ class ResearchService:
             gap_analysis=state["gap_analysis"],
             citation_assessment=state["citation_assessment"],
             errors=state["errors"],
+            metrics=metrics,
+            trace=state["trace"],
+            claim_evidence=claim_evidence,
+            claim_evidence_summary=claim_evidence_summary,
+            claim_evidence_method=CLAIM_EVIDENCE_METHOD,
         )
         await asyncio.to_thread(self._persist, report)
         return report
+
+    async def close(self) -> None:
+        """Release the optional asynchronous checkpoint database connection."""
+
+        if self._checkpoint_connection is not None:
+            await self._checkpoint_connection.close()
+            self._checkpoint_connection = None
 
     async def load(self, run_id: str) -> ResearchReport | None:
         if not run_id.isalnum():
@@ -61,7 +211,29 @@ class ResearchService:
         if not path.exists():
             return None
         raw = await asyncio.to_thread(path.read_text, encoding="utf-8")
-        return ResearchReport.model_validate_json(raw)
+        report = ResearchReport.model_validate_json(raw)
+        if report.claim_evidence_method != CLAIM_EVIDENCE_METHOD:
+            records, summary = build_claim_evidence(
+                report.answer_markdown,
+                report.sources,
+                report.citation_assessment,
+            )
+            report.claim_evidence = records
+            report.claim_evidence_summary = summary
+            report.claim_evidence_method = CLAIM_EVIDENCE_METHOD
+        return report
+
+    def _estimate_model_cost(self, usage: TokenUsage) -> float | None:
+        if (
+            self._input_cost_per_million_tokens_usd == 0
+            and self._output_cost_per_million_tokens_usd == 0
+        ):
+            return None
+        cost = (
+            usage.input_tokens * self._input_cost_per_million_tokens_usd
+            + usage.output_tokens * self._output_cost_per_million_tokens_usd
+        ) / 1_000_000
+        return round(cost, 8)
 
     def _persist(self, report: ResearchReport) -> None:
         self._run_directory.mkdir(parents=True, exist_ok=True)
@@ -74,7 +246,11 @@ class ResearchService:
         temporary_path.replace(path)
 
 
-def create_service(settings: Settings | None = None) -> ResearchService:
+def create_service(
+    settings: Settings | None = None,
+    *,
+    enable_checkpoints: bool = False,
+) -> ResearchService:
     """Build production dependencies from settings."""
 
     settings = settings or Settings()
@@ -87,6 +263,17 @@ def create_service(settings: Settings | None = None) -> ResearchService:
         api_key=settings.openai_api_key,
         model=settings.openai_model,
         base_url=settings.openai_base_url,
+        stage_limits=ModelStageLimits(
+            plan_output_tokens=settings.plan_max_output_tokens,
+            analysis_output_tokens=settings.analysis_max_output_tokens,
+            report_output_tokens=settings.report_max_output_tokens,
+            verification_output_tokens=settings.verification_max_output_tokens,
+            analysis_evidence_characters=settings.analysis_evidence_characters,
+            report_evidence_characters=settings.report_evidence_characters,
+            verification_evidence_characters=(settings.verification_evidence_characters),
+            per_source_characters=settings.per_source_evidence_characters,
+            reasoning_effort=settings.reasoning_effort,
+        ),
     )
     search = TavilySearchProvider(
         api_key=settings.tavily_api_key,
@@ -96,5 +283,26 @@ def create_service(settings: Settings | None = None) -> ResearchService:
         timeout_seconds=settings.request_timeout_seconds,
         max_characters=settings.max_page_characters,
     )
-    graph = DeepResearchGraph(model=model, search_provider=search, page_fetcher=fetcher)
-    return ResearchService(graph, run_directory=settings.run_directory)
+    checkpoint_connection: aiosqlite.Connection | None = None
+    checkpointer: AsyncSqliteSaver | None = None
+    if enable_checkpoints:
+        settings.checkpoint_database.parent.mkdir(parents=True, exist_ok=True)
+        checkpoint_connection = aiosqlite.connect(str(settings.checkpoint_database))
+        checkpointer = AsyncSqliteSaver(
+            checkpoint_connection,
+            serde=checkpoint_serializer(),
+        )
+    graph = DeepResearchGraph(
+        model=model,
+        search_provider=search,
+        page_fetcher=fetcher,
+        checkpointer=checkpointer,
+    )
+    return ResearchService(
+        graph,
+        run_directory=settings.run_directory,
+        search_credits_per_query=settings.search_credits_per_query,
+        input_cost_per_million_tokens_usd=(settings.input_cost_per_million_tokens_usd),
+        output_cost_per_million_tokens_usd=(settings.output_cost_per_million_tokens_usd),
+        checkpoint_connection=checkpoint_connection,
+    )
