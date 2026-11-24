@@ -33,14 +33,21 @@ contracts, making graph behavior deterministic in unit tests.
 The first plan creates a bounded list of search queries. A research round searches those queries
 in parallel, fetches newly discovered pages with limited concurrency, and deduplicates sources by
 normalized URL. Gap analysis either schedules focused follow-up queries or advances to synthesis.
-Citation verification can schedule one final evidence-repair round while budget remains.
+In `full`, high-severity citation findings can trigger targeted retrieval while the round, search,
+source, model, and soft time budgets allow it. The verifier can suggest a short search query about
+the missing fact, official source, or required version. The graph bounds and deduplicates those
+queries, then uses the new evidence and verification notes to rewrite and recheck the report.
+This path skips another general gap analysis. If retrieval adds no usable source or rewriting
+fails, the previous report and its assessment are kept. Decisions appear in the run trace under
+`citation_repair` and `citation_repair_retrieval`.
 
 ## Execution budgets and trace
 
 Each request limits iterations, search queries, total retained sources, model calls, and elapsed
 time. The elapsed-time limit is soft: after it expires the graph stops scheduling additional
 research but still attempts synthesis and verification so the run produces a useful artifact.
-The model-call router reserves the final two calls for synthesis and citation verification.
+The model-call router reserves three calls for another general research round (analysis,
+synthesis, verification), or two calls after verification for a targeted rewrite and recheck.
 Phase-three profiles reuse the same graph while conditionally bypassing planning, gap analysis, or
 semantic citation verification. This keeps baseline comparisons from drifting into separate code
 paths. Evidence digests use a global per-stage character budget and fair per-source allocation.

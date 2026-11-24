@@ -11,7 +11,7 @@ import re  # 从报告中提取形如 [S1] 的引用标识。
 from collections.abc import Awaitable, Callable  # 描述返回可等待结果的调用接口。
 from datetime import UTC, datetime  # 使用 UTC 时间记录事件并检查整次研究的时间预算。
 from time import perf_counter  # 使用单调性能计时器计算单次操作耗时。
-from typing import Literal, TypedDict, TypeVar  # 定义有限取值、状态字典和泛型返回类型。
+from typing import Literal, NotRequired, TypedDict, TypeVar
 
 import httpx  # 根据传输异常和 HTTP 状态码判断工具调用是否值得重试。
 from langgraph.checkpoint.base import BaseCheckpointSaver  # 可选的工作流检查点存储接口。
@@ -73,6 +73,7 @@ class ResearchState(TypedDict):
     report_markdown: str
     # 最近一次引用核验结果，尚未核验时为 None。
     citation_assessment: CitationAssessment | None
+    repair_status: NotRequired[Literal["evidence_added", "no_evidence", "rewrite_failed"]]
     # 累计错误信息，供最终报告检查降级或失败原因。
     errors: list[str]
     # 已实际尝试的图层模型调用次数，成功和失败均计入，预算跳过不计入。
@@ -154,7 +155,7 @@ class DeepResearchGraph:
         builder.add_conditional_edges(
             "research",
             self._route_after_research,
-            {"analyze": "analyze", "synthesize": "synthesize"},
+            {"analyze": "analyze", "synthesize": "synthesize", "end": END},
         )
         # 缺口分析决定继续检索还是使用当前证据生成报告。
         builder.add_conditional_edges(
@@ -162,7 +163,9 @@ class DeepResearchGraph:
             self._route_after_analysis,
             {"research": "research", "synthesize": "synthesize"},
         )
-        builder.add_edge("synthesize", "verify")
+        builder.add_conditional_edges(
+            "synthesize", self._route_after_synthesis, {"verify": "verify", "end": END}
+        )
         # 核验后可因高严重程度问题重新检索，或结束研究。
         builder.add_conditional_edges(
             "verify",
@@ -274,7 +277,7 @@ class DeepResearchGraph:
 
         # 查询预算按本轮逻辑查询数扣减，底层重试不会额外增加该计数。
         # 清空待搜索列表，下一轮查询由后续分析或核验节点重新提出。
-        return {
+        updates = {
             "sources": merged,
             "iteration": state["iteration"] + 1,
             "pending_queries": [],
@@ -283,6 +286,27 @@ class DeepResearchGraph:
             "pages_fetched": state["pages_fetched"] + successful_fetches,
             "trace": self._resequence(trace),
         }
+        assessment = state["citation_assessment"]
+        if assessment is not None and not assessment.valid:
+            evidence_added = any(
+                source.content.strip() or source.snippet.strip() for source in new_sources
+            )
+            updates["repair_status"] = "evidence_added" if evidence_added else "no_evidence"
+            trace.append(
+                self._event(
+                    trace,
+                    category="decision",
+                    operation="citation_repair_retrieval",
+                    status="success" if evidence_added else "skipped",
+                    output_summary=(
+                        "New evidence found; revising the report."
+                        if evidence_added
+                        else "No new usable evidence; retaining the previous report."
+                    ),
+                )
+            )
+            updates["trace"] = self._resequence(trace)
+        return updates
 
     async def _analyze(self, state: ResearchState) -> dict[str, object]:
         """依据研究计划和已收集来源分析缺口，生成下一轮补充查询。"""
@@ -328,13 +352,27 @@ class DeepResearchGraph:
             coverage_score=0,
             reasoning="Gap analysis is disabled for the one-shot baseline.",
         )
-        result, event, error = await self._call_model(
-            state,
-            "write_report",
-            lambda: self._model.write_report(
+        assessment = state["citation_assessment"]
+        repairing = state.get("repair_status") == "evidence_added" and assessment is not None
+
+        async def write_report() -> ModelCallResult[str]:
+            if repairing and assessment is not None:
+                return await self._model.write_report(
+                    state["question"],
+                    plan,
+                    state["sources"],
+                    gap_analysis,
+                    repair_issues=tuple(
+                        issue for issue in assessment.issues if issue.severity == "high"
+                    )[:4],
+                )
+            return await self._model.write_report(
                 state["question"], plan, state["sources"], gap_analysis
-            ),
-        )
+            )
+
+        result, event, error = await self._call_model(state, "write_report", write_report)
+        if repairing and (result is None or not result.output.strip()):
+            return self._model_updates(state, event, result, error, repair_status="rewrite_failed")
         if result is None:
             # 即使生成失败也产出可持久化的说明文本，错误细节保存在 errors 和 trace。
             report = (
@@ -426,20 +464,65 @@ class DeepResearchGraph:
             valid=not any(issue.severity == "high" for issue in issues),
             issues=issues,
         )
-        # 每个高严重程度问题转换为补充证据查询，最多保留 4 条。
-        follow_ups = [
-            f"{state['question']} authoritative evidence for {issue.claim}"
-            for issue in issues
-            if issue.severity == "high"
-        ][:4]
-        return self._model_updates(
+        follow_ups = self._citation_repair_queries(state, issues) if result is not None else []
+        # The current verification call is charged by _model_updates below.
+        can_repair = bool(follow_ups) and self._can_research_again(state, model_calls_needed=3)
+        updates = self._model_updates(
             state,
             event,
             result,
             error,
             citation_assessment=assessment,
-            pending_queries=follow_ups,
+            pending_queries=follow_ups if can_repair else [],
         )
+        if not assessment.valid:
+            trace = [*state["trace"], event]
+            reason = "No new actionable queries; retaining the current report."
+            if result is None:
+                reason = "Citation verification unavailable; retaining the current report."
+            elif state["search_queries_used"] >= state["max_search_queries"]:
+                reason = "Search budget exhausted; retaining the current report."
+            elif follow_ups:
+                reason = (
+                    f"Scheduled {len(follow_ups)} targeted queries for citation repair."
+                    if can_repair
+                    else "Repair budget exhausted; retaining the current report."
+                )
+            trace.append(
+                self._event(
+                    trace,
+                    category="decision",
+                    operation="citation_repair",
+                    status="success" if can_repair else "skipped",
+                    output_summary=reason,
+                )
+            )
+            updates["trace"] = self._resequence(trace)
+        return updates
+
+    @staticmethod
+    def _citation_repair_queries(state: ResearchState, issues: list[CitationIssue]) -> list[str]:
+        seen = {
+            " ".join(event.input_summary.split()).casefold()
+            for event in state["trace"]
+            if event.operation == "web_search"
+        }
+        limit = min(4, state["max_search_queries"] - state["search_queries_used"])
+        queries = []
+        # Prefer an actionable query from the semantic verifier over a structural fallback.
+        for issue in sorted(
+            issues, key=lambda item: not bool(item.repair_query and item.repair_query.strip())
+        ):
+            if issue.severity != "high" or len(queries) >= limit:
+                continue
+            fallback = f"{state['question'][:160]} {issue.claim[:100]} {issue.reason[:120]}"
+            query = " ".join((issue.repair_query or "").split()) or " ".join(fallback.split())
+            query = query[:400].rstrip()
+            key = query.casefold()
+            if key not in seen:
+                seen.add(key)
+                queries.append(query)
+        return queries
 
     def _route_after_analysis(self, state: ResearchState) -> str:
         """仅在证据不足、有补充查询且预算允许时进入下一轮检索。"""
@@ -461,7 +544,15 @@ class DeepResearchGraph:
     @staticmethod
     def _route_after_research(state: ResearchState) -> str:
         """决定检索后的节点：单轮策略直接写报告，其余策略分析证据缺口。"""
+        if state.get("repair_status") == "no_evidence":
+            return "end"
+        if state.get("repair_status") == "evidence_added":
+            return "synthesize"
         return "synthesize" if state["profile"] == "one_shot" else "analyze"
+
+    @staticmethod
+    def _route_after_synthesis(state: ResearchState) -> str:
+        return "end" if state.get("repair_status") == "rewrite_failed" else "verify"
 
     def _route_after_verification(self, state: ResearchState) -> str:
         """完整策略核验未通过且仍有预算时补查，其余情况结束执行。"""
@@ -472,20 +563,19 @@ class DeepResearchGraph:
             assessment
             and not assessment.valid
             and state["pending_queries"]
-            and self._can_research_again(state)
+            and self._can_research_again(state, model_calls_needed=2)
         ):
             return "research"
         return "end"
 
-    def _can_research_again(self, state: ResearchState) -> bool:
+    def _can_research_again(self, state: ResearchState, *, model_calls_needed: int = 3) -> bool:
         """综合判断轮数、查询数、来源数、模型调用数和时间是否允许补查。"""
-        # 模型调用判断使用严格小于 max_model_calls - 2，为后续写报告和核验留出余量。
-        # 这里是进入下一轮的门槛，各次模型调用仍由 _call_model 单独检查硬次数上限。
+        # 核验后的补查跳过再次分析，因此只保留重写和复核的调用额度。
         return (
             state["iteration"] < state["max_iterations"]
             and state["search_queries_used"] < state["max_search_queries"]
             and len(state["sources"]) < state["max_total_sources"]
-            and state["model_calls_used"] < state["max_model_calls"] - 2
+            and state["model_calls_used"] + model_calls_needed <= state["max_model_calls"]
             and self._within_time_budget(state)
         )
 

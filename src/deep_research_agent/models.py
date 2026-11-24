@@ -112,6 +112,7 @@ class CitationIssue(BaseModel):
     reason: str
     # 严重程度，只允许 low（低）、medium（中）、high（高）三个完整字符串。
     severity: str = Field(pattern="^(low|medium|high)$")
+    repair_query: str | None = None
 
 
 class CitationAssessment(BaseModel):

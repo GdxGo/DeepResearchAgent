@@ -1,5 +1,12 @@
+import pytest
+
 from deep_research_agent.graph import DeepResearchGraph
-from deep_research_agent.models import ResearchRequest
+from deep_research_agent.models import (
+    CitationAssessment,
+    CitationIssue,
+    ResearchRequest,
+    SourceRecord,
+)
 from deep_research_agent.service import ResearchService
 from tests.fakes import (
     FailingPageFetcher,
@@ -8,6 +15,105 @@ from tests.fakes import (
     FakeSearchProvider,
     FlakySearchProvider,
 )
+
+_REPAIR_QUERY = "git revert --no-commit site:git-scm.com/docs"
+
+
+class RevertRepairSearch(FakeSearchProvider):
+    def __init__(self, *, has_official_source):
+        self.has_official_source = has_official_source
+
+    async def search(self, query, *, max_results):
+        if query == _REPAIR_QUERY and self.has_official_source:
+            return [
+                SourceRecord(
+                    title="Official git-revert manual",
+                    url="https://git-scm.com/docs/git-revert",
+                    snippet="--no-commit changes the index and working tree without a commit.",
+                )
+            ]
+        return [SourceRecord(title="Third-party tutorial", url="https://example.com/revert")]
+
+
+class RevertRepairModel(FakeResearchModel):
+    def __init__(self, *, fail_rewrite):
+        super().__init__()
+        self.fail_rewrite = fail_rewrite
+
+    async def write_report(self, question, plan, sources, gap_analysis, *, repair_issues=()):
+        official = next((source for source in sources if source.url.host == "git-scm.com"), None)
+        if not official:
+            return self._result("Git revert creates a new commit [S1].")
+        if self.fail_rewrite:
+            raise RuntimeError("Simulated second write failure")
+        assert any("official" in issue.reason for issue in repair_issues)
+        return self._result(
+            f"--no-commit applies inverse changes without committing [{official.id}]."
+        )
+
+    async def verify_citations(self, question, report, sources):
+        if "[S2]" in report:
+            return self._result(CitationAssessment(valid=True))
+        return self._result(
+            CitationAssessment(
+                valid=False,
+                issues=[
+                    CitationIssue(
+                        claim="Git revert creates a new commit",
+                        citation_id="S1",
+                        reason="Use the official manual and cover --no-commit.",
+                        severity="high",
+                        repair_query=_REPAIR_QUERY,
+                    )
+                ],
+            )
+        )
+
+
+@pytest.mark.parametrize(
+    ("max_iterations", "max_model_calls", "has_official_source", "fail_rewrite", "expected"),
+    [
+        (1, 6, True, False, (1, 4, False)),
+        (2, 5, True, False, (1, 4, False)),
+        (2, 6, False, False, (2, 4, False)),
+        (2, 6, True, True, (2, 5, False)),
+        (2, 6, True, False, (2, 6, True)),
+    ],
+)
+async def test_citation_repair_uses_same_first_round_and_only_rewrites_with_new_evidence(
+    tmp_path, max_iterations, max_model_calls, has_official_source, fail_rewrite, expected
+):
+    graph = DeepResearchGraph(
+        model=RevertRepairModel(fail_rewrite=fail_rewrite),
+        search_provider=RevertRepairSearch(has_official_source=has_official_source),
+        page_fetcher=FakePageFetcher(),
+    )
+    report = await ResearchService(graph, run_directory=tmp_path).run(
+        ResearchRequest(
+            question="Explain git revert --no-commit with official documentation.",
+            max_iterations=max_iterations,
+            max_model_calls=max_model_calls,
+            max_search_queries=3,
+        )
+    )
+
+    assert (
+        report.iterations,
+        report.metrics.model_calls,
+        report.citation_assessment.valid,
+    ) == expected
+    queries = [event.input_summary for event in report.trace if event.operation == "web_search"]
+    assert queries == ["official architecture", "evaluation approach"] + (
+        [_REPAIR_QUERY] if report.iterations == 2 else []
+    )
+    assert sum(event.operation == "analyze_gaps" for event in report.trace) == 1
+    assert any(event.operation == "citation_repair" for event in report.trace)
+    if report.citation_assessment.valid:
+        assert "--no-commit" in report.answer_markdown and "[S2]" in report.answer_markdown
+        assert report.sources[1].url.host == "git-scm.com"
+    else:
+        assert report.answer_markdown == "Git revert creates a new commit [S1]."
+        assert report.citation_assessment.issues[0].citation_id == "S1"
 
 
 async def test_research_run_collects_sources_and_persists_report(tmp_path):
