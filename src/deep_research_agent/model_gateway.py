@@ -3,6 +3,7 @@
 import json
 from dataclasses import dataclass
 from typing import Generic, Literal, Protocol, TypeVar
+from urllib.parse import urlsplit
 
 from langchain_openai import ChatOpenAI
 
@@ -110,15 +111,16 @@ class OpenAICompatibleResearchModel:
             "api_key": api_key,
             "model": model,
             "temperature": 0,
-            "reasoning_effort": self._limits.reasoning_effort,
-            "extra_body": {
-                "thinking": {
-                    "type": ("disabled" if self._limits.reasoning_effort == "none" else "enabled")
-                }
-            },
         }
         if base_url:
             kwargs["base_url"] = base_url
+        if base_url and urlsplit(base_url).hostname == "api.deepseek.com":
+            kwargs["reasoning_effort"] = self._limits.reasoning_effort
+            kwargs["extra_body"] = {
+                "thinking": {
+                    "type": ("disabled" if self._limits.reasoning_effort == "none" else "enabled")
+                }
+            }
         self._plan_llm = ChatOpenAI(**kwargs, max_tokens=self._limits.plan_output_tokens)
         self._analysis_llm = ChatOpenAI(**kwargs, max_tokens=self._limits.analysis_output_tokens)
         self._report_llm = ChatOpenAI(**kwargs, max_tokens=self._limits.report_output_tokens)
