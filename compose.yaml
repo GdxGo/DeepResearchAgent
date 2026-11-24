@@ -6,6 +6,6 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./data/runs:/app/data/runs
+      - ./data:/app/data
     restart: unless-stopped
 
