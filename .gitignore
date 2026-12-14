@@ -5,6 +5,7 @@ __pycache__/
 .ruff_cache/
 .env
 data/runs/
+data/snapshots/
 data/evaluations/
 data/jobs/
 data/checkpoints.sqlite*

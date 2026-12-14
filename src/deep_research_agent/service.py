@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from collections import Counter
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -12,7 +13,8 @@ from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from deep_research_agent.config import Settings
-from deep_research_agent.evidence import build_claim_evidence
+from deep_research_agent.context import retrieval_scope
+from deep_research_agent.evidence import build_claim_evidence, link_writing
 from deep_research_agent.fetcher import SafePageFetcher
 from deep_research_agent.graph import DeepResearchGraph, ResearchState
 from deep_research_agent.model_gateway import (
@@ -23,6 +25,8 @@ from deep_research_agent.models import (
     CLAIM_EVIDENCE_METHOD,
     CitationAssessment,
     CitationIssue,
+    EvidencePack,
+    EvidenceSpan,
     GapAnalysis,
     ResearchPlan,
     ResearchReport,
@@ -33,6 +37,7 @@ from deep_research_agent.models import (
     TraceEvent,
 )
 from deep_research_agent.search import TavilySearchProvider
+from deep_research_agent.snapshots import SnapshotStore
 
 
 class ConfigurationError(RuntimeError):
@@ -47,6 +52,8 @@ def checkpoint_serializer() -> JsonPlusSerializer:
         allowed_msgpack_modules=[
             CitationAssessment,
             CitationIssue,
+            EvidencePack,
+            EvidenceSpan,
             GapAnalysis,
             ResearchPlan,
             SourceRecord,
@@ -96,6 +103,7 @@ class ResearchService:
             "started_at": started_at,
             "question": request.question,
             "profile": request.profile,
+            "retrieval": request.retrieval,
             "max_iterations": request.max_iterations,
             "max_results_per_query": request.max_results_per_query,
             "max_search_queries": request.max_search_queries,
@@ -126,31 +134,39 @@ class ResearchService:
                 await self._graph.compiled.aupdate_state(config, {"started_at": started_at})
                 graph_input = None
 
-        if progress_callback is None:
-            if self.supports_resume:
-                state = await self._graph.compiled.ainvoke(
+        with retrieval_scope():
+            if progress_callback is None:
+                if self.supports_resume:
+                    state = await self._graph.compiled.ainvoke(
+                        graph_input,
+                        config=config,
+                        durability="sync",
+                    )
+                else:
+                    state = await self._graph.compiled.ainvoke(graph_input)
+            else:
+                async for update in self._graph.compiled.astream(
                     graph_input,
                     config=config,
+                    stream_mode="updates",
                     durability="sync",
-                )
-            else:
-                state = await self._graph.compiled.ainvoke(graph_input)
-        else:
-            async for update in self._graph.compiled.astream(
-                graph_input,
-                config=config,
-                stream_mode="updates",
-                durability="sync",
-            ):
-                for node_name in update:
-                    await progress_callback(node_name)
-            snapshot = await self._graph.compiled.aget_state(config)
-            state = snapshot.values
+                ):
+                    for node_name in update:
+                        await progress_callback(node_name)
+                snapshot = await self._graph.compiled.aget_state(config)
+                state = snapshot.values
 
         elapsed_ms = round((datetime.now(UTC) - started_at).total_seconds() * 1000)
         token_usage = state["token_usage"]
         estimated_cost = self._estimate_model_cost(token_usage)
+        sources = state["sources"]
+        fetch_counts = Counter(s.fetch_status for s in sources)
+        availability = Counter(s.availability for s in sources)
         metrics = RunMetrics(
+            fetch_counts=dict(fetch_counts),
+            availability_counts=dict(availability),
+            fetch_success_rate=state["pages_fetched"] / max(1, len(sources)),
+            body_rate=availability["body"] / max(1, len(sources)),
             elapsed_ms=elapsed_ms,
             model_calls=state["model_calls_used"],
             search_queries=state["search_queries_used"],
@@ -172,22 +188,43 @@ class ResearchService:
                 if event.category == "model"
             ),
         )
-        claim_evidence, claim_evidence_summary = build_claim_evidence(
+        sequence = state.get("writing_sequence")
+        writing = next(
+            (
+                e.evidence
+                for e in state["trace"]
+                if e.sequence == sequence
+                and e.operation == "write_report"
+                and e.status == "success"
+            ),
+            None,
+        )
+        claim_evidence, claim_evidence_summary = await asyncio.to_thread(
+            link_writing,
             state["report_markdown"],
-            state["sources"],
+            sources,
             state["citation_assessment"],
+            writing,
+            self._graph.snapshot_store,
+        )
+        warnings = list(
+            dict.fromkeys(
+                w for event in state["trace"] if event.evidence for w in event.evidence.warnings
+            )
         )
         report = ResearchReport(
             run_id=run_id,
             question=request.question,
             profile=request.profile,
+            retrieval=state.get("retrieval", "prefix"),
+            writing_sequence=sequence,
             answer_markdown=state["report_markdown"],
             plan=state["plan"],
             sources=state["sources"],
             iterations=state["iteration"],
             gap_analysis=state["gap_analysis"],
             citation_assessment=state["citation_assessment"],
-            errors=state["errors"],
+            errors=[*state["errors"], *warnings],
             metrics=metrics,
             trace=state["trace"],
             claim_evidence=claim_evidence,
@@ -217,6 +254,10 @@ class ResearchService:
                 report.answer_markdown,
                 report.sources,
                 report.citation_assessment,
+                writing=next(
+                    (e.evidence for e in report.trace if e.sequence == report.writing_sequence),
+                    None,
+                ),
             )
             report.claim_evidence = records
             report.claim_evidence_summary = summary
@@ -264,6 +305,8 @@ def create_service(
         model=settings.openai_model,
         base_url=settings.openai_base_url,
         stage_limits=ModelStageLimits(
+            context_window_tokens=settings.context_window_tokens,
+            safety_tokens=settings.context_safety_tokens,
             plan_output_tokens=settings.plan_max_output_tokens,
             analysis_output_tokens=settings.analysis_max_output_tokens,
             report_output_tokens=settings.report_max_output_tokens,
@@ -281,7 +324,7 @@ def create_service(
     )
     fetcher = SafePageFetcher(
         timeout_seconds=settings.request_timeout_seconds,
-        max_characters=settings.max_page_characters,
+        max_characters=settings.snapshot_max_characters,
     )
     checkpoint_connection: aiosqlite.Connection | None = None
     checkpointer: AsyncSqliteSaver | None = None
@@ -296,6 +339,8 @@ def create_service(
         model=model,
         search_provider=search,
         page_fetcher=fetcher,
+        prefix_limit=settings.max_page_characters,
+        snapshot_store=SnapshotStore(settings.snapshot_directory),
         checkpointer=checkpointer,
     )
     return ResearchService(

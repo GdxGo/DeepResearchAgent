@@ -1,0 +1,200 @@
+{
+  "python": "3.13.9",
+  "platform": "Windows",
+  "ablations": [
+    {
+      "size": 256,
+      "overlap": 0,
+      "structure": true,
+      "recall5": 1,
+      "visible": 1,
+      "median_ms": 8.297099964693189
+    },
+    {
+      "size": 384,
+      "overlap": 0,
+      "structure": true,
+      "recall5": 1,
+      "visible": 1,
+      "median_ms": 3.9663499919697642
+    },
+    {
+      "size": 512,
+      "overlap": 0,
+      "structure": true,
+      "recall5": 1,
+      "visible": 1,
+      "median_ms": 3.781299921683967
+    },
+    {
+      "size": 1024,
+      "overlap": 0,
+      "structure": true,
+      "recall5": 1,
+      "visible": 1,
+      "median_ms": 4.027449991554022
+    },
+    {
+      "size": 384,
+      "overlap": 32,
+      "structure": true,
+      "recall5": 1,
+      "visible": 1,
+      "median_ms": 3.9942001458257437
+    },
+    {
+      "size": 384,
+      "overlap": 64,
+      "structure": true,
+      "recall5": 1,
+      "visible": 1,
+      "median_ms": 4.251199890859425
+    },
+    {
+      "size": 384,
+      "overlap": 64,
+      "structure": false,
+      "recall5": 1,
+      "visible": 1,
+      "median_ms": 4.28244995418936
+    }
+  ],
+  "load": [
+    {
+      "cache": "cold",
+      "concurrency": 1,
+      "n": 108,
+      "p50_ms": 4.27160004619509,
+      "p95_ms": 18.84320005774498,
+      "qps": 181.34445762537658,
+      "errors": {},
+      "error_rate": 0.0,
+      "peak_python_mib": 0.8967132568359375,
+      "mean_ms": {
+        "load": 0.37412684307330185,
+        "chunking": 3.0864981451520213,
+        "retrieval": 1.9287944564388857,
+        "total": 5.481273136360364
+      }
+    },
+    {
+      "cache": "cold",
+      "concurrency": 4,
+      "n": 108,
+      "p50_ms": 21.572650060988963,
+      "p95_ms": 43.27609995380044,
+      "qps": 185.55237655948252,
+      "errors": {},
+      "error_rate": 0.0,
+      "peak_python_mib": 1.6376543045043945,
+      "mean_ms": {
+        "load": 14.62554538415538,
+        "chunking": 3.2052342603155584,
+        "retrieval": 2.011424079278691,
+        "total": 20.081421304321676
+      }
+    },
+    {
+      "cache": "cold",
+      "concurrency": 8,
+      "n": 108,
+      "p50_ms": 39.452550117857754,
+      "p95_ms": 97.08079998381436,
+      "qps": 186.79879104960514,
+      "errors": {},
+      "error_rate": 0.0,
+      "peak_python_mib": 1.278050422668457,
+      "mean_ms": {
+        "load": 33.88920090920119,
+        "chunking": 3.1145287125750825,
+        "retrieval": 2.356570362786038,
+        "total": 39.44821943339236
+      }
+    },
+    {
+      "cache": "cold",
+      "concurrency": 16,
+      "n": 108,
+      "p50_ms": 73.71555012650788,
+      "p95_ms": 192.38230003975332,
+      "qps": 183.57184924985847,
+      "errors": {},
+      "error_rate": 0.0,
+      "peak_python_mib": 2.5320167541503906,
+      "mean_ms": {
+        "load": 67.60389260361316,
+        "chunking": 3.914325909809796,
+        "retrieval": 2.176562973073925,
+        "total": 73.78386482122113
+      }
+    },
+    {
+      "cache": "warm",
+      "concurrency": 1,
+      "n": 108,
+      "p50_ms": 0.2909500617533922,
+      "p95_ms": 0.6438000127673149,
+      "qps": 3325.051474268987,
+      "errors": {},
+      "error_rate": 0.0,
+      "peak_python_mib": 0.3274717330932617,
+      "mean_ms": {
+        "load": 0.20570277788296895,
+        "chunking": 0,
+        "retrieval": 0,
+        "total": 0.2899296340291147
+      }
+    },
+    {
+      "cache": "warm",
+      "concurrency": 4,
+      "n": 108,
+      "p50_ms": 0.9759500389918685,
+      "p95_ms": 2.3409000132232904,
+      "qps": 3509.706956441062,
+      "errors": {},
+      "error_rate": 0.0,
+      "peak_python_mib": 0.38442516326904297,
+      "mean_ms": {
+        "load": 0.9560342597844148,
+        "chunking": 0,
+        "retrieval": 0,
+        "total": 1.042189815995732
+      }
+    },
+    {
+      "cache": "warm",
+      "concurrency": 8,
+      "n": 108,
+      "p50_ms": 2.0628500496968627,
+      "p95_ms": 5.410599987953901,
+      "qps": 3272.5685961697704,
+      "errors": {},
+      "error_rate": 0.0,
+      "peak_python_mib": 0.625147819519043,
+      "mean_ms": {
+        "load": 2.1280333210058786,
+        "chunking": 0,
+        "retrieval": 0,
+        "total": 2.219159268187704
+      }
+    },
+    {
+      "cache": "warm",
+      "concurrency": 16,
+      "n": 108,
+      "p50_ms": 4.2109498754143715,
+      "p95_ms": 10.024899849668145,
+      "qps": 3103.341261219909,
+      "errors": {},
+      "error_rate": 0.0,
+      "peak_python_mib": 0.9101686477661133,
+      "mean_ms": {
+        "load": 4.319877777662542,
+        "chunking": 0,
+        "retrieval": 0,
+        "total": 4.426284262013656
+      }
+    }
+  ]
+}

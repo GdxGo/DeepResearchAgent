@@ -21,6 +21,7 @@ def _parser() -> argparse.ArgumentParser:
         choices=["full", "no_verification", "one_shot"],
         default="full",
     )
+    parser.add_argument("--retrieval", choices=["prefix", "bm25"], default="prefix")
     return parser
 
 
@@ -42,6 +43,7 @@ async def _run() -> int:
             max_model_calls=args.max_model_calls,
             max_elapsed_seconds=args.max_elapsed_seconds,
             profile=args.profile,
+            retrieval=args.retrieval,
         )
     )
     print(report.answer_markdown)

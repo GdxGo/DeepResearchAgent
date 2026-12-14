@@ -1,0 +1,236 @@
+"""Budget evidence and capture exactly which ranges entered each model call."""
+
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
+from time import perf_counter
+
+from deep_research_agent.chunking import Document, chunk_document, count_tokens
+from deep_research_agent.models import EvidencePack, EvidenceSpan, RetrievalStrategy, SourceRecord
+from deep_research_agent.retrieval import Ranking, rank, terms
+from deep_research_agent.snapshots import Page, SnapshotStore, digest
+
+
+@dataclass
+class RankingCache:
+    """Only the last ranking for a run. Never shared between runs or checkpointed."""
+
+    key: tuple | None = None
+    ranking: Ranking | None = None
+
+
+_active_cache: ContextVar[RankingCache | None] = ContextVar("ranking_cache", default=None)
+
+
+@contextmanager
+def retrieval_scope():
+    token = _active_cache.set(RankingCache())
+    try:
+        yield
+    finally:
+        _active_cache.reset(token)
+
+
+@dataclass
+class EvidenceRequest:
+    strategy: RetrievalStrategy = "prefix"
+    queries: list[str] = field(default_factory=list)
+    store: SnapshotStore | None = None
+    prefix_limit: int = 16_000
+    audit: EvidencePack | None = None
+    rendered: str = ""
+    cache: RankingCache | None = field(default_factory=_active_cache.get)
+
+
+def resolve(source: SourceRecord, store: SnapshotStore | None, warnings: list[str]) -> Document:
+    doc_id = digest(str(source.url))
+    if source.snapshot_id:
+        try:
+            if not store:
+                raise ValueError("Snapshot store unavailable")
+            page = store.load(source.snapshot_id)
+            return Document(source.id, doc_id, page, source.snapshot_id)
+        except (OSError, ValueError) as exc:
+            warnings.append(
+                f"{source.id}: snapshot unavailable ({type(exc).__name__}), "
+                "using saved preview or snippet"
+            )
+    body = bool(source.content.strip())
+    text = source.content if body else source.snippet
+    return Document(
+        source.id,
+        doc_id,
+        Page(text=text),
+        source.snapshot_id if body and source.snapshot_id else digest(text),
+        not body,
+    )
+
+
+def _header(source: SourceRecord, doc: Document):
+    label = "Snippet" if doc.snippet else "Content"
+    return (
+        f"[{source.id}] {source.title}\nURL: {source.url}\n"
+        f"Published: {source.published_at or 'unknown'}\n{label}: "
+    )
+
+
+def _clip(span: EvidenceSpan, n: int) -> EvidenceSpan:
+    text = span.text[:n]
+    return span.model_copy(
+        update={"text": text, "end": span.start + len(text), "token_count": count_tokens(text)}
+    )
+
+
+def _prefix(docs, headers, audit, per_source, prefix_limit):
+    available = audit.character_limit - sum(map(len, headers.values())) - 2 * (len(docs) - 1)
+    allocation = min(per_source, prefix_limit, max(0, available) // max(1, len(docs)))
+    sections = []
+    for doc in docs:
+        text = doc.page.text[:prefix_limit]
+        if text:
+            span = doc.span(0, len(text), "prefix-v1")
+            if len(audit.top5) < 5:
+                audit.top5.append(span.model_copy(update={"text": ""}))
+            if allocation:
+                audit.spans.append(_clip(span, allocation))
+        sections.append(headers[doc.source_id] + text[:allocation])
+    return "\n\n".join(sections)[: audit.character_limit]
+
+
+def _fit(span, room, keywords):
+    """Keep the matching sentence when the best chunk exceeds its allocation."""
+    if len(span.text) <= room:
+        return span
+    lower = span.text.lower()
+    positions = [lower.find(t) for t in sorted(keywords) if t in lower]
+    if not positions:
+        return _clip(span, room)
+    # Prefer the densest matching window with a deterministic leftmost tie-break.
+    starts = {0, len(span.text) - room}
+    for pos in positions:
+        starts.add(max(0, min(len(span.text) - room, pos - room // 3)))
+    offset = max(sorted(starts), key=lambda a: sum(a <= p < a + room for p in positions))
+    return _clip(
+        span.model_copy(update={"start": span.start + offset, "text": span.text[offset:]}), room
+    )
+
+
+def _pack(ranking, headers, audit, per_source, keywords):
+    sections = {}
+    used = {}
+    seen = set()
+    ranges = {}
+    remaining = audit.character_limit
+    for chunk in ranking.ordered:
+        span = chunk.span
+        sid = span.source_id
+        if span.text.strip() in seen:
+            continue
+        # Never concatenate disjoint excerpts without a separator.
+        prior = ranges.setdefault(sid, [])
+        start, end = span.start, span.end
+        for left, right in prior:
+            if left <= start < right:
+                start = right
+            if left < end <= right:
+                end = left
+            if start < left and right < end:
+                end = left
+        if end <= start:
+            continue
+        content = span.text[start - span.start : end - span.start]
+        if not content.strip():
+            continue
+        prefix = ("\n\n" if sections else "") + headers[sid] if sid not in sections else "\n…\n"
+        room = min(remaining - len(prefix), per_source - used.get(sid, 0))
+        header = chunk.header
+        repeat = header is not None and not any(
+            a <= header.start and b >= header.end for a, b in prior
+        )
+        if repeat:
+            room -= len(header.text) + 1
+        if room <= 0:
+            continue
+        clipped = _fit(span.model_copy(update={"text": content, "start": start}), room, keywords)
+        if not clipped.text.strip():
+            continue
+        piece = clipped.text
+        if repeat:
+            audit.spans.append(header)
+            prior.append((header.start, header.end))
+            piece = header.text + "\n" + piece
+        sections[sid] = sections.get(sid, "") + prefix + piece
+        remaining -= len(prefix) + len(piece)
+        used[sid] = used.get(sid, 0) + len(piece)
+        audit.spans.append(clipped)
+        prior.append((clipped.start, clipped.end))
+        seen.add(span.text.strip())
+        if remaining <= 0:
+            break
+    return "".join(sections.values())
+
+
+def build_context(
+    sources: list[SourceRecord],
+    question: str,
+    request: EvidenceRequest,
+    *,
+    limit: int,
+    per_source: int,
+    size: int = 384,
+    overlap: int = 64,
+    structural: bool = True,
+) -> str:
+    audit = EvidencePack(strategy=request.strategy, character_limit=max(0, limit))
+    request.audit = audit
+    start = perf_counter()
+    docs = [resolve(s, request.store, audit.warnings) for s in sources]
+    headers = {s.id: _header(s, d) for s, d in zip(sources, docs, strict=True)}
+    loaded = perf_counter()
+    if request.strategy == "bm25":
+        key = (
+            question,
+            tuple(request.queries),
+            size,
+            overlap,
+            structural,
+            tuple((d.source_id, d.doc_id, d.version, d.snippet) for d in docs),
+        )
+        # Resolve and validate snapshots even on hits. A damaged file must not
+        # resurrect the previous full text from an in-memory ranking.
+        cache = None if audit.warnings else request.cache
+        if cache and cache.key == key and cache.ranking is not None:
+            ranking = cache.ranking
+            audit.cache_hit = True
+            audit.timings_ms.update(chunking=0, retrieval=0)
+        else:
+            chunks = [
+                c for doc in docs for c in chunk_document(doc, size, overlap, structural=structural)
+            ]
+            split = perf_counter()
+            ranking = rank(chunks, question, request.queries)
+            ranked = perf_counter()
+            audit.timings_ms.update(
+                chunking=(split - loaded) * 1000, retrieval=(ranked - split) * 1000
+            )
+            if cache:
+                cache.key, cache.ranking = key, ranking
+        audit.top5 = [c.span.model_copy(update={"text": ""}) for c in ranking.ordered[:5]]
+        rendered = _pack(
+            ranking,
+            headers,
+            audit,
+            per_source,
+            set(terms(question + " " + " ".join(request.queries))),
+        )
+        visible_terms = {term for span in audit.spans for term in terms(span.text)}
+        audit.uncovered = [q for q in request.queries if not visible_terms.intersection(terms(q))]
+        if not audit.spans and docs:
+            audit.warnings.append("No usable BM25 hits, falling back to prefix")
+            audit.strategy = "prefix"
+    if audit.strategy == "prefix":
+        rendered = _prefix(docs, headers, audit, per_source, request.prefix_limit)
+    assert len(rendered) <= audit.character_limit
+    request.rendered = rendered
+    audit.timings_ms.update(load=(loaded - start) * 1000, total=(perf_counter() - start) * 1000)
+    return rendered

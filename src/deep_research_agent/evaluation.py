@@ -50,6 +50,9 @@ class CaseEvaluation(BaseModel):
     citation_coverage_proxy: float = Field(default=0.0, ge=0, le=1)
     citation_verifier_passed: bool = False
     semantic_verification_performed: bool = True
+    fetch_counts: dict[str, int] = Field(default_factory=dict)
+    availability_counts: dict[str, int] = Field(default_factory=dict)
+    fetch_success_rate: float = 0
     source_content_rate: float = Field(default=0.0, ge=0, le=1)
     source_domain_diversity: float = Field(default=0.0, ge=0, le=1)
     hard_budget_adherence: bool = False
@@ -273,7 +276,7 @@ def score_report(
     citation_coverage = _ratio(cited_units, len(claim_units))
 
     source_count = len(report.sources)
-    content_count = sum(bool(source.content.strip()) for source in report.sources)
+    content_count = sum(source.availability == "body" for source in report.sources)
     domains = {
         hostname for source in report.sources if (hostname := urlsplit(str(source.url)).hostname)
     }
@@ -340,6 +343,9 @@ def score_report(
         citation_coverage_proxy=citation_coverage,
         citation_verifier_passed=citation_verifier_passed,
         semantic_verification_performed=semantic_verification_performed,
+        fetch_counts=report.metrics.fetch_counts,
+        availability_counts=report.metrics.availability_counts,
+        fetch_success_rate=report.metrics.fetch_success_rate,
         source_content_rate=source_content_rate,
         source_domain_diversity=source_domain_diversity,
         hard_budget_adherence=hard_budget_adherence,

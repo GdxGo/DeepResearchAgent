@@ -9,7 +9,7 @@ one_shot 策略跳过规划和缺口分析；非 full 策略仅做引用结构�
 import asyncio  # 并发执行工具调用，并提供抓取限流与异步重试等待。
 import re  # 从报告中提取形如 [S1] 的引用标识。
 from collections.abc import Awaitable, Callable  # 描述返回可等待结果的调用接口。
-from datetime import UTC, datetime  # 使用 UTC 时间记录事件并检查整次研究的时间预算。
+from datetime import UTC, datetime, timedelta  # 使用 UTC 时间记录事件并检查整次研究的时间预算。
 from time import perf_counter  # 使用单调性能计时器计算单次操作耗时。
 from typing import Literal, NotRequired, TypedDict, TypeVar
 
@@ -17,7 +17,9 @@ import httpx  # 根据传输异常和 HTTP 状态码判断工具调用是否值�
 from langgraph.checkpoint.base import BaseCheckpointSaver  # 可选的工作流检查点存储接口。
 from langgraph.graph import END, START, StateGraph  # 状态图以及虚拟起点、终点。
 
-from deep_research_agent.fetcher import SafePageFetcher
+from deep_research_agent.context import EvidenceRequest
+from deep_research_agent.evidence import link_writing
+from deep_research_agent.fetcher import SafePageFetcher, UnsafeUrlError
 from deep_research_agent.model_gateway import ModelCallResult, ResearchModel
 from deep_research_agent.models import (
     CitationAssessment,
@@ -25,11 +27,13 @@ from deep_research_agent.models import (
     GapAnalysis,
     ResearchPlan,
     ResearchProfile,
+    RetrievalStrategy,
     SourceRecord,
     TokenUsage,
     TraceEvent,
 )
 from deep_research_agent.search import SearchProvider
+from deep_research_agent.snapshots import Page, SnapshotStore
 
 
 class ResearchState(TypedDict):
@@ -47,6 +51,8 @@ class ResearchState(TypedDict):
     question: str
     # 执行策略：完整流程、跳过语义核验或单轮基线。
     profile: ResearchProfile
+    retrieval: NotRequired[RetrievalStrategy]
+    writing_sequence: NotRequired[int]
     # 允许的最大研究轮数。
     max_iterations: int
     # 每条查询最多返回的搜索结果数。
@@ -111,6 +117,8 @@ class DeepResearchGraph:
         model: ResearchModel,
         search_provider: SearchProvider,
         page_fetcher: SafePageFetcher,
+        snapshot_store: SnapshotStore | None = None,
+        prefix_limit: int = 16_000,
         fetch_concurrency: int = 4,
         retry_attempts: int = 3,
         retry_base_delay_seconds: float = 0.2,
@@ -128,6 +136,8 @@ class DeepResearchGraph:
         self._model = model
         self._search = search_provider
         self._fetcher = page_fetcher
+        self.snapshot_store = snapshot_store
+        self.prefix_limit = prefix_limit
         self._fetch_concurrency = fetch_concurrency
         self._retry_attempts = retry_attempts
         self._retry_base_delay_seconds = retry_base_delay_seconds
@@ -315,8 +325,8 @@ class DeepResearchGraph:
         result, event, error = await self._call_model(
             state,
             "analyze_gaps",
-            lambda: self._model.analyze_gaps(
-                state["question"], plan, state["sources"], state["iteration"]
+            lambda **options: self._model.analyze_gaps(
+                state["question"], plan, state["sources"], state["iteration"], **options
             ),
         )
         # 分析失败时选择停止扩展研究、使用现有证据写报告。
@@ -355,7 +365,7 @@ class DeepResearchGraph:
         assessment = state["citation_assessment"]
         repairing = state.get("repair_status") == "evidence_added" and assessment is not None
 
-        async def write_report() -> ModelCallResult[str]:
+        async def write_report(**options) -> ModelCallResult[str]:
             if repairing and assessment is not None:
                 return await self._model.write_report(
                     state["question"],
@@ -365,9 +375,10 @@ class DeepResearchGraph:
                     repair_issues=tuple(
                         issue for issue in assessment.issues if issue.severity == "high"
                     )[:4],
+                    **options,
                 )
             return await self._model.write_report(
-                state["question"], plan, state["sources"], gap_analysis
+                state["question"], plan, state["sources"], gap_analysis, **options
             )
 
         result, event, error = await self._call_model(state, "write_report", write_report)
@@ -388,6 +399,7 @@ class DeepResearchGraph:
             result,
             error,
             report_markdown=report,
+            writing_sequence=event.sequence,
             plan=plan,
             gap_analysis=gap_analysis,
         )
@@ -406,6 +418,45 @@ class DeepResearchGraph:
             )
             for citation_id in sorted(cited_ids - known_ids)
         ]
+        writing = next(
+            (
+                event.evidence
+                for event in state["trace"]
+                if event.sequence == state.get("writing_sequence")
+            ),
+            None,
+        )
+        if writing is not None:
+            visible = {s.source_id for s in writing.spans}
+            claims, _ = await asyncio.to_thread(
+                link_writing,
+                state["report_markdown"],
+                state["sources"],
+                CitationAssessment(valid=True),
+                writing,
+                self.snapshot_store,
+            )
+            for claim in claims:
+                for item in claim.evidence:
+                    if item.origin == "supplemental" and item.source_id in visible:
+                        structural_issues.append(
+                            CitationIssue(
+                                claim=claim.claim_text,
+                                citation_id=item.source_id,
+                                severity="high",
+                                reason="Lexical support found only outside the writing context.",
+                                repair_query=claim.claim_text[:300],
+                            )
+                        )
+            for sid in sorted((known_ids & cited_ids) - visible):
+                structural_issues.append(
+                    CitationIssue(
+                        claim="Source absent from writing context",
+                        citation_id=sid,
+                        severity="high",
+                        reason="No evidence from this source was visible when writing the report.",
+                    )
+                )
         if not cited_ids:
             # 完全缺少行内引用也视为高严重程度结构问题。
             structural_issues.append(
@@ -442,8 +493,8 @@ class DeepResearchGraph:
         result, event, error = await self._call_model(
             state,
             "verify_citations",
-            lambda: self._model.verify_citations(
-                state["question"], state["report_markdown"], state["sources"]
+            lambda **options: self._model.verify_citations(
+                state["question"], state["report_markdown"], state["sources"], **options
             ),
         )
         if result is None:
@@ -583,11 +634,11 @@ class DeepResearchGraph:
         self,
         state: ResearchState,
         operation: str,
-        call: Callable[[], Awaitable[ModelCallResult[T]]],
+        call: Callable[..., Awaitable[ModelCallResult[T]]],
     ) -> tuple[ModelCallResult[T] | None, TraceEvent, str | None]:
         """执行一次受调用次数预算约束的模型操作，返回结果、事件及可选错误。
 
-        operation 用于标识模型阶段；call 是无参数的异步调用入口。
+        operation 用于标识模型阶段；支持检索的模型接收一次调用专用的证据请求。
         预算耗尽或模型失败时结果为 None，节点据此使用各自的兜底逻辑。
         此封装不使用工具重试循环，模型客户端自身的重试由其实现负责。
         """
@@ -604,8 +655,26 @@ class DeepResearchGraph:
             )
             return None, event, f"Model call budget exhausted before {operation}."
 
+        evidence = None
         try:
-            result = await call()
+            if operation != "create_plan" and getattr(self._model, "supports_retrieval", False):
+                queries = list(state["plan"].subquestions) if state["plan"] else [state["question"]]
+                if state.get("citation_assessment"):
+                    repairs = [
+                        issue.repair_query or issue.claim
+                        for issue in state["citation_assessment"].issues
+                        if issue.severity == "high"
+                    ]
+                    queries = repairs + queries
+                evidence = EvidenceRequest(
+                    state.get("retrieval", "prefix"),
+                    list(dict.fromkeys(queries)),
+                    self.snapshot_store,
+                    self.prefix_limit,
+                )
+                result = await call(evidence=evidence)
+            else:
+                result = await call()
             # 成功事件同时携带模型服务报告的 token 用量与上下文、输出预算信息。
             event = self._event(
                 state["trace"],
@@ -618,6 +687,8 @@ class DeepResearchGraph:
                 evidence_context_characters=result.evidence_context_characters,
                 output_token_limit=result.output_token_limit,
             )
+            if evidence:
+                event.evidence = evidence.audit
             return result, event, None
         except Exception as exc:  # 模型失败仍保留可检查的研究产物。
             error = f"Model call {operation} failed: {type(exc).__name__}: {exc}"
@@ -639,6 +710,9 @@ class DeepResearchGraph:
                 evidence_context_characters=context_characters,
                 output_token_limit=output_token_limit,
             )
+            if evidence:
+                event.evidence = evidence.audit
+                event.evidence_context_characters = len(evidence.rendered)
             return None, event, error
 
     def _model_updates(
@@ -726,11 +800,37 @@ class DeepResearchGraph:
                 # 在获得并发名额后开始计时，不包含等待信号量的排队时间。
                 started = perf_counter()
                 try:
-                    content, attempts = await self._with_retry(
-                        lambda: self._fetcher.fetch_text(str(source.url))
-                    )
-                    # 直接修改传入来源对象，调用方不需要额外合并正文返回值。
-                    source.content = content
+
+                    async def fetch():
+                        if hasattr(self._fetcher, "fetch_page"):
+                            return await self._fetcher.fetch_page(str(source.url))
+                        text = await self._fetcher.fetch_text(str(source.url))
+                        return Page(text=text, status="body" if text.strip() else "empty")
+
+                    page, attempts = await self._with_retry(fetch)
+                    source.fetch_status = page.status
+                    source.truncated_by = list(page.truncated_by)
+                    if page.truncated_by:
+                        source.missing_from = len(page.text)
+                    warning = None
+                    if page.text.strip():
+                        source.body_characters = len(page.text)
+                        source.content = page.text
+                        if self.snapshot_store:
+                            try:
+                                source.snapshot_id = await asyncio.to_thread(
+                                    self.snapshot_store.save, page
+                                )
+                                source.content = page.text[:512]
+                            except OSError as exc:
+                                warning = (
+                                    f"Snapshot write failed ({type(exc).__name__}), using prefix"
+                                )
+                                source.content = page.text[: self.prefix_limit]
+                                source.truncated_by.append("snapshot_write")
+                                source.missing_from = len(source.content)
+                    else:
+                        source.content = ""
                     return (
                         self._event(
                             [],
@@ -739,13 +839,22 @@ class DeepResearchGraph:
                             status="success",
                             duration_ms=_elapsed_ms(started),
                             input_summary=str(source.url),
-                            output_summary=f"Extracted {len(content)} characters.",
+                            output_summary=f"Extracted {source.body_characters} characters.",
                             attempt_count=attempts,
+                            fetch_status=source.fetch_status,
+                            availability=source.availability,
                         ),
-                        None,
+                        warning,
                     )
                 except _RetryFailure as failure:  # 抓取失败时保留搜索摘要供后续生成报告。
                     cause = failure.cause
+                    source.fetch_status = (
+                        "blocked"
+                        if isinstance(cause, UnsafeUrlError)
+                        else "timeout"
+                        if isinstance(cause, (TimeoutError, httpx.TimeoutException))
+                        else "error"
+                    )
                     error = f"Fetch failed for {source.url}: {type(cause).__name__}: {cause}"
                     return (
                         self._event(
@@ -758,6 +867,8 @@ class DeepResearchGraph:
                             error_type=type(cause).__name__,
                             error_message=str(cause)[:500],
                             attempt_count=failure.attempts,
+                            fetch_status=source.fetch_status,
+                            availability=source.availability,
                         ),
                         error,
                     )
@@ -799,6 +910,8 @@ class DeepResearchGraph:
         usage: TokenUsage | None = None,
         evidence_context_characters: int = 0,
         output_token_limit: int = 0,
+        fetch_status: str | None = None,
+        availability: str | None = None,
     ) -> TraceEvent:
         """构造统一轨迹事件，对输入、输出摘要各截取前 500 个字符。
 
@@ -812,8 +925,9 @@ class DeepResearchGraph:
             category=category,
             operation=operation,
             status=status,
-            # 此处记录事件构造时的 UTC 时间；通常在操作结束后，非精确操作起始时间。
-            started_at=datetime.now(UTC),
+            started_at=datetime.now(UTC) - timedelta(milliseconds=duration_ms),
+            fetch_status=fetch_status,
+            availability=availability,
             duration_ms=duration_ms,
             input_summary=input_summary[:500],
             output_summary=output_summary[:500],

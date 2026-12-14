@@ -6,7 +6,8 @@ import socket
 from urllib.parse import urljoin, urlparse
 
 import httpx
-from bs4 import BeautifulSoup
+
+from deep_research_agent.snapshots import Page, normalize
 
 
 class UnsafeUrlError(ValueError):
@@ -20,7 +21,7 @@ class SafePageFetcher:
         self,
         *,
         timeout_seconds: float = 25.0,
-        max_characters: int = 16_000,
+        max_characters: int = 120_000,
         max_bytes: int = 2_000_000,
     ) -> None:
         self._timeout_seconds = timeout_seconds
@@ -28,6 +29,9 @@ class SafePageFetcher:
         self._max_bytes = max_bytes
 
     async def fetch_text(self, url: str) -> str:
+        return (await self.fetch_page(url)).text
+
+    async def fetch_page(self, url: str) -> Page:
         current_url = url
         async with httpx.AsyncClient(timeout=self._timeout_seconds) as client:
             for _ in range(4):
@@ -46,19 +50,22 @@ class SafePageFetcher:
                         continue
 
                     response.raise_for_status()
-                    content_type = response.headers.get("content-type", "")
+                    content_type = response.headers.get("content-type", "").lower()
                     if "text/html" not in content_type and "text/plain" not in content_type:
-                        return ""
+                        return Page(text="", status="unsupported")
 
                     chunks: list[bytes] = []
                     total = 0
                     async for chunk in response.aiter_bytes():
+                        chunks.append(chunk[: self._max_bytes - total])
                         total += len(chunk)
                         if total > self._max_bytes:
                             break
-                        chunks.append(chunk)
                     raw = b"".join(chunks).decode(response.encoding or "utf-8", errors="replace")
-                    return _extract_readable_text(raw, self._max_characters)
+                    page = await asyncio.to_thread(normalize, raw, html="text/html" in content_type)
+                    if total > self._max_bytes:
+                        page.truncated_by.append("bytes")
+                    return page.limit(self._max_characters)
 
         raise httpx.TooManyRedirects("Too many redirects", request=None)
 
@@ -86,8 +93,4 @@ def _resolve_addresses(hostname: str, port: int | None) -> set[str]:
 
 
 def _extract_readable_text(html: str, max_characters: int) -> str:
-    soup = BeautifulSoup(html, "html.parser")
-    for tag in soup(["script", "style", "noscript", "svg", "nav", "footer"]):
-        tag.decompose()
-    text = "\n".join(line.strip() for line in soup.get_text("\n").splitlines() if line.strip())
-    return text[:max_characters]
+    return normalize(html).text[:max_characters]

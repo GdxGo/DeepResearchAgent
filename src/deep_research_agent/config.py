@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     openai_base_url: str | None = None
     tavily_api_key: str = ""
     max_page_characters: int = Field(default=16_000, ge=1_000, le=100_000)
+    snapshot_directory: Path = Path("data/snapshots")
+    snapshot_max_characters: int = Field(default=120_000, ge=16_000, le=1_000_000)
+    context_window_tokens: int = Field(default=0, ge=0)
+    context_safety_tokens: int = Field(default=256, ge=0)
     request_timeout_seconds: float = Field(default=25.0, ge=2.0, le=120.0)
     run_directory: Path = Path("data/runs")
     job_directory: Path = Path("data/jobs")

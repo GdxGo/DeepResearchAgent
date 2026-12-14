@@ -135,3 +135,59 @@ async def test_cancelled_job_can_resume_after_service_restart(tmp_path):
         assert completed.report_available is True
     finally:
         await second_manager.close()
+
+
+async def test_restart_pins_body_and_writing_context(tmp_path):
+    from deep_research_agent.models import ResearchReport
+    from deep_research_agent.replay import ReplayModel, ReplayProvider, load_cases
+    from deep_research_agent.snapshots import SnapshotStore, normalize
+
+    case = next(c for c in load_cases() if c["id"] == "tail-02")
+    store = SnapshotStore(tmp_path / "pages")
+    provider = ReplayProvider(case)
+
+    def manager(model):
+        con = aiosqlite.connect(tmp_path / "checkpoints.sqlite")
+        graph = DeepResearchGraph(
+            model=model,
+            search_provider=provider,
+            page_fetcher=provider,
+            snapshot_store=store,
+            checkpointer=AsyncSqliteSaver(con, serde=checkpoint_serializer()),
+        )
+        service = ResearchService(graph, run_directory=tmp_path / "runs", checkpoint_connection=con)
+        return ResearchJobManager(service, job_directory=tmp_path / "jobs")
+
+    entered = asyncio.Event()
+
+    class Paused(ReplayModel):
+        async def verify_citations(self, *args, **kwargs):
+            entered.set()
+            await asyncio.Event().wait()
+
+    first = manager(Paused(case["queries"]))
+    try:
+        job = await first.submit(ResearchRequest(question=case["question"], retrieval="bm25"))
+        await asyncio.wait_for(entered.wait(), timeout=5)
+        cancelled = await first.cancel(job.run_id)
+        assert cancelled.completed_steps[-1] == "synthesize"
+    finally:
+        await first.close()
+    original = case["documents"][0]["snapshot_id"]
+    provider.docs[case["documents"][0]["url"]]["page"] = normalize("entirely different version")
+    second = manager(ReplayModel(case["queries"]))
+    try:
+        await second.resume(job.run_id)
+        finished = await second.wait(job.run_id)
+        assert finished.status == "completed"
+        report = ResearchReport.model_validate_json(
+            (tmp_path / "runs" / f"{job.run_id}.json").read_bytes()
+        )
+        assert report.sources[0].snapshot_id == original
+        assert len(report.sources[0].content) <= 512
+        assert report.claim_evidence[0].evidence[0].snapshot_id == original
+        assert report.metrics.pages_fetched == 1
+        assert report.metrics.model_calls == 4
+        assert all(e.evidence.spans[0].snapshot_id == original for e in report.trace if e.evidence)
+    finally:
+        await second.close()

@@ -31,6 +31,37 @@ RunStatus = Literal[
 ]
 
 
+RetrievalStrategy = Literal["prefix", "bm25"]
+
+
+class EvidenceSpan(BaseModel):
+    """Half-open Unicode offsets against one immutable document version."""
+
+    source_id: str
+    doc_id: str
+    snapshot_id: str
+    chunk_id: str
+    heading_path: list[str] = Field(default_factory=list)
+    start: int
+    end: int
+    token_count: int
+    chunker_version: str
+    kind: Literal["body", "snippet"] = "body"
+    text: str = ""
+
+
+class EvidencePack(BaseModel):
+    strategy: RetrievalStrategy
+    spans: list[EvidenceSpan] = Field(default_factory=list)
+    top5: list[EvidenceSpan] = Field(default_factory=list)
+    uncovered: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    timings_ms: dict[str, float] = Field(default_factory=dict)
+    cache_hit: bool = False
+    character_limit: int
+    input_token_upper_bound: int | None = None
+
+
 class ResearchRequest(BaseModel):
     """用户提交的研究问题及执行预算，限制单次研究的资源消耗。"""
 
@@ -50,6 +81,7 @@ class ResearchRequest(BaseModel):
     max_elapsed_seconds: int = Field(default=300, ge=30, le=1_800)
     # 使用的研究策略，默认执行完整流程。
     profile: ResearchProfile = "full"
+    retrieval: RetrievalStrategy = "prefix"
 
 
 class ResearchPlan(BaseModel):
@@ -78,6 +110,18 @@ class SourceRecord(BaseModel):
     snippet: str = ""
     # 抓取、提取后的正文；尚未抓取或无正文时为空字符串。
     content: str = ""
+    snapshot_id: str | None = None
+    body_characters: int = 0
+    truncated_by: list[str] = Field(default_factory=list)
+    missing_from: int | None = None
+    fetch_status: str = "unknown"
+
+    @property
+    def availability(self) -> str:
+        if self.body_characters or self.content.strip():
+            return "body"
+        return "snippet" if self.snippet.strip() else "empty"
+
     # 来源声明的发布时间；保留为字符串，缺失时为 None，不强制解析日期格式。
     published_at: str | None = None
     # 来源相关性评分，范围为 0～1；None 表示未提供评分。
@@ -176,6 +220,9 @@ class TraceEvent(BaseModel):
     evidence_context_characters: int = Field(default=0, ge=0)
     # 此次模型调用配置的输出 token 上限；0 表示未记录上限。
     output_token_limit: int = Field(default=0, ge=0)
+    evidence: EvidencePack | None = None
+    fetch_status: str | None = None
+    availability: str | None = None
 
 
 class RunMetrics(BaseModel):
@@ -191,6 +238,10 @@ class RunMetrics(BaseModel):
     search_credits: int = Field(default=0, ge=0)
     # 累计抓取的页面数量。
     pages_fetched: int = Field(default=0, ge=0)
+    fetch_counts: dict[str, int] = Field(default_factory=dict)
+    availability_counts: dict[str, int] = Field(default_factory=dict)
+    fetch_success_rate: float = 0
+    body_rate: float = 0
     # 最终收集到的来源数量。
     sources_collected: int = Field(default=0, ge=0)
     # 所有模型调用累计的输入、输出 token 用量。
@@ -216,6 +267,11 @@ class EvidenceExcerpt(BaseModel):
     source_url: HttpUrl
     # 选中的来源文本片段。
     excerpt: str
+    origin: Literal["writing", "supplemental", "legacy", "unavailable"] = "legacy"
+    snapshot_id: str | None = None
+    chunk_id: str | None = None
+    start: int | None = None
+    end: int | None = None
     # 论断与来源片段的词面重合评分，范围为 0～1，并非语义核验置信度。
     lexical_overlap: float = Field(ge=0, le=1)
 
@@ -289,6 +345,8 @@ class ResearchReport(BaseModel):
     # 实际使用的研究策略。
     profile: ResearchProfile = "full"
     # Markdown 格式的最终回答，包含正文及来源引用。
+    retrieval: RetrievalStrategy = "prefix"
+    writing_sequence: int | None = None
     answer_markdown: str
     # 本次研究使用的结构化计划。
     plan: ResearchPlan

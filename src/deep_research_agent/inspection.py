@@ -14,6 +14,19 @@ _STATUS_LABELS = {
 }
 
 
+def _location(item):
+    labels = {
+        "writing": "本次写作可见",
+        "supplemental": "事后补充，写作不可见",
+        "unavailable": "无可用摘录",
+        "legacy": "旧记录，未记录写作范围",
+    }
+    label = labels[item.origin]
+    if item.start is not None:
+        label += f" · 快照 {(item.snapshot_id or '—')[:12]} · [{item.start}, {item.end})"
+    return escape(label)
+
+
 def render_evidence_inspector(report: ResearchReport) -> str:
     """Render one report's evidence map with all untrusted values escaped."""
 
@@ -98,7 +111,7 @@ def _render_claim(record: ClaimEvidenceRecord) -> str:
               rel="noopener noreferrer">打开来源</a>
           </div>
           <blockquote>{escape(item.excerpt)}</blockquote>
-          <div class="score">词汇重合：{item.lexical_overlap:.1%}</div>
+          <div class="score">词汇重合：{item.lexical_overlap:.1%} · {_location(item)}</div>
         </div>"""
         for item in record.evidence
     )

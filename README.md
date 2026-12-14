@@ -15,13 +15,26 @@ uv run --frozen python -m examples.offline_demo
 
 离线演示使用模拟模型和搜索结果，通过真实 API 提交任务、读取进度、取消并恢复任务。恢复后会从 SQLite 检查点继续，已完成的规划步骤只执行一次。打开终端打印的 `offline-inspector.html`，即可查看声明、引用编号和来源摘录。整个演示无需 API Key。
 
+## 离线检查文末证据
+
+```powershell
+uv run --frozen python -m deep_research_agent.replay_eval
+Start-Process .\data\evaluations\replay\comparison.html
+uv run --frozen python scripts/benchmark_retrieval.py
+```
+
+用同一份网页比较短前缀、长文前缀、长文 BM25。展开每题可检查原文位置、写作输入和最终引用。12 道合成题中，10 道有答案题的写作证据可见率从 45% 提升到 100%。另两道题缺少正文，其中一道在三组中都出现了误答。实验使用离线抽取器，不能据此推断真实模型的正确率。[实验报告与限制](docs/retrieval-replay.md)记录了逐题结果、资源成本和性能曲线。
+
+真实研究和批量评测都可加 `--retrieval bm25`，API 请求使用 `"retrieval": "bm25"`。默认仍为 `prefix`，可与任意 `profile` 搭配。新任务的全文快照保存在 `data/snapshots/`。备份、迁移或恢复任务时请与检查点、报告一起保留。
+
 ## 研究流程
 
 ```mermaid
 flowchart LR
   Q[研究问题] --> P[规划]
   P --> R[搜索与网页正文提取]
-  R --> A[分析证据缺口]
+  R --> E[保存正文快照并按阶段选段]
+  E --> A[分析证据缺口]
   A -->|证据不足且预算允许| R
   A --> W[生成带引用的报告]
   W --> V[核验引用]

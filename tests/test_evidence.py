@@ -195,3 +195,27 @@ async def test_loading_legacy_report_backfills_claim_evidence(tmp_path, has_old_
     assert loaded is not None
     assert loaded.claim_evidence[0].status == "linked"
     assert loaded.claim_evidence_summary.total_claims == 1
+
+
+def test_unseen_text_is_supplemental_and_cannot_create_a_link():
+    from deep_research_agent.context import EvidenceRequest, build_context
+
+    text = "About the application.\n" * 50 + "The launch code is emerald blue."
+    source = SourceRecord(id="S1", title="a", url="https://example.com", content=text)
+    for strategy, origin, status in [
+        ("prefix", "supplemental", "weak_match"),
+        ("bm25", "writing", "linked"),
+    ]:
+        req = EvidenceRequest(strategy, ["emerald blue"])
+        build_context([source], "launch code", req, limit=1000, per_source=700)
+        claims, _ = build_claim_evidence(
+            "The launch code is emerald blue. [S1]",
+            [source],
+            CitationAssessment(valid=True),
+            writing=req.audit,
+        )
+        item = claims[0].evidence[0]
+        assert (claims[0].status, item.origin) == (status, origin)
+        assert item.excerpt == text[item.start : item.end]
+        if strategy == "bm25":
+            assert item.chunk_id == req.audit.spans[0].chunk_id

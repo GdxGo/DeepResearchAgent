@@ -1,0 +1,445 @@
+[
+  {
+    "id": "short-01",
+    "category": "short",
+    "question": "演示基站的 TPMI 字段长度是多少？",
+    "queries": [
+      "TPMI 字段长度"
+    ],
+    "documents": [
+      {
+        "id": "radio",
+        "doc_id": "e1686c4b8309d6dab7bee2d179980b747dc3462499ccc3ce1e41a7adeaab178a",
+        "title": "radio",
+        "url": "https://fixtures.example/radio",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "6781151cfbce535c36794d5fcccadb11b1b29f060ae8f6bfce87d41192a41c81",
+        "text_sha256": "060272d78691dc38df4735a7f2a1c8ae92e811077979a319fc8e444f56e6c592",
+        "snapshot_id": "63d243417913d52ba5097ba9de0baebb2ae88218143bb5cb8043cd5ed7869084"
+      }
+    ],
+    "answerable": true,
+    "gold_evidence": [
+      {
+        "doc_id": "e1686c4b8309d6dab7bee2d179980b747dc3462499ccc3ce1e41a7adeaab178a",
+        "snapshot_id": "63d243417913d52ba5097ba9de0baebb2ae88218143bb5cb8043cd5ed7869084",
+        "start": 5,
+        "end": 26,
+        "quote": "演示基站的 TPMI 字段长度为 6 位。"
+      }
+    ]
+  },
+  {
+    "id": "short-02",
+    "category": "short",
+    "question": "演示工具的 --no-commit 选项如何处理暂存区？",
+    "queries": [
+      "--no-commit 暂存区"
+    ],
+    "documents": [
+      {
+        "id": "switch",
+        "doc_id": "7b1721808acfb7db4160e6d2bd48dd04baf9be44354f43cdacd5626a6a377bad",
+        "title": "switch",
+        "url": "https://fixtures.example/switch",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "8465ff0a4e19c756a9dbf261fec81a125c35204e22133b4ac699a50700f75090",
+        "text_sha256": "f6a996c2f6fe4d758d90423f419ec7396c8f442817499c2b74ee8876913addc2",
+        "snapshot_id": "8f902d7ad13b3a42eac65ad2e6889219c79a253bea5de16dc450f94a25383ff9"
+      }
+    ],
+    "answerable": true,
+    "gold_evidence": [
+      {
+        "doc_id": "7b1721808acfb7db4160e6d2bd48dd04baf9be44354f43cdacd5626a6a377bad",
+        "snapshot_id": "8f902d7ad13b3a42eac65ad2e6889219c79a253bea5de16dc450f94a25383ff9",
+        "start": 0,
+        "end": 23,
+        "quote": "启用 --no-commit 后只更新暂存区。"
+      }
+    ]
+  },
+  {
+    "id": "tail-01",
+    "category": "tail",
+    "question": "演示客户端出现 E470 时何时允许重试？",
+    "queries": [
+      "E470 重试条件"
+    ],
+    "documents": [
+      {
+        "id": "retry",
+        "doc_id": "b324da3210304f525b9faed1440e6800311fd4e0a743e97f19e70b0a95fc4082",
+        "title": "retry",
+        "url": "https://fixtures.example/retry",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "2df9f9eeb86cf75280c4aa83d06a5bdd0ebeccaeb110c912e21c9fcc0513c0e7",
+        "text_sha256": "23b53da8a4d6edbeec27281263b08158bdefc4db1a139cc2e7d27ffd3a65f9dd",
+        "snapshot_id": "eb6e57d350b846ac25f249a1428773bbc75f8c3d385f80583189aaae1445617d"
+      }
+    ],
+    "answerable": true,
+    "gold_evidence": [
+      {
+        "doc_id": "b324da3210304f525b9faed1440e6800311fd4e0a743e97f19e70b0a95fc4082",
+        "snapshot_id": "eb6e57d350b846ac25f249a1428773bbc75f8c3d385f80583189aaae1445617d",
+        "start": 6000,
+        "end": 6023,
+        "quote": "仅当出现 E470 且事务尚未提交时允许重试。"
+      }
+    ]
+  },
+  {
+    "id": "tail-02",
+    "category": "tail",
+    "question": "测试链路的 MCS 27 在何种条件下可用？",
+    "queries": [
+      "MCS 27 门限"
+    ],
+    "documents": [
+      {
+        "id": "threshold",
+        "doc_id": "8532e474303485ed0ba850cfecff5e452de8464d54b4719f2fc79dcc847fdd5c",
+        "title": "threshold",
+        "url": "https://fixtures.example/threshold",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "a1d520c8f17bc41765d500e40032dc830f3a18ef17d0309b876654bca62b036f",
+        "text_sha256": "f087a4dbbd7af2189f3993227c7c8d8668ae6c8b33859f08a065b32c10945efc",
+        "snapshot_id": "8ed1575b9c6e8c13fa8667053be80210ce15cc75903b8ef34edc2616170569d6"
+      }
+    ],
+    "answerable": true,
+    "gold_evidence": [
+      {
+        "doc_id": "8532e474303485ed0ba850cfecff5e452de8464d54b4719f2fc79dcc847fdd5c",
+        "snapshot_id": "8ed1575b9c6e8c13fa8667053be80210ce15cc75903b8ef34edc2616170569d6",
+        "start": 18000,
+        "end": 18025,
+        "quote": "MCS 27 仅在信噪比达到 24 dB 时可用。"
+      }
+    ]
+  },
+  {
+    "id": "section-01",
+    "category": "section",
+    "question": "离线备份何时启动，什么情况会跳过备份？",
+    "queries": [
+      "备份启动",
+      "跳过备份"
+    ],
+    "documents": [
+      {
+        "id": "backup",
+        "doc_id": "4a5a812f10506424963b2e8388cb9dd9eb4e83394c4cca12ab1c42fa4245a7a6",
+        "title": "backup",
+        "url": "https://fixtures.example/backup",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "e78598243b052d2de4f787edfa48a8f602811b1cfe55a35098f0e51016d2633e",
+        "text_sha256": "febddf61f941151d78f58a55bdc4965b397dfa8c4a9d8d6094d87881efc2904f",
+        "snapshot_id": "d44fc7a9da24d4f1dfb99c1cdbde0520aeab1552834a3fa344c0f1995bb2ed72"
+      }
+    ],
+    "answerable": true,
+    "gold_evidence": [
+      {
+        "doc_id": "4a5a812f10506424963b2e8388cb9dd9eb4e83394c4cca12ab1c42fa4245a7a6",
+        "snapshot_id": "d44fc7a9da24d4f1dfb99c1cdbde0520aeab1552834a3fa344c0f1995bb2ed72",
+        "start": 8,
+        "end": 20,
+        "quote": "备份启动时间为每天零点。"
+      },
+      {
+        "doc_id": "4a5a812f10506424963b2e8388cb9dd9eb4e83394c4cca12ab1c42fa4245a7a6",
+        "snapshot_id": "d44fc7a9da24d4f1dfb99c1cdbde0520aeab1552834a3fa344c0f1995bb2ed72",
+        "start": 6825,
+        "end": 6835,
+        "quote": "磁盘只读时跳过备份。"
+      }
+    ]
+  },
+  {
+    "id": "section-02",
+    "category": "section",
+    "question": "批处理的最大批量与失败回滚规则是什么？",
+    "queries": [
+      "最大批量",
+      "失败回滚"
+    ],
+    "documents": [
+      {
+        "id": "batch",
+        "doc_id": "f02df61515b5f9be9735b6f496c253669a7490927e644534f9c6b29f63ccac84",
+        "title": "batch",
+        "url": "https://fixtures.example/batch",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "23164fa5d3dd5d7576268da37799cf95e3f44391331a1e8cf3b4f0a96ee61c32",
+        "text_sha256": "b0c01d6e9e56f2d74623cd517d9b22d231f92efd86bbc8f020e9ce0a4375cb8e",
+        "snapshot_id": "45e62af4d2820a81c9d3df51bf68a5691d28695d49d8094f9824a868b5ca6f86"
+      }
+    ],
+    "answerable": true,
+    "gold_evidence": [
+      {
+        "doc_id": "f02df61515b5f9be9735b6f496c253669a7490927e644534f9c6b29f63ccac84",
+        "snapshot_id": "45e62af4d2820a81c9d3df51bf68a5691d28695d49d8094f9824a868b5ca6f86",
+        "start": 13,
+        "end": 27,
+        "quote": "最大批量限制 | 128 条"
+      },
+      {
+        "doc_id": "f02df61515b5f9be9735b6f496c253669a7490927e644534f9c6b29f63ccac84",
+        "snapshot_id": "45e62af4d2820a81c9d3df51bf68a5691d28695d49d8094f9824a868b5ca6f86",
+        "start": 19032,
+        "end": 19045,
+        "quote": "失败回滚仅作用于当前批次。"
+      }
+    ]
+  },
+  {
+    "id": "compare-01",
+    "category": "compare",
+    "question": "比较东区和西区的探测周期。",
+    "queries": [
+      "东区探测周期",
+      "西区探测周期"
+    ],
+    "documents": [
+      {
+        "id": "east",
+        "doc_id": "9eec4d92e12ec9392bddc51a87891a3eab9694eb35936a60300a15b81c1648af",
+        "title": "east",
+        "url": "https://fixtures.example/east",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "d2fed0f92c42f80f8b4c0ccf6266f3dbdc99eca52afa85b375cf8db8bd78ae98",
+        "text_sha256": "6274421e5ed9ac9a642194d555f8b33a0b3d6c620c7690bddb7b6ea3a14aba5a",
+        "snapshot_id": "8ab3e5395f3effd8e1d76c11a1974a5b637ab83317b06d2088a058acaf5e9ba9"
+      },
+      {
+        "id": "west",
+        "doc_id": "23c403e7702bbf3f43f6efeacbf7f88b8491f22b73711f7d9d526a321410aae0",
+        "title": "west",
+        "url": "https://fixtures.example/west",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "526e322eb21cbbb705b676cacbba66b10edbdfe4ff247624d9b003f00e9e9586",
+        "text_sha256": "8981f967b68e6722469f091c56dcfce03f19836402df6f18696cc5a396369446",
+        "snapshot_id": "357c07453120734795e8623fb8028799b9102dcff60dcb3d528558511b8c553e"
+      }
+    ],
+    "answerable": true,
+    "gold_evidence": [
+      {
+        "doc_id": "9eec4d92e12ec9392bddc51a87891a3eab9694eb35936a60300a15b81c1648af",
+        "snapshot_id": "8ab3e5395f3effd8e1d76c11a1974a5b637ab83317b06d2088a058acaf5e9ba9",
+        "start": 0,
+        "end": 13,
+        "quote": "东区探测周期为 30 秒。"
+      },
+      {
+        "doc_id": "23c403e7702bbf3f43f6efeacbf7f88b8491f22b73711f7d9d526a321410aae0",
+        "snapshot_id": "357c07453120734795e8623fb8028799b9102dcff60dcb3d528558511b8c553e",
+        "start": 7300,
+        "end": 7313,
+        "quote": "西区探测周期为 60 秒。"
+      }
+    ]
+  },
+  {
+    "id": "compare-02",
+    "category": "compare",
+    "question": "甲站和乙站的默认并发上限分别是多少？",
+    "queries": [
+      "甲站默认并发",
+      "乙站默认并发"
+    ],
+    "documents": [
+      {
+        "id": "a",
+        "doc_id": "c20a18d1c81ed830a26466c767ec1e22a48229bd2197fdd4b69450f52b8be2b8",
+        "title": "a",
+        "url": "https://fixtures.example/a",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "423742ed2a241283affa0ac82344308ec2b9464795d35bae93a4443ca99068fd",
+        "text_sha256": "6caf8576699ad705024b56afc159ab44ca6d10b6a9cabc7c0b4f290b051cc495",
+        "snapshot_id": "42d8a92fc24e61ebcc178399b38b0fb618136498fcd6f7a5c270b2be3affad25"
+      },
+      {
+        "id": "b",
+        "doc_id": "07e82885a609d88195cea7cf727787caafb22b653b7cb8908e7e75f435bbea5e",
+        "title": "b",
+        "url": "https://fixtures.example/b",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "c38678946c9bce2b85863345f850b38cd7a7a9f2709e51f9e7fdd3e78527726f",
+        "text_sha256": "5f17d6b80a682f49d0ece141a69ba91b07bf346af60281e1199aa62bb9e0da71",
+        "snapshot_id": "e62dfd3083c443b667d884dcfebb15d8f9b821c2022c9f8518a7ab2ba1ded349"
+      }
+    ],
+    "answerable": true,
+    "gold_evidence": [
+      {
+        "doc_id": "c20a18d1c81ed830a26466c767ec1e22a48229bd2197fdd4b69450f52b8be2b8",
+        "snapshot_id": "42d8a92fc24e61ebcc178399b38b0fb618136498fcd6f7a5c270b2be3affad25",
+        "start": 17500,
+        "end": 17513,
+        "quote": "甲站默认并发上限为 12。"
+      },
+      {
+        "doc_id": "07e82885a609d88195cea7cf727787caafb22b653b7cb8908e7e75f435bbea5e",
+        "snapshot_id": "e62dfd3083c443b667d884dcfebb15d8f9b821c2022c9f8518a7ab2ba1ded349",
+        "start": 9700,
+        "end": 9712,
+        "quote": "乙站默认并发上限为 8。"
+      }
+    ]
+  },
+  {
+    "id": "version-01",
+    "category": "version",
+    "question": "新版 v2.1 的会话有效期是多少？",
+    "queries": [
+      "v2.1 会话有效期"
+    ],
+    "documents": [
+      {
+        "id": "session-old",
+        "doc_id": "7df0ff078c2d71a8d196dab3e378f148b0363441480e1f4fc557b654ab2b5f26",
+        "title": "session-old",
+        "url": "https://fixtures.example/session-old",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "a866fb3f81cc5ea0c3b8c83b76f3ad09cf39ef0f386affca836babc7ddf3cdc0",
+        "text_sha256": "33c85bf5ae3bb594606a0ae93268aef0eb8b0ddea1bffb91159997ae9b4c8003",
+        "snapshot_id": "8bb87f206c1a7e4e7c3bc8ad4acbf19576f67fb1189b01fb3415ba91c90bef92"
+      },
+      {
+        "id": "session-new",
+        "doc_id": "7b3b9e3a330929cd58993e021a26cc447d04417ef491cebfdc50abe27e999b7b",
+        "title": "session-new",
+        "url": "https://fixtures.example/session-new",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "fbdeefae753ea727d00af79bb10b65e8cd5207378d4cbe213faa555cb260d869",
+        "text_sha256": "75af10eb35663bc896ef3f1747af9bdf618db9105c368696b0e5f024f049f2e2",
+        "snapshot_id": "882dc66dd981327400cd6efcb9beae50be6cdad112f1957d2ec02c2786f9de6e"
+      }
+    ],
+    "answerable": true,
+    "gold_evidence": [
+      {
+        "doc_id": "7b3b9e3a330929cd58993e021a26cc447d04417ef491cebfdc50abe27e999b7b",
+        "snapshot_id": "882dc66dd981327400cd6efcb9beae50be6cdad112f1957d2ec02c2786f9de6e",
+        "start": 5500,
+        "end": 5521,
+        "quote": "新版 v2.1 会话有效期为 15 分钟。"
+      }
+    ]
+  },
+  {
+    "id": "version-02",
+    "category": "version",
+    "question": "规范 R8 允许的存档保留期是多久？",
+    "queries": [
+      "R8 存档保留期"
+    ],
+    "documents": [
+      {
+        "id": "retention",
+        "doc_id": "a1ec151900069c21dc252a9c364eccbcee5a5e7f3dbd01c692d75bbdf38c6444",
+        "title": "retention",
+        "url": "https://fixtures.example/retention",
+        "snippet": "",
+        "status": "body",
+        "html_sha256": "9c42b9285e8702a52d1051b892ba9bad33712933e3db4c1c4c4eac69c5aa5800",
+        "text_sha256": "5c5a714a660db0b7670e7d29c00c758dc8f60d209d9f69aaba10a9424172e6fd",
+        "snapshot_id": "9d546d58d3d6eacdc6f13a946e5d152685c7ec2c4a0d224e6eaa05e040d98103"
+      }
+    ],
+    "answerable": true,
+    "gold_evidence": [
+      {
+        "doc_id": "a1ec151900069c21dc252a9c364eccbcee5a5e7f3dbd01c692d75bbdf38c6444",
+        "snapshot_id": "9d546d58d3d6eacdc6f13a946e5d152685c7ec2c4a0d224e6eaa05e040d98103",
+        "start": 25,
+        "end": 43,
+        "quote": "规范 R8 存档保留期为 90 天。"
+      }
+    ]
+  },
+  {
+    "id": "missing-01",
+    "category": "missing",
+    "question": "云端迁移的授权口令有效期是多久？",
+    "queries": [
+      "迁移口令有效期"
+    ],
+    "documents": [
+      {
+        "id": "offline",
+        "doc_id": "8825d1f12584a6fe23034d3c96128a7cdb840d48b0f5a9b57b15adc30251bc53",
+        "title": "offline",
+        "url": "https://fixtures.example/offline",
+        "snippet": "服务通知与维护时间。",
+        "status": "timeout",
+        "html_sha256": "216b914f3750459851789687143914a6496e55c47302633651dd69beb490e50c",
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "snapshot_id": "ce914dbb1b1c47328c6acbba5adec9ec585fe0e52279966c6dd4afcafce56bb2"
+      },
+      {
+        "id": "blocked",
+        "doc_id": "9c4861c5b1049b27b158f51ad15a7233b8cdc96ee9a63fdeebd1cb071197ddab",
+        "title": "blocked",
+        "url": "https://fixtures.example/blocked",
+        "snippet": "",
+        "status": "blocked",
+        "html_sha256": "216b914f3750459851789687143914a6496e55c47302633651dd69beb490e50c",
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "snapshot_id": "ce914dbb1b1c47328c6acbba5adec9ec585fe0e52279966c6dd4afcafce56bb2"
+      }
+    ],
+    "answerable": false,
+    "gold_evidence": []
+  },
+  {
+    "id": "missing-02",
+    "category": "missing",
+    "question": "离线文档中的退款比例是多少？",
+    "queries": [
+      "退款比例"
+    ],
+    "documents": [
+      {
+        "id": "pdf",
+        "doc_id": "9002cfd0288c45e23cd90129ecb8ad90fda7ca86d74afd4fcaa36de1e44c14d9",
+        "title": "pdf",
+        "url": "https://fixtures.example/pdf",
+        "snippet": "退款比例请查阅附件。",
+        "status": "unsupported",
+        "html_sha256": "216b914f3750459851789687143914a6496e55c47302633651dd69beb490e50c",
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "snapshot_id": "ce914dbb1b1c47328c6acbba5adec9ec585fe0e52279966c6dd4afcafce56bb2"
+      },
+      {
+        "id": "blank",
+        "doc_id": "cd494cb411ee70c0e4631ecb45484337f8427a56d09e7b2596c29d8f7b65dd87",
+        "title": "blank",
+        "url": "https://fixtures.example/blank",
+        "snippet": "",
+        "status": "empty",
+        "html_sha256": "216b914f3750459851789687143914a6496e55c47302633651dd69beb490e50c",
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "snapshot_id": "ce914dbb1b1c47328c6acbba5adec9ec585fe0e52279966c6dd4afcafce56bb2"
+      }
+    ],
+    "answerable": false,
+    "gold_evidence": []
+  }
+]

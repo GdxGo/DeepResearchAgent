@@ -1,6 +1,7 @@
 """Deterministic claim extraction and source-excerpt linking."""
 
 import re
+from collections.abc import Callable
 
 from deep_research_agent.models import (
     CitationAssessment,
@@ -8,9 +9,12 @@ from deep_research_agent.models import (
     ClaimEvidenceRecord,
     ClaimEvidenceSummary,
     EvidenceExcerpt,
+    EvidencePack,
+    EvidenceSpan,
     ResearchReport,
     SourceRecord,
 )
+from deep_research_agent.snapshots import SnapshotStore
 
 _CITATION_PATTERN = re.compile(r"\[(S\d+)\]")
 _LEADING_CITATIONS = re.compile(r"^\[S\d+\](?:\s*(?:[,，、]|and|or|与|和|及)?\s*\[S\d+\])*")
@@ -58,10 +62,36 @@ _MAX_EXCERPT_CHARACTERS = 360
 _LINK_THRESHOLD = 0.12
 
 
+def link_writing(
+    answer: str,
+    sources: list[SourceRecord],
+    assessment: CitationAssessment,
+    writing: EvidencePack | None,
+    store: SnapshotStore | None,
+):
+    """Read each full page at most once, only if visible passages were insufficient."""
+    cache = {}
+
+    def full_text(source):
+        if source.snapshot_id and store:
+            if source.snapshot_id not in cache:
+                try:
+                    cache[source.snapshot_id] = store.load(source.snapshot_id).text
+                except (OSError, ValueError):
+                    cache[source.snapshot_id] = source.content
+            return cache[source.snapshot_id]
+        return source.content
+
+    return build_claim_evidence(answer, sources, assessment, writing=writing, full_text=full_text)
+
+
 def build_claim_evidence(
     answer_markdown: str,
     sources: list[SourceRecord],
     citation_assessment: CitationAssessment,
+    *,
+    writing: EvidencePack | None = None,
+    full_text: Callable[[SourceRecord], str] | None = None,
 ) -> tuple[list[ClaimEvidenceRecord], ClaimEvidenceSummary]:
     """Build reproducible claim-to-source links without another model call."""
 
@@ -71,7 +101,7 @@ def build_claim_evidence(
         citation_ids = list(dict.fromkeys(_CITATION_PATTERN.findall(claim_text)))
         issues = _matching_issues(claim_text, citation_ids, citation_assessment.issues)
         evidence = [
-            _best_excerpt(claim_text, sources_by_id[citation_id])
+            _locate(claim_text, sources_by_id[citation_id], writing, full_text)
             for citation_id in citation_ids
             if citation_id in sources_by_id
         ]
@@ -156,6 +186,56 @@ def _extract_claims(markdown: str) -> list[str]:
     return claims
 
 
+def _locate(claim, source, writing, full_text):
+    if writing is None:
+        return _best_excerpt(claim, source)
+    tokens = _tokens(_CITATION_PATTERN.sub("", claim))
+
+    def match(text, span: EvidenceSpan | None):
+        best = None
+        offset = 0
+        for part in _EVIDENCE_SPLIT_PATTERN.split(text):
+            start = text.find(part, offset)
+            offset = start + len(part)
+            start += len(part) - len(part.lstrip())
+            stripped = part.strip()
+            for pos in range(0, len(stripped), _MAX_EXCERPT_CHARACTERS):
+                snippet = stripped[pos : pos + _MAX_EXCERPT_CHARACTERS]
+                score = _overlap(tokens, _tokens(snippet))
+                if best is None or score > best.lexical_overlap:
+                    absolute = start + pos + (span.start if span else 0)
+                    best = EvidenceExcerpt(
+                        source_id=source.id,
+                        source_title=source.title,
+                        source_url=source.url,
+                        excerpt=snippet,
+                        lexical_overlap=round(score, 4),
+                        origin="writing" if span else "supplemental",
+                        snapshot_id=span.snapshot_id if span else source.snapshot_id,
+                        chunk_id=span.chunk_id if span else None,
+                        start=absolute,
+                        end=absolute + len(snippet),
+                    )
+        return best
+
+    visible = [match(span.text, span) for span in writing.spans if span.source_id == source.id]
+    best = max((v for v in visible if v), key=lambda item: item.lexical_overlap, default=None)
+    if best and best.lexical_overlap >= _LINK_THRESHOLD:
+        return best
+    body = full_text(source) if full_text else source.content
+    other = match(body, None)
+    if other and other.lexical_overlap >= _LINK_THRESHOLD:
+        return other
+    return best or EvidenceExcerpt(
+        source_id=source.id,
+        source_title=source.title,
+        source_url=source.url,
+        excerpt="",
+        lexical_overlap=0,
+        origin="unavailable",
+    )
+
+
 def _best_excerpt(claim: str, source: SourceRecord) -> EvidenceExcerpt:
     text = source.content.strip() or source.snippet.strip()
     candidates = [part.strip() for part in _EVIDENCE_SPLIT_PATTERN.split(text) if part.strip()]
@@ -202,7 +282,11 @@ def _status(
         return "unknown_source"
     if any(issue.severity in {"medium", "high"} for issue in issues):
         return "flagged"
-    if evidence and max(item.lexical_overlap for item in evidence) >= _LINK_THRESHOLD:
+    if (
+        evidence
+        and all(item.origin in {"writing", "legacy"} for item in evidence)
+        and max(item.lexical_overlap for item in evidence) >= _LINK_THRESHOLD
+    ):
         return "linked"
     return "weak_match"
 

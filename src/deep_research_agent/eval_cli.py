@@ -42,6 +42,7 @@ def _parser() -> argparse.ArgumentParser:
         default=["full"],
         help="Run one profile or a controlled ablation matrix",
     )
+    parser.add_argument("--retrieval", choices=["prefix", "bm25"], default="prefix")
     return parser
 
 
@@ -76,6 +77,7 @@ async def _run() -> int:
         return 2
 
     base_request_config = {
+        "retrieval": args.retrieval,
         "max_iterations": args.max_iterations,
         "max_results_per_query": args.max_results,
         "max_search_queries": args.max_search_queries,
@@ -85,6 +87,10 @@ async def _run() -> int:
     }
     runner = EvaluationRunner(service)
     model_runtime_config = {
+        "max_page_characters": settings.max_page_characters,
+        "snapshot_max_characters": settings.snapshot_max_characters,
+        "context_window_tokens": settings.context_window_tokens,
+        "context_safety_tokens": settings.context_safety_tokens,
         "reasoning_effort": settings.reasoning_effort,
         "plan_max_output_tokens": settings.plan_max_output_tokens,
         "analysis_max_output_tokens": settings.analysis_max_output_tokens,
