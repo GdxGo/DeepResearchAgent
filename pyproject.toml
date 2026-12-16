@@ -10,6 +10,11 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 dependencies = [
+  "alembic>=1.14,<2",
+  "sqlalchemy[asyncio]>=2.0,<2.1",
+  "numpy>=1.26,<3",
+  "pgvector>=0.3.6,<1",
+  "psycopg[binary]>=3.2,<4",
   "beautifulsoup4>=4.12,<5",
   "fastapi>=0.115,<1",
   "httpx>=0.27,<1",
@@ -19,16 +24,33 @@ dependencies = [
   "pydantic>=2.10,<3",
   "pydantic-settings>=2.7,<3",
   "uvicorn[standard]>=0.34,<1",
+  "mcp>=1.26,<2",
 ]
 
 [project.optional-dependencies]
+embedding = [
+  "sentence-transformers>=5.7,<6",
+  "torch>=2.7,<3",
+  "transformers>=4.51,<5",
+]
 dev = [
+  "psutil>=6,<8",
   "pytest>=8,<10",
   "pytest-asyncio>=0.25,<2",
   "ruff>=0.9,<1",
 ]
 
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [project.scripts]
+deep-research-mcp = "deep_research_agent.mcp_server:main"
+deep-research-kb = "deep_research_agent.knowledge_cli:main"
 deep-research = "deep_research_agent.cli:main"
 deep-research-eval = "deep_research_agent.eval_cli:main"
 

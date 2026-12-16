@@ -42,7 +42,12 @@ def _parser() -> argparse.ArgumentParser:
         default=["full"],
         help="Run one profile or a controlled ablation matrix",
     )
-    parser.add_argument("--retrieval", choices=["prefix", "bm25"], default="prefix")
+    parser.add_argument(
+        "--retrieval", choices=["prefix", "bm25", "dense", "hybrid"], default="prefix"
+    )
+    parser.add_argument("--knowledge-backend", choices=["direct", "mcp_stdio", "mcp_http"])
+    parser.add_argument("--collection", help="Knowledge collection for dense/hybrid")
+    parser.add_argument("--knowledge-only", action="store_true", help="Never search the web")
     return parser
 
 
@@ -70,6 +75,8 @@ async def _run() -> int:
         cases = cases[: args.limit]
 
     settings = Settings()
+    if args.knowledge_backend:
+        settings.kb_backend = args.knowledge_backend
     try:
         service = create_service(settings)
     except ConfigurationError as exc:
@@ -78,6 +85,8 @@ async def _run() -> int:
 
     base_request_config = {
         "retrieval": args.retrieval,
+        "collection": args.collection,
+        "knowledge_only": args.knowledge_only,
         "max_iterations": args.max_iterations,
         "max_results_per_query": args.max_results,
         "max_search_queries": args.max_search_queries,
@@ -87,6 +96,7 @@ async def _run() -> int:
     }
     runner = EvaluationRunner(service)
     model_runtime_config = {
+        "knowledge_backend": settings.kb_backend,
         "max_page_characters": settings.max_page_characters,
         "snapshot_max_characters": settings.snapshot_max_characters,
         "context_window_tokens": settings.context_window_tokens,
@@ -102,35 +112,43 @@ async def _run() -> int:
         "per_source_evidence_characters": (settings.per_source_evidence_characters),
     }
     reports = []
-    for profile in args.profiles:
-        request_config = {**base_request_config, "profile": profile}
-        report = await runner.run(
-            cases,
-            dataset_path=args.dataset,
-            request_config=request_config,
-            model=settings.openai_model,
-            model_base_url=settings.openai_base_url,
-            model_runtime_config=model_runtime_config,
-            pass_threshold=args.pass_threshold,
-        )
-        reports.append(report)
-        json_path, html_path = persist_experiment(report, args.output_dir)
+    try:
+        for profile in args.profiles:
+            request_config = {**base_request_config, "profile": profile}
+            report = await runner.run(
+                cases,
+                dataset_path=args.dataset,
+                request_config=request_config,
+                model=settings.openai_model,
+                model_base_url=settings.openai_base_url,
+                model_runtime_config=model_runtime_config,
+                pass_threshold=args.pass_threshold,
+            )
+            reports.append(report)
+            json_path, html_path = persist_experiment(report, args.output_dir)
 
-        summary = report.summary
-        print(f"[{profile}] Experiment: {report.manifest.experiment_id}")
-        print(f"Passed: {summary.passed_cases}/{summary.case_count} ({summary.success_rate:.1%})")
-        print(
-            f"Quality proxy: {summary.mean_deterministic_quality_proxy:.3f} | "
-            f"P95 latency: {summary.p95_elapsed_ms / 1000:.1f}s"
-        )
-        print(
-            f"Usage: {summary.total_model_calls} model calls, "
-            f"{summary.total_search_queries} searches, "
-            f"{summary.mean_total_tokens:,.0f} mean tokens"
-        )
-        print(f"JSON: {json_path.absolute()}")
-        print(f"HTML: {html_path.absolute()}")
+            summary = report.summary
+            print(f"[{profile}] Experiment: {report.manifest.experiment_id}")
+            print(
+                f"Passed: {summary.passed_cases}/{summary.case_count} ({summary.success_rate:.1%})"
+            )
+            print(
+                f"Quality proxy: {summary.mean_deterministic_quality_proxy:.3f} | "
+                f"P95 latency: {summary.p95_elapsed_ms / 1000:.1f}s"
+            )
+            print(
+                f"Usage: {summary.total_model_calls} model calls, "
+                f"{summary.total_search_queries} searches, "
+                f"{summary.mean_total_tokens:,.0f} mean tokens"
+            )
+            print(f"JSON: {json_path.absolute()}")
+            print(f"HTML: {html_path.absolute()}")
 
+    except ConfigurationError as exc:
+        print(f"Configuration error: {exc}")
+        return 2
+    finally:
+        await service.close()
     if len(reports) > 1:
         comparison = build_ablation_report(reports)
         json_path, html_path = persist_ablation_report(comparison, args.output_dir)

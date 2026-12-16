@@ -1,0 +1,60 @@
+{"id":"exact-01","category":"exact","split":"dev","title":"网关诊断","question":"网关错误码 GX470 表示什么故障？","body":"错误码 GX470 表示请求头校验和不匹配。"}
+{"id":"exact-02","category":"exact","split":"dev","title":"离线打包","question":"打包器的 --seal-only 会产生哪个文件？","body":"打包器设置 --seal-only 后仅写入签章文件 seal.bin。"}
+{"id":"exact-03","category":"exact","split":"dev","title":"流量调节","question":"FLOW_MAX 的默认值是多少？","body":"流量调节变量 FLOW_MAX 默认每秒允许 320 条消息。"}
+{"id":"exact-04","category":"exact","split":"dev","title":"日志导出","question":"log.dump 的输出编码是什么？","body":"命令 log.dump 导出的归档采用 UTF-16LE 编码。"}
+{"id":"exact-05","category":"exact","split":"dev","title":"任务队列","question":"任务状态 Q_WAIT_7 由什么触发？","body":"当所有执行槽均被占用时任务进入 Q_WAIT_7 状态。"}
+{"id":"exact-06","category":"exact","split":"dev","title":"硬件接口","question":"端口 ZP-94 的电压是多少？","body":"ZP-94 维护接口使用 3.3 伏电压。"}
+{"id":"exact-07","category":"exact","split":"dev","title":"蓝图格式","question":"字段 plan.cid 有多长？","body":"字段 plan.cid 由十二个十六进制字符构成。"}
+{"id":"exact-08","category":"exact","split":"holdout","title":"媒体解码","question":"播放器的 MX09 表示什么？","body":"播放器返回 MX09 时表明缺少音频解码器。"}
+{"id":"exact-09","category":"exact","split":"holdout","title":"传输协议","question":"RTO_FAST 最小允许多少毫秒？","body":"传输端的 RTO_FAST 不得低于 25 毫秒。"}
+{"id":"exact-10","category":"exact","split":"holdout","title":"导入选项","question":"导入器开启 --keep-empty 后如何处理空行？","body":"导入器启用 --keep-empty 时把空行保存为缺失值。"}
+{"id":"paraphrase-01","category":"paraphrase","split":"dev","title":"会员管理","question":"忘记登录口令要怎么找回来？","body":"账户持有人可通过注册邮箱获取密码重置链接。"}
+{"id":"paraphrase-02","category":"paraphrase","split":"dev","title":"发行流程","question":"刚放出去的程序有问题怎么撤回？","body":"新版本发生异常可在发布台选择回滚至上个稳定构建。"}
+{"id":"paraphrase-03","category":"paraphrase","split":"dev","title":"节能设置","question":"电脑一直没人碰多久会黑屏？","body":"终端空闲十五分钟后自动关闭显示器。"}
+{"id":"paraphrase-04","category":"paraphrase","split":"dev","title":"分账规则","question":"好几个人合付的钱怎么退？","body":"多人付款的订单按原支付比例分别返还。"}
+{"id":"paraphrase-05","category":"paraphrase","split":"dev","title":"仓储告警","question":"架子上快没货了怎样通知采购员？","body":"库存低于补货线时系统向采买负责人发送短信。"}
+{"id":"paraphrase-06","category":"paraphrase","split":"dev","title":"文件整理","question":"扔进垃圾箱的资料保留几天？","body":"已删除文档在回收站中存放三十日。"}
+{"id":"paraphrase-07","category":"paraphrase","split":"dev","title":"轮班安排","question":"临时有事怎样和同事调换值班日期？","body":"换班申请需经另一位员工确认并由主管批准。"}
+{"id":"paraphrase-08","category":"paraphrase","split":"holdout","title":"送货进度","question":"买完东西在哪里看包裹走到哪了？","body":"订单详情中的物流轨迹展示最新配送位置。"}
+{"id":"paraphrase-09","category":"paraphrase","split":"holdout","title":"图片处理","question":"怎样让照片占用更少的硬盘空间？","body":"降低图像存储体积可在导出时采用有损压缩。"}
+{"id":"paraphrase-10","category":"paraphrase","split":"holdout","title":"团队协作","question":"离职后原来的工作成果归谁管？","body":"成员退出组织后其项目所有权自动移交部门管理员。"}
+{"id":"cross-01","category":"cross","split":"dev","title":"数据保护","question":"When does the automatic backup start?","body":"数据库每天凌晨两点开始自动备份。"}
+{"id":"cross-02","category":"cross","split":"dev","title":"访客通行","question":"How long is a visitor pass valid?","body":"临时访客通行证的有效期为四小时。"}
+{"id":"cross-03","category":"cross","split":"dev","title":"账单归档","question":"Where are monthly invoices stored?","body":"每月发票统一保存到财务中心的票据柜。"}
+{"id":"cross-04","category":"cross","split":"dev","title":"同步设备","question":"How many devices may sync at once?","body":"同一帐号最多可同时同步六台设备。"}
+{"id":"cross-05","category":"cross","split":"dev","title":"邮件附件","question":"What is the email attachment size limit?","body":"单封邮件的附件大小上限为二十五兆字节。"}
+{"id":"cross-06","category":"cross","split":"dev","title":"订阅管理","question":"How can I stop automatic renewal?","body":"用户可在订阅管理页面关闭自动续费。"}
+{"id":"cross-07","category":"cross","split":"dev","title":"车辆停放","question":"Which floor offers electric car charging?","body":"电动汽车充电车位集中在地下二层。"}
+{"id":"cross-08","category":"cross","split":"holdout","title":"远程会议","question":"Who may start recording a meeting?","body":"仅会议主持人有权开始录制。"}
+{"id":"cross-09","category":"cross","split":"holdout","title":"工单时限","question":"How soon will urgent support requests receive a reply?","body":"紧急技术支持工单将在二十分钟内获得首次回复。"}
+{"id":"cross-10","category":"cross","split":"holdout","title":"车票规则","question":"Can a train ticket be transferred to a friend?","body":"实名制列车票禁止转让给其他乘客。"}
+{"id":"long-01","category":"long","split":"dev","title":"星桥操作手册","question":"星桥每次能导入多少行，失败后怎样恢复？","body":"星桥单次导入上限为八千行。","extra":"星桥导入失败后请从上一检查点恢复。"}
+{"id":"long-02","category":"long","split":"dev","title":"松果维护手册","question":"松果的巡检间隔和告警接收人分别是什么？","body":"松果每隔六小时巡检一次。","extra":"松果巡检告警由当日值班长接收。"}
+{"id":"long-03","category":"long","split":"dev","title":"雪岭网络手册","question":"雪岭客户端默认端口和断线重连上限是多少？","body":"雪岭客户端默认连接端口为 7351。","extra":"雪岭断线重连最多尝试五次。"}
+{"id":"long-04","category":"long","split":"dev","title":"青禾报表指南","question":"青禾报表何时生成，如何导出？","body":"青禾报表在每周一上午八点生成。","extra":"青禾报表需通过文件菜单导出为电子表格。"}
+{"id":"long-05","category":"long","split":"dev","title":"海风调度文档","question":"海风任务的并发数和排队超时时长是多少？","body":"海风调度器允许八个任务并发运行。","extra":"海风任务排队超过九十秒即超时。"}
+{"id":"long-06","category":"long","split":"dev","title":"岩层存储说明","question":"岩层的分片大小和副本数量分别是多少？","body":"岩层的默认分片大小为六十四兆字节。","extra":"岩层为每个分片保留三份副本。"}
+{"id":"long-07","category":"long","split":"dev","title":"白鲸接入规范","question":"白鲸接入需要什么身份材料，何时复核？","body":"白鲸接入申请须提交机构登记证明。","extra":"白鲸的接入资质在每年三月复核。"}
+{"id":"long-08","category":"long","split":"holdout","title":"极光审阅指南","question":"极光审阅需要几人签字，驳回后由谁修改？","body":"极光审阅需两位专家签字。","extra":"极光审阅驳回后由原作者修改。"}
+{"id":"long-09","category":"long","split":"holdout","title":"橙鹿调试手册","question":"橙鹿调试开关在哪里，日志会写到哪里？","body":"橙鹿调试开关位于高级设置页面。","extra":"橙鹿调试日志写入临时目录的鹿鸣文件夹。"}
+{"id":"long-10","category":"long","split":"holdout","title":"云雀计费说明","question":"云雀按什么单位计费，何时结算？","body":"云雀服务以分钟为单位计费。","extra":"云雀费用在每月末结算。"}
+{"id":"version-01","category":"version","split":"dev","title":"远岸升级记录","question":"远岸 v3 的保存周期是多少？","body":"远岸 v3 的保存周期延长到六十天。","extra":"远岸 v2 的保存周期为七天。"}
+{"id":"version-02","category":"version","split":"dev","title":"天路升级记录","question":"天路 2025 版支持哪些语言？","body":"天路 2025 版同时支持中文和日文。","extra":"天路 2023 版仅支持中文。"}
+{"id":"version-03","category":"version","split":"dev","title":"明镜变更记录","question":"明镜第二版允许多少个标签？","body":"明镜第二版允许创建五十个标签。","extra":"明镜第一版最多创建五个标签。"}
+{"id":"version-04","category":"version","split":"dev","title":"青石更新日志","question":"青石 R8 默认使用何种格式？","body":"青石 R8 默认使用列式格式。","extra":"青石 R7 默认使用行式格式。"}
+{"id":"version-05","category":"version","split":"dev","title":"流萤发行说明","question":"流萤 4.2 的心跳周期是多少？","body":"流萤 4.2 的心跳周期为三秒。","extra":"流萤 4.1 的心跳周期为十秒。"}
+{"id":"version-06","category":"version","split":"dev","title":"云帆配置记录","question":"云帆新版默认的主题是什么？","body":"云帆新版默认启用跟随系统主题。","extra":"云帆旧版默认启用浅色主题。"}
+{"id":"version-07","category":"version","split":"holdout","title":"白塔演进记录","question":"白塔 beta2 开放了哪种导出功能？","body":"白塔 beta2 开放了矢量图导出功能。","extra":"白塔 beta1 只开放位图导出功能。"}
+{"id":"version-08","category":"version","split":"holdout","title":"天穹策略说明","question":"天穹七代支持几个节点？","body":"天穹七代支持二十四个节点。","extra":"天穹六代仅支持八个节点。"}
+{"id":"version-09","category":"version","split":"holdout","title":"知秋版本说明","question":"知秋 9.1 版的分页条数是多少？","body":"知秋 9.1 版每页展示七十五条记录。","extra":"知秋 9.0 版每页展示十条记录。"}
+{"id":"version-10","category":"version","split":"holdout","title":"灯塔变更历史","question":"灯塔 2026 版的刷新频率是多少？","body":"灯塔 2026 版每分钟刷新四次。","extra":"灯塔 2024 版每分钟仅刷新一次。"}
+{"id":"missing-01","category":"missing","split":"dev","title":"月湾服务介绍","question":"月湾服务订阅价格是多少？","body":"月湾服务提供四种界面配色。"}
+{"id":"missing-02","category":"missing","split":"dev","title":"鹭岛客服指南","question":"鹭岛客服的电话号码是多少？","body":"鹭岛客服团队接受在线留言。"}
+{"id":"missing-03","category":"missing","split":"dev","title":"云图路径说明","question":"云图缓存文件的保留时间有多久？","body":"云图缓存文件位于工作目录之下。"}
+{"id":"missing-04","category":"missing","split":"dev","title":"行舟社群公约","question":"行舟社群的注册人数有多少？","body":"行舟社群的成员须遵守交流公约。"}
+{"id":"missing-05","category":"missing","split":"dev","title":"轻羽发布公告","question":"轻羽下一版本的发布日期是哪天？","body":"轻羽已经完成现有版本的稳定性测试。"}
+{"id":"missing-06","category":"missing","split":"dev","title":"青灯营业说明","question":"青灯门店周末几点关门？","body":"青灯门店仅公布了工作日的营业安排。"}
+{"id":"missing-07","category":"missing","split":"holdout","title":"南星硬件手册","question":"南星设备的整机重量是多少？","body":"南星设备外壳采用铝合金材质。"}
+{"id":"missing-08","category":"missing","split":"holdout","title":"海棠课程介绍","question":"海棠课程结业考试的及格线是多少？","body":"海棠课程以录播和在线答疑相结合的形式授课。"}
+{"id":"missing-09","category":"missing","split":"holdout","title":"春雷运维说明","question":"春雷服务器所在的城市是哪里？","body":"春雷服务器支持远程监控。"}
+{"id":"missing-10","category":"missing","split":"holdout","title":"银河列车指南","question":"银河列车头等座价格是多少？","body":"银河列车在始发站设有候车室。"}

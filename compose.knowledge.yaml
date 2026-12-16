@@ -1,0 +1,13 @@
+services:
+  api:
+    build:
+      context: .
+      args:
+        WITH_EMBEDDING: "1"
+    environment:
+      DRA_KB_HOST: knowledge-db
+      DRA_KB_PORT: "5432"
+      HF_HUB_OFFLINE: "1"
+    depends_on:
+      knowledge-db:
+        condition: service_healthy

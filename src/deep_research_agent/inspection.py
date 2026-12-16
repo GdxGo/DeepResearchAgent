@@ -1,6 +1,7 @@
 """Safe standalone HTML renderer for claim-level citation inspection."""
 
 from html import escape
+from itertools import groupby
 
 from deep_research_agent.evidence import unassigned_verifier_issues
 from deep_research_agent.models import ClaimEvidenceRecord, ResearchReport
@@ -44,6 +45,26 @@ def render_evidence_inspector(report: ResearchReport) -> str:
         if warnings
         else ""
     )
+    knowledge = ""
+    if report.collection:
+        calls = [c for e in report.trace for c in e.retrieval_details.get("mcp_calls", [])]
+        knowledge = (
+            f'<p class="question">知识库 {escape(report.collection)} · '
+            f"{escape(report.retrieval)} · 索引 {escape((report.index_version or '未绑定')[:12])}"
+            f" · 本地来源 {report.metrics.knowledge_sources}"
+            f" · 降级 {report.metrics.knowledge_fallbacks}</p>"
+        )
+        if calls:
+            groups = groupby(str(c.get("tool", "")) for c in calls)
+            steps = " → ".join(
+                escape(tool) + (f" × {n}" if n > 1 else "")
+                for tool, group in groups
+                for n in [len(list(group))]
+            )
+            transport = escape(str(calls[0].get("transport", "stdio")).upper())
+            knowledge += (
+                f'<p class="question">MCP · {transport} · {len(calls)} 次调用 · {steps}</p>'
+            )
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -88,6 +109,7 @@ def render_evidence_inspector(report: ResearchReport) -> str:
   <header>
     <h1>声明级证据检查</h1>
     <p class="question">{escape(report.question)}</p>
+    {knowledge}
     <div class="stats">
       {_stat("声明", summary.total_claims)}
       {_stat("引用覆盖", _percent(summary.citation_coverage))}

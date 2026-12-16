@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,28 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    kb_backend: Literal["direct", "mcp_stdio", "mcp_http"] = "direct"
+    mcp_url: str = "http://127.0.0.1:8001/mcp"
+    mcp_token: SecretStr = SecretStr("")
+    mcp_max_retries: int = Field(default=2, ge=0, le=4)
+    mcp_failure_threshold: int = Field(default=3, ge=1, le=50)
+    mcp_reset_seconds: float = Field(default=15, gt=0, le=600)
+    mcp_collections: str = "default,research"
+    mcp_server_root: Path = Path(".")
+    mcp_cache_dir: Path = Path("data/mcp-cache")
+    mcp_timeout_seconds: float = Field(default=30, gt=0, le=180)
+    mcp_max_concurrency: int = Field(default=4, ge=1, le=16)
+    kb_password: SecretStr = SecretStr("")
+    kb_host: str = "127.0.0.1"
+    kb_port: int = Field(default=55432, ge=1, le=65535)
+    kb_database: str = "dra"
+    kb_user: str = "dra"
+    kb_query_cache: int = Field(default=128, ge=0, le=4096)
+    kb_batch_size: int = Field(default=8, ge=1, le=128)
+    kb_collection: str = "research"
+    kb_timeout_seconds: float = Field(default=30, gt=0, le=120)
+    kb_workers: int = Field(default=2, ge=1, le=8)
+    kb_model_dir: Path = Path("data/models")
     openai_api_key: str = ""
     openai_model: str = "gpt-4.1-mini"
     openai_base_url: str | None = None

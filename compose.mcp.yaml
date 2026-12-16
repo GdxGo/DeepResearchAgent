@@ -1,0 +1,55 @@
+services:
+  knowledge-mcp:
+    build:
+      context: .
+      args:
+        WITH_EMBEDDING: "1"
+    command: ["deep-research-mcp", "--transport", "http", "--host", "0.0.0.0"]
+    environment:
+      DRA_KB_HOST: knowledge-db
+      DRA_KB_PORT: "5432"
+      DRA_KB_USER: ${DRA_KB_USER:-dra}
+      DRA_KB_PASSWORD: ${DRA_KB_PASSWORD:?Set the DB password}
+      DRA_KB_DATABASE: ${DRA_KB_DATABASE:-dra}
+      DRA_MCP_TOKEN: ${DRA_MCP_TOKEN:?Set a random MCP token}
+      DRA_MCP_COLLECTIONS: ${DRA_MCP_COLLECTIONS:-default,research}
+      DRA_KB_WORKERS: ${DRA_KB_WORKERS:-2}
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - ./data/snapshots:/app/data/snapshots:ro
+      - ./data/models:/app/data/models:ro
+    depends_on:
+      knowledge-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health',timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  api:
+    image: deepresearchagent-mcp-api:local
+    env_file: !reset []
+    environment:
+      DRA_KB_BACKEND: mcp_http
+      DRA_MCP_URL: http://knowledge-mcp:8001/mcp
+      DRA_MCP_TOKEN: ${DRA_MCP_TOKEN:?Set a random MCP token}
+      DRA_KB_COLLECTION: ${DRA_KB_COLLECTION:-research}
+      DRA_OPENAI_MODEL: ${DRA_OPENAI_MODEL:-gpt-4.1-mini}
+      DRA_OPENAI_API_KEY: ${DRA_OPENAI_API_KEY:-}
+      DRA_OPENAI_BASE_URL: ${DRA_OPENAI_BASE_URL:-}
+      DRA_TAVILY_API_KEY: ${DRA_TAVILY_API_KEY:-}
+    volumes: !override
+      - ./data/mcp-agent:/app/data
+    ports: !override
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      knowledge-mcp:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12

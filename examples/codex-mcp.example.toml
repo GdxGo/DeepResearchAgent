@@ -1,0 +1,12 @@
+# Windows example. Adapt both absolute paths. Only the synthetic "default" fixture is exposed.
+[mcp_servers.deep_research_knowledge]
+command = 'D:\DeepResearchAgent\.venv\Scripts\python.exe'
+args = ["-m", "deep_research_agent.mcp_server"]
+cwd = 'D:\DeepResearchAgent'
+startup_timeout_sec = 45
+tool_timeout_sec = 60
+
+[mcp_servers.deep_research_knowledge.env]
+DRA_MCP_COLLECTIONS = "default"
+HF_HUB_OFFLINE = "1"
+PYTHONUTF8 = "1"

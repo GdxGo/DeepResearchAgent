@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
+from itertools import zip_longest
 from time import perf_counter
 
 from deep_research_agent.chunking import Document, chunk_document, count_tokens
@@ -37,6 +38,7 @@ class EvidenceRequest:
     queries: list[str] = field(default_factory=list)
     store: SnapshotStore | None = None
     prefix_limit: int = 16_000
+    knowledge_spans: list[EvidenceSpan] = field(default_factory=list)
     audit: EvidencePack | None = None
     rendered: str = ""
     cache: RankingCache | None = field(default_factory=_active_cache.get)
@@ -170,6 +172,27 @@ def _pack(ranking, headers, audit, per_source, keywords):
     return "".join(sections.values())
 
 
+def restore_spans(spans, docs, warnings):
+    from deep_research_agent.chunking import Chunk
+
+    by_id = {d.source_id: d for d in docs}
+    selected = []
+    for span in spans:
+        doc = by_id.get(span.source_id)
+        if (
+            doc is None
+            or doc.version != span.snapshot_id
+            or doc.doc_id != span.doc_id
+            or not 0 <= span.start < span.end <= len(doc.page.text)
+        ):
+            warnings.append(f"{span.source_id}: pinned evidence unavailable")
+            continue
+        selected.append(
+            Chunk(span.model_copy(update={"text": doc.page.text[span.start : span.end]}))
+        )
+    return selected
+
+
 def build_context(
     sources: list[SourceRecord],
     question: str,
@@ -187,7 +210,14 @@ def build_context(
     docs = [resolve(s, request.store, audit.warnings) for s in sources]
     headers = {s.id: _header(s, d) for s, d in zip(sources, docs, strict=True)}
     loaded = perf_counter()
-    if request.strategy == "bm25":
+    if request.strategy in ("bm25", "dense", "hybrid"):
+        # Rehydrate the exact coordinates selected by the pinned release, without
+        # copying a document into each LangGraph checkpoint or reranking it as BM25.
+        local = restore_spans(request.knowledge_spans, docs, audit.warnings)
+        known = {c.span.source_id for c in local}
+        docs = [doc for doc in docs if doc.source_id not in known]
+        if not local:
+            audit.strategy = "bm25"
         key = (
             question,
             tuple(request.queries),
@@ -215,6 +245,10 @@ def build_context(
             )
             if cache:
                 cache.key, cache.ranking = key, ranking
+        if local:
+            ranking = Ranking(
+                [c for pair in zip_longest(local, ranking.ordered) for c in pair if c is not None]
+            )
         audit.top5 = [c.span.model_copy(update={"text": ""}) for c in ranking.ordered[:5]]
         rendered = _pack(
             ranking,

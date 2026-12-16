@@ -77,6 +77,7 @@ async def health() -> dict[str, object]:
         "status": "ok",
         "research_configured": _settings.is_configured,
         "model": _settings.openai_model,
+        "knowledge_backend": _settings.kb_backend,
         "background_jobs": "sqlite-checkpointed",
         "claim_evidence": CLAIM_EVIDENCE_METHOD,
     }
@@ -86,6 +87,8 @@ async def health() -> dict[str, object]:
 async def research(request: ResearchRequest) -> ResearchReport:
     try:
         return await _get_service().run(request)
+    except ConfigurationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except HTTPException:
         raise
     except Exception as exc:

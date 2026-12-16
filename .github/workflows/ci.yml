@@ -7,6 +7,21 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: dra
+          POSTGRES_DB: dra
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U dra -d dra"
+          --health-interval 3s --health-timeout 5s --health-retries 20
+    env:
+      DRA_TEST_KB: "1"
+      DRA_KB_PASSWORD: ci-only
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -15,6 +30,12 @@ jobs:
       - run: uv sync --extra dev --frozen
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run pytest
+      - run: docker compose -f compose.yaml -f compose.knowledge.yaml --profile knowledge config --no-env-resolution -q
+      - run: docker compose -f compose.yaml -f compose.mcp.yaml --profile knowledge config --no-env-resolution -q
+        env:
+          DRA_MCP_TOKEN: ci-only-placeholder-no-network-connection
+      - run: uv run --frozen alembic upgrade head
+      - run: uv run --frozen alembic check
+      - run: uv run --frozen pytest
       - run: uv run --frozen python -m examples.offline_demo
 

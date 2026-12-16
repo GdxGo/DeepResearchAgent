@@ -8,4 +8,25 @@ services:
     volumes:
       - ./data:/app/data
     restart: unless-stopped
+  knowledge-db:
+    profiles: [knowledge]
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: ${DRA_KB_DATABASE:-dra}
+      POSTGRES_USER: ${DRA_KB_USER:-dra}
+      POSTGRES_PASSWORD: ${DRA_KB_PASSWORD:-}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "127.0.0.1:${DRA_KB_PORT:-55432}:5432"
+    volumes:
+      - knowledge-pg17:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  knowledge-pg17:
 

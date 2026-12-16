@@ -6,6 +6,9 @@ __pycache__/
 .env
 data/runs/
 data/snapshots/
+data/models/
+data/mcp-cache/
+data/mcp-agent/
 data/evaluations/
 data/jobs/
 data/checkpoints.sqlite*

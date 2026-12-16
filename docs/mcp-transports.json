@@ -1,0 +1,392 @@
+{
+  "collection": "eval-v2-dev",
+  "index_version": "62d76d2986eaf803c78f66b14bae946b20c8cd439a359228ae5d1be876ff336d",
+  "runs": [
+    {
+      "mode": "direct",
+      "cached": false,
+      "rows": [
+        {
+          "mode": "direct",
+          "cached": false,
+          "concurrency": 1,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 827.6,
+          "qps": 36.83,
+          "p50_ms": 25.25,
+          "p95_ms": 32.11,
+          "outside_handler_ms": null
+        },
+        {
+          "mode": "direct",
+          "cached": false,
+          "concurrency": 4,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 828.4,
+          "qps": 45.57,
+          "p50_ms": 87.42,
+          "p95_ms": 102.62,
+          "outside_handler_ms": null
+        },
+        {
+          "mode": "direct",
+          "cached": false,
+          "concurrency": 8,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 830.0,
+          "qps": 44.65,
+          "p50_ms": 171.41,
+          "p95_ms": 209.16,
+          "outside_handler_ms": null
+        },
+        {
+          "mode": "direct",
+          "cached": false,
+          "concurrency": 16,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 830.6,
+          "qps": 41.59,
+          "p50_ms": 372.04,
+          "p95_ms": 455.03,
+          "outside_handler_ms": null
+        }
+      ],
+      "startup_pin_ms": 26.1,
+      "first_search_ms": 5836.5
+    },
+    {
+      "mode": "direct",
+      "cached": true,
+      "rows": [
+        {
+          "mode": "direct",
+          "cached": true,
+          "concurrency": 1,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 826.7,
+          "qps": 81.62,
+          "p50_ms": 10.35,
+          "p95_ms": 13.37,
+          "outside_handler_ms": null
+        },
+        {
+          "mode": "direct",
+          "cached": true,
+          "concurrency": 4,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 826.8,
+          "qps": 133.05,
+          "p50_ms": 29.68,
+          "p95_ms": 35.03,
+          "outside_handler_ms": null
+        },
+        {
+          "mode": "direct",
+          "cached": true,
+          "concurrency": 8,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 826.8,
+          "qps": 135.03,
+          "p50_ms": 57.82,
+          "p95_ms": 69.19,
+          "outside_handler_ms": null
+        },
+        {
+          "mode": "direct",
+          "cached": true,
+          "concurrency": 16,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 826.8,
+          "qps": 150.21,
+          "p50_ms": 101.99,
+          "p95_ms": 126.27,
+          "outside_handler_ms": null
+        }
+      ],
+      "startup_pin_ms": 27.8,
+      "first_search_ms": 6065.8
+    },
+    {
+      "mode": "mcp_stdio",
+      "cached": false,
+      "rows": [
+        {
+          "mode": "mcp_stdio",
+          "cached": false,
+          "concurrency": 1,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1005.7,
+          "qps": 20.61,
+          "p50_ms": 47.15,
+          "p95_ms": 61.37,
+          "outside_handler_ms": 22.08
+        },
+        {
+          "mode": "mcp_stdio",
+          "cached": false,
+          "concurrency": 4,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1013.7,
+          "qps": 37.5,
+          "p50_ms": 106.79,
+          "p95_ms": 148.28,
+          "outside_handler_ms": 41.75
+        },
+        {
+          "mode": "mcp_stdio",
+          "cached": false,
+          "concurrency": 8,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1012.7,
+          "qps": 37.88,
+          "p50_ms": 207.06,
+          "p95_ms": 304.38,
+          "outside_handler_ms": 128.91
+        },
+        {
+          "mode": "mcp_stdio",
+          "cached": false,
+          "concurrency": 16,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1015.9,
+          "qps": 38.23,
+          "p50_ms": 412.65,
+          "p95_ms": 463.27,
+          "outside_handler_ms": 313.28
+        }
+      ],
+      "startup_pin_ms": 3220.4,
+      "first_search_ms": 5952.6
+    },
+    {
+      "mode": "mcp_stdio",
+      "cached": true,
+      "rows": [
+        {
+          "mode": "mcp_stdio",
+          "cached": true,
+          "concurrency": 1,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1005.2,
+          "qps": 30.26,
+          "p50_ms": 32.17,
+          "p95_ms": 40.95,
+          "outside_handler_ms": 21.16
+        },
+        {
+          "mode": "mcp_stdio",
+          "cached": true,
+          "concurrency": 4,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1007.5,
+          "qps": 44.47,
+          "p50_ms": 87.98,
+          "p95_ms": 92.94,
+          "outside_handler_ms": 68.36
+        },
+        {
+          "mode": "mcp_stdio",
+          "cached": true,
+          "concurrency": 8,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1009.5,
+          "qps": 46.85,
+          "p50_ms": 167.32,
+          "p95_ms": 190.4,
+          "outside_handler_ms": 152.04
+        },
+        {
+          "mode": "mcp_stdio",
+          "cached": true,
+          "concurrency": 16,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1011.8,
+          "qps": 50.56,
+          "p50_ms": 313.01,
+          "p95_ms": 393.61,
+          "outside_handler_ms": 292.97
+        }
+      ],
+      "startup_pin_ms": 3284.6,
+      "first_search_ms": 5876.3
+    },
+    {
+      "mode": "mcp_http",
+      "cached": false,
+      "rows": [
+        {
+          "mode": "mcp_http",
+          "cached": false,
+          "concurrency": 1,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1003.1,
+          "qps": 21.92,
+          "p50_ms": 45.89,
+          "p95_ms": 51.31,
+          "outside_handler_ms": 22.87
+        },
+        {
+          "mode": "mcp_http",
+          "cached": false,
+          "concurrency": 4,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1010.5,
+          "qps": 33.22,
+          "p50_ms": 117.29,
+          "p95_ms": 159.23,
+          "outside_handler_ms": 56.95
+        },
+        {
+          "mode": "mcp_http",
+          "cached": false,
+          "concurrency": 8,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1011.0,
+          "qps": 38.01,
+          "p50_ms": 207.18,
+          "p95_ms": 273.0,
+          "outside_handler_ms": 129.15
+        },
+        {
+          "mode": "mcp_http",
+          "cached": false,
+          "concurrency": 16,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1010.6,
+          "qps": 38.04,
+          "p50_ms": 419.75,
+          "p95_ms": 494.54,
+          "outside_handler_ms": 328.54
+        }
+      ],
+      "startup_pin_ms": 166.2,
+      "first_search_ms": 5820.2
+    },
+    {
+      "mode": "mcp_http",
+      "cached": true,
+      "rows": [
+        {
+          "mode": "mcp_http",
+          "cached": true,
+          "concurrency": 1,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1002.1,
+          "qps": 29.42,
+          "p50_ms": 33.31,
+          "p95_ms": 38.58,
+          "outside_handler_ms": 22.58
+        },
+        {
+          "mode": "mcp_http",
+          "cached": true,
+          "concurrency": 4,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1004.9,
+          "qps": 41.27,
+          "p50_ms": 94.55,
+          "p95_ms": 113.07,
+          "outside_handler_ms": 75.45
+        },
+        {
+          "mode": "mcp_http",
+          "cached": true,
+          "concurrency": 8,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1006.0,
+          "qps": 47.25,
+          "p50_ms": 168.23,
+          "p95_ms": 184.27,
+          "outside_handler_ms": 153.25
+        },
+        {
+          "mode": "mcp_http",
+          "cached": true,
+          "concurrency": 16,
+          "n": 120,
+          "errors": {},
+          "success": 120,
+          "retry_count": 0,
+          "rss_mib": 1007.7,
+          "qps": 47.46,
+          "p50_ms": 340.8,
+          "p95_ms": 398.78,
+          "outside_handler_ms": 319.85
+        }
+      ],
+      "startup_pin_ms": 170.0,
+      "first_search_ms": 5901.9
+    }
+  ],
+  "requests": 2880,
+  "top5_equal": true
+}

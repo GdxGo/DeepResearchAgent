@@ -283,6 +283,8 @@ class OpenAICompatibleResearchModel:
                     "for factual claims. Cite important factual claims inline using source IDs "
                     "as [S1]. Explicitly state uncertainty and unresolved gaps. Never invent a "
                     "citation, URL, date, or quotation. "
+                    "A topical match alone does not answer the question. If the requested fact "
+                    "is absent or only applies to another version, abstain on that fact. "
                     "Do not mention internal orchestration fields such as coverage_score, "
                     "enough_evidence, pending queries, or the research plan as factual evidence.",
                 ),

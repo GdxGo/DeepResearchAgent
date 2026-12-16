@@ -1,0 +1,178 @@
+{
+  "agent": {
+    "index_version": "aa8b8905550967ba04945de8d903e81bb514b0ad788cfe28bfadfd71d2bde466",
+    "trace": [
+      {
+        "tool": "get_index_stats",
+        "duration_ms": 3289.27,
+        "status": "success"
+      },
+      {
+        "tool": "search_knowledge",
+        "duration_ms": 5921.62,
+        "status": "success"
+      },
+      {
+        "tool": "get_document",
+        "duration_ms": 16.41,
+        "status": "success"
+      },
+      {
+        "tool": "get_document",
+        "duration_ms": 16.0,
+        "status": "success"
+      },
+      {
+        "tool": "get_document",
+        "duration_ms": 13.16,
+        "status": "success"
+      },
+      {
+        "tool": "get_document",
+        "duration_ms": 13.95,
+        "status": "success"
+      },
+      {
+        "tool": "get_document",
+        "duration_ms": 14.65,
+        "status": "success"
+      },
+      {
+        "tool": "get_document",
+        "duration_ms": 11.46,
+        "status": "success"
+      },
+      {
+        "tool": "get_document",
+        "duration_ms": 14.15,
+        "status": "success"
+      },
+      {
+        "tool": "get_document",
+        "duration_ms": 16.81,
+        "status": "success"
+      },
+      {
+        "tool": "get_document",
+        "duration_ms": 14.58,
+        "status": "success"
+      }
+    ],
+    "consecutive": 100,
+    "web_queries": 0,
+    "stable_top3": [
+      "b03b572f6c10d761103243e5e34a5670b939e29acf71d6bddaf7ea08db0ee736",
+      "90e1711bf9eba43d385807c791437fe96ce6f9872a5764256ffd941b7b59272b",
+      "21b5b7bb11d05c0e01c918c9a7e440795f7dfc2649b1d858117d988ad14d72be"
+    ]
+  },
+  "codex": {
+    "client": "Codex app-server",
+    "tools": [
+      "get_document",
+      "get_evidence",
+      "get_index_stats",
+      "list_collections",
+      "list_versions",
+      "search_knowledge"
+    ],
+    "collection": "default",
+    "index_version": "aa8b8905550967ba04945de8d903e81bb514b0ad788cfe28bfadfd71d2bde466",
+    "calls": [
+      "get_index_stats",
+      "search_knowledge",
+      "get_evidence"
+    ],
+    "strategy": "hybrid",
+    "chunk_id": "b03b572f6c10d761103243e5e34a5670b939e29acf71d6bddaf7ea08db0ee736",
+    "evidence_range": [
+      17765,
+      18025
+    ],
+    "snapshot_id": "8ed1575b9c6e8c13fa8667053be80210ce15cc75903b8ef34edc2616170569d6",
+    "verified": true
+  },
+  "parity": {
+    "sdk": "1.30.0",
+    "dataset": "fb17dd680fa183a66c63a735701e6371e7ea76b4065e172bd9549791d8292db0",
+    "splits": {
+      "dev": {
+        "collection": "eval-v2-dev",
+        "index_version": "62d76d2986eaf803c78f66b14bae946b20c8cd439a359228ae5d1be876ff336d",
+        "results": {
+          "C": {
+            "n": 40,
+            "recall5": 0.58824,
+            "rr5": 0.58824,
+            "visible": 0.58824,
+            "answer_hit": 0.38235,
+            "false_answer": 1,
+            "characters": 534.75,
+            "p95_stdio_ms": 90.27
+          },
+          "D": {
+            "n": 40,
+            "recall5": 1,
+            "rr5": 0.95098,
+            "visible": 1,
+            "answer_hit": 0.38235,
+            "false_answer": 1,
+            "characters": 1261.275,
+            "p95_stdio_ms": 84.87
+          },
+          "E": {
+            "n": 40,
+            "recall5": 1,
+            "rr5": 0.93137,
+            "visible": 1,
+            "answer_hit": 0.38235,
+            "false_answer": 1,
+            "characters": 1335.25,
+            "p95_stdio_ms": 53.65
+          }
+        }
+      },
+      "holdout": {
+        "collection": "eval-v2-holdout",
+        "index_version": "28419762cb1b4ca4b83e6a0ffabd3e61faccd46314edb2f9e5f7679aab1cff24",
+        "results": {
+          "C": {
+            "n": 20,
+            "recall5": 0.625,
+            "rr5": 0.625,
+            "visible": 0.625,
+            "answer_hit": 0.4375,
+            "false_answer": 1,
+            "characters": 241.95,
+            "p95_stdio_ms": 80.68
+          },
+          "D": {
+            "n": 20,
+            "recall5": 1,
+            "rr5": 1.0,
+            "visible": 1,
+            "answer_hit": 0.4375,
+            "false_answer": 1,
+            "characters": 1252.1,
+            "p95_stdio_ms": 78.14
+          },
+          "E": {
+            "n": 20,
+            "recall5": 1,
+            "rr5": 1.0,
+            "visible": 1,
+            "answer_hit": 0.4375,
+            "false_answer": 1,
+            "characters": 1275.4,
+            "p95_stdio_ms": 48.3
+          }
+        }
+      }
+    },
+    "matched": 180,
+    "search_phase_tools": {
+      "search_knowledge": 180,
+      "get_document": 70
+    }
+  }
+}

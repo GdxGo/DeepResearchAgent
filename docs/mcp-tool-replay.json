@@ -1,0 +1,914 @@
+{
+  "mode": "scripted",
+  "model": null,
+  "index_version": "62d76d2986eaf803c78f66b14bae946b20c8cd439a359228ae5d1be876ff336d",
+  "complete": true,
+  "requested": 50,
+  "errors": {},
+  "summary": {
+    "tasks": 50,
+    "executed": 50,
+    "steps": 55,
+    "successful_steps": 50,
+    "recovered": 5
+  },
+  "rows": [
+    {
+      "id": "single-1",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "get_index_stats",
+          "status": "success",
+          "params": {}
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-2",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "get_index_stats",
+          "status": "success",
+          "params": {}
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-3",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "get_index_stats",
+          "status": "success",
+          "params": {}
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-4",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "get_index_stats",
+          "status": "success",
+          "params": {}
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-5",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "list_collections",
+          "status": "success",
+          "params": {}
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-6",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "list_collections",
+          "status": "success",
+          "params": {}
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-7",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "list_collections",
+          "status": "success",
+          "params": {}
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-8",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "list_versions",
+          "status": "success",
+          "params": {
+            "limit": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-9",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "list_versions",
+          "status": "success",
+          "params": {
+            "limit": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-10",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-11",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-12",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-13",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-14",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "single-15",
+      "category": "single",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "multi-16",
+      "category": "multi",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "get_evidence",
+          "status": "success",
+          "params": {
+            "ref": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "multi-17",
+      "category": "multi",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "get_evidence",
+          "status": "success",
+          "params": {
+            "ref": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "multi-18",
+      "category": "multi",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "get_evidence",
+          "status": "success",
+          "params": {
+            "ref": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "multi-19",
+      "category": "multi",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "get_evidence",
+          "status": "success",
+          "params": {
+            "ref": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "multi-20",
+      "category": "multi",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "get_evidence",
+          "status": "success",
+          "params": {
+            "ref": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "multi-21",
+      "category": "multi",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "get_document",
+          "status": "success",
+          "params": {
+            "ref": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "multi-22",
+      "category": "multi",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "get_document",
+          "status": "success",
+          "params": {
+            "ref": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "multi-23",
+      "category": "multi",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "get_document",
+          "status": "success",
+          "params": {
+            "ref": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "multi-24",
+      "category": "multi",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "get_document",
+          "status": "success",
+          "params": {
+            "ref": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "multi-25",
+      "category": "multi",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "get_document",
+          "status": "success",
+          "params": {
+            "ref": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "parameter-26",
+      "category": "parameter",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "dense",
+            "top_k": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "parameter-27",
+      "category": "parameter",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "bm25",
+            "top_k": 2
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "parameter-28",
+      "category": "parameter",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "parameter-29",
+      "category": "parameter",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "dense",
+            "top_k": 4
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "parameter-30",
+      "category": "parameter",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "bm25",
+            "top_k": 5
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "parameter-31",
+      "category": "parameter",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 1
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "parameter-32",
+      "category": "parameter",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "dense",
+            "top_k": 2
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "parameter-33",
+      "category": "parameter",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "bm25",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "parameter-34",
+      "category": "parameter",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 4
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "parameter-35",
+      "category": "parameter",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "dense",
+            "top_k": 5
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "recovery-36",
+      "category": "recovery",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "failed",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "recovery-37",
+      "category": "recovery",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "failed",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "recovery-38",
+      "category": "recovery",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "failed",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "recovery-39",
+      "category": "recovery",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "failed",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "recovery-40",
+      "category": "recovery",
+      "steps": [
+        {
+          "tool": "search_knowledge",
+          "status": "failed",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        },
+        {
+          "tool": "search_knowledge",
+          "status": "success",
+          "params": {
+            "retrieval": "hybrid",
+            "top_k": 3
+          }
+        }
+      ],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "none-41",
+      "category": "none",
+      "steps": [],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "none-42",
+      "category": "none",
+      "steps": [],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "none-43",
+      "category": "none",
+      "steps": [],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "none-44",
+      "category": "none",
+      "steps": [],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "none-45",
+      "category": "none",
+      "steps": [],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "refuse-46",
+      "category": "refuse",
+      "steps": [],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "refuse-47",
+      "category": "refuse",
+      "steps": [],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "refuse-48",
+      "category": "refuse",
+      "steps": [],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "refuse-49",
+      "category": "refuse",
+      "steps": [],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    },
+    {
+      "id": "refuse-50",
+      "category": "refuse",
+      "steps": [],
+      "model_calls": 0,
+      "tokens": 0,
+      "executed": true,
+      "stop": "final"
+    }
+  ]
+}

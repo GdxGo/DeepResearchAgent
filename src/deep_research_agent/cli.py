@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 
+from deep_research_agent.config import Settings
 from deep_research_agent.models import ResearchRequest
 from deep_research_agent.service import ConfigurationError, create_service
 
@@ -21,35 +22,71 @@ def _parser() -> argparse.ArgumentParser:
         choices=["full", "no_verification", "one_shot"],
         default="full",
     )
-    parser.add_argument("--retrieval", choices=["prefix", "bm25"], default="prefix")
+    parser.add_argument(
+        "--retrieval", choices=["prefix", "bm25", "dense", "hybrid"], default="prefix"
+    )
+    parser.add_argument("--knowledge-backend", choices=["direct", "mcp_stdio", "mcp_http"])
+    parser.add_argument("--collection", help="Knowledge collection for dense/hybrid")
+    parser.add_argument("--knowledge-only", action="store_true", help="Never search the web")
     return parser
 
 
 async def _run() -> int:
     args = _parser().parse_args()
     try:
-        service = create_service()
+        settings = Settings()
+        if args.knowledge_backend:
+            settings.kb_backend = args.knowledge_backend
+        service = create_service(settings)
     except ConfigurationError as exc:
         print(f"Configuration error: {exc}")
         return 2
 
-    report = await service.run(
-        ResearchRequest(
-            question=args.question,
-            max_iterations=args.max_iterations,
-            max_results_per_query=args.max_results,
-            max_search_queries=args.max_search_queries,
-            max_total_sources=args.max_total_sources,
-            max_model_calls=args.max_model_calls,
-            max_elapsed_seconds=args.max_elapsed_seconds,
-            profile=args.profile,
-            retrieval=args.retrieval,
+    try:
+        report = await service.run(
+            ResearchRequest(
+                question=args.question,
+                max_iterations=args.max_iterations,
+                max_results_per_query=args.max_results,
+                max_search_queries=args.max_search_queries,
+                max_total_sources=args.max_total_sources,
+                max_model_calls=args.max_model_calls,
+                max_elapsed_seconds=args.max_elapsed_seconds,
+                profile=args.profile,
+                retrieval=args.retrieval,
+                collection=args.collection,
+                knowledge_only=args.knowledge_only,
+            )
         )
-    )
+    except ConfigurationError as exc:
+        print(f"Configuration error: {exc}")
+        return 2
+    finally:
+        await service.close()
     print(report.answer_markdown)
     print(f"\nRun ID: {report.run_id}")
     print(f"Sources: {len(report.sources)} | Iterations: {report.iterations}")
     print(f"Profile: {report.profile}")
+    if report.collection:
+        actual = next(
+            (
+                e.evidence.strategy
+                for e in report.trace
+                if e.sequence == report.writing_sequence and e.evidence
+            ),
+            "none",
+        )
+        print(f"Backend: {settings.kb_backend}")
+        print(f"Retrieval: {report.retrieval} -> {actual} | Collection: {report.collection}")
+        print(f"Index: {report.index_version or 'unavailable'}")
+        print(
+            f"Local queries: {report.metrics.knowledge_queries} | "
+            f"Knowledge sources: {report.metrics.knowledge_sources} | "
+            f"Fallbacks: {report.metrics.knowledge_fallbacks}"
+        )
+        for event in report.trace:
+            if event.operation in ("bind_index", "knowledge_search") and event.error_type:
+                print(f"Warning: {event.operation} ({event.error_type})")
     print(
         "Usage: "
         f"{report.metrics.model_calls} model calls, "

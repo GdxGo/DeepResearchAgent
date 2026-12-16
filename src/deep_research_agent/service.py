@@ -17,6 +17,7 @@ from deep_research_agent.context import retrieval_scope
 from deep_research_agent.evidence import build_claim_evidence, link_writing
 from deep_research_agent.fetcher import SafePageFetcher
 from deep_research_agent.graph import DeepResearchGraph, ResearchState
+from deep_research_agent.knowledge.direct import DirectKnowledgeBackend
 from deep_research_agent.model_gateway import (
     ModelStageLimits,
     OpenAICompatibleResearchModel,
@@ -95,6 +96,12 @@ class ResearchService:
         resume: bool = False,
         progress_callback: Callable[[str], Awaitable[None]] | None = None,
     ) -> ResearchReport:
+        if (
+            not request.knowledge_only
+            and isinstance(self._graph, DeepResearchGraph)
+            and self._graph.web_disabled
+        ):
+            raise ConfigurationError("Configure DRA_TAVILY_API_KEY or enable knowledge_only.")
         run_id = run_id or uuid4().hex
         started_at = datetime.now(UTC)
         config = {"configurable": {"thread_id": run_id}}
@@ -104,6 +111,15 @@ class ResearchService:
             "question": request.question,
             "profile": request.profile,
             "retrieval": request.retrieval,
+            "collection": request.collection
+            or (
+                self._graph.default_collection
+                if request.knowledge_only or request.retrieval in ("dense", "hybrid")
+                else None
+            ),
+            "knowledge_only": request.knowledge_only,
+            "index_version": None,
+            "knowledge_spans": [],
             "max_iterations": request.max_iterations,
             "max_results_per_query": request.max_results_per_query,
             "max_search_queries": request.max_search_queries,
@@ -160,12 +176,21 @@ class ResearchService:
         token_usage = state["token_usage"]
         estimated_cost = self._estimate_model_cost(token_usage)
         sources = state["sources"]
-        fetch_counts = Counter(s.fetch_status for s in sources)
+        fetch_counts = Counter(s.fetch_status for s in sources if s.fetch_status != "knowledge")
+        kb_events = [e for e in state["trace"] if e.operation in ("bind_index", "knowledge_search")]
         availability = Counter(s.availability for s in sources)
+        mcp = [call for e in kb_events for call in e.retrieval_details.get("mcp_calls", [])]
         metrics = RunMetrics(
+            mcp_calls=len(mcp),
+            mcp_retries=sum(c.get("retry_count", 0) for c in mcp),
+            mcp_failures=sum(c["status"] != "success" for c in mcp),
+            mcp_duration_ms=round(sum(c["duration_ms"] for c in mcp), 2),
             fetch_counts=dict(fetch_counts),
             availability_counts=dict(availability),
-            fetch_success_rate=state["pages_fetched"] / max(1, len(sources)),
+            knowledge_queries=sum(len(e.retrieval_details.get("queries", [])) for e in kb_events),
+            knowledge_fallbacks=sum(e.status == "error" for e in kb_events),
+            knowledge_sources=len(sources) - sum(fetch_counts.values()),
+            fetch_success_rate=state["pages_fetched"] / max(1, sum(fetch_counts.values())),
             body_rate=availability["body"] / max(1, len(sources)),
             elapsed_ms=elapsed_ms,
             model_calls=state["model_calls_used"],
@@ -218,6 +243,9 @@ class ResearchService:
             profile=request.profile,
             retrieval=state.get("retrieval", "prefix"),
             writing_sequence=sequence,
+            collection=state.get("collection"),
+            index_version=state.get("index_version"),
+            knowledge_only=state.get("knowledge_only", False),
             answer_markdown=state["report_markdown"],
             plan=state["plan"],
             sources=state["sources"],
@@ -235,8 +263,10 @@ class ResearchService:
         return report
 
     async def close(self) -> None:
-        """Release the optional asynchronous checkpoint database connection."""
+        """Close the knowledge adapter and optional SQLite checkpoint connection."""
 
+        if getattr(self._graph, "knowledge", None) is not None:
+            await self._graph.knowledge.close()
         if self._checkpoint_connection is not None:
             await self._checkpoint_connection.close()
             self._checkpoint_connection = None
@@ -287,6 +317,19 @@ class ResearchService:
         temporary_path.replace(path)
 
 
+def knowledge_resources(settings: Settings):
+    if settings.kb_backend in ("mcp_stdio", "mcp_http"):
+        from deep_research_agent.mcp_integration.backend import MCPKnowledgeBackend
+        from deep_research_agent.mcp_integration.client import KnowledgeClient
+
+        store = SnapshotStore(settings.mcp_cache_dir)
+        return MCPKnowledgeBackend(KnowledgeClient(settings), store), store
+    if settings.kb_password.get_secret_value():
+        backend = DirectKnowledgeBackend.from_settings(settings)
+        return backend, backend.store
+    return None, SnapshotStore(settings.snapshot_directory)
+
+
 def create_service(
     settings: Settings | None = None,
     *,
@@ -295,10 +338,8 @@ def create_service(
     """Build production dependencies from settings."""
 
     settings = settings or Settings()
-    if not settings.is_configured:
-        raise ConfigurationError(
-            "Set DRA_OPENAI_API_KEY and DRA_TAVILY_API_KEY in .env before running research."
-        )
+    if not settings.openai_api_key:
+        raise ConfigurationError("Set DRA_OPENAI_API_KEY before running research.")
 
     model = OpenAICompatibleResearchModel(
         api_key=settings.openai_api_key,
@@ -335,12 +376,15 @@ def create_service(
             checkpoint_connection,
             serde=checkpoint_serializer(),
         )
+    backend, snapshots = knowledge_resources(settings)
     graph = DeepResearchGraph(
         model=model,
-        search_provider=search,
+        default_collection=settings.kb_collection,
+        knowledge=backend,
+        search_provider=search if settings.tavily_api_key else None,
         page_fetcher=fetcher,
         prefix_limit=settings.max_page_characters,
-        snapshot_store=SnapshotStore(settings.snapshot_directory),
+        snapshot_store=snapshots,
         checkpointer=checkpointer,
     )
     return ResearchService(

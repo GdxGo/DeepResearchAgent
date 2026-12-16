@@ -10,6 +10,7 @@ import asyncio  # 并发执行工具调用，并提供抓取限流与异步重�
 import re  # 从报告中提取形如 [S1] 的引用标识。
 from collections.abc import Awaitable, Callable  # 描述返回可等待结果的调用接口。
 from datetime import UTC, datetime, timedelta  # 使用 UTC 时间记录事件并检查整次研究的时间预算。
+from itertools import zip_longest
 from time import perf_counter  # 使用单调性能计时器计算单次操作耗时。
 from typing import Literal, NotRequired, TypedDict, TypeVar
 
@@ -20,10 +21,15 @@ from langgraph.graph import END, START, StateGraph  # 状态图以及虚拟起�
 from deep_research_agent.context import EvidenceRequest
 from deep_research_agent.evidence import link_writing
 from deep_research_agent.fetcher import SafePageFetcher, UnsafeUrlError
+from deep_research_agent.knowledge.backend import KnowledgeBackend, record_calls
+from deep_research_agent.knowledge.direct import DirectKnowledgeBackend
+from deep_research_agent.knowledge.hybrid import KnowledgeReader
+from deep_research_agent.knowledge.schemas import SearchRequest
 from deep_research_agent.model_gateway import ModelCallResult, ResearchModel
 from deep_research_agent.models import (
     CitationAssessment,
     CitationIssue,
+    EvidenceSpan,
     GapAnalysis,
     ResearchPlan,
     ResearchProfile,
@@ -53,6 +59,11 @@ class ResearchState(TypedDict):
     profile: ResearchProfile
     retrieval: NotRequired[RetrievalStrategy]
     writing_sequence: NotRequired[int]
+    collection: NotRequired[str | None]
+    knowledge_only: NotRequired[bool]
+    index_version: NotRequired[str | None]
+    knowledge_spans: NotRequired[list[EvidenceSpan]]
+    effective_retrieval: NotRequired[RetrievalStrategy]
     # 允许的最大研究轮数。
     max_iterations: int
     # 每条查询最多返回的搜索结果数。
@@ -115,10 +126,12 @@ class DeepResearchGraph:
         self,
         *,
         model: ResearchModel,
-        search_provider: SearchProvider,
+        search_provider: SearchProvider | None,
         page_fetcher: SafePageFetcher,
         snapshot_store: SnapshotStore | None = None,
         prefix_limit: int = 16_000,
+        knowledge: KnowledgeBackend | KnowledgeReader | None = None,
+        default_collection: str = "research",
         fetch_concurrency: int = 4,
         retry_attempts: int = 3,
         retry_base_delay_seconds: float = 0.2,
@@ -135,8 +148,15 @@ class DeepResearchGraph:
         # 使用接口依赖隔离模型、搜索及抓取实现，方便替换服务或使用测试替身。
         self._model = model
         self._search = search_provider
+        self.web_disabled = search_provider is None
         self._fetcher = page_fetcher
         self.snapshot_store = snapshot_store
+        self.knowledge = (
+            DirectKnowledgeBackend(knowledge, snapshot_store)
+            if isinstance(knowledge, KnowledgeReader)
+            else knowledge
+        )
+        self.default_collection = default_collection
         self.prefix_limit = prefix_limit
         self._fetch_concurrency = fetch_concurrency
         self._retry_attempts = retry_attempts
@@ -148,6 +168,7 @@ class DeepResearchGraph:
         """注册节点与条件路由，返回可执行且可选支持检查点的状态图。"""
         builder = StateGraph(ResearchState)
         # 节点名称用于条件路由、执行进度报告和检查点中的步骤识别。
+        builder.add_node("bind_index", self._bind_index)
         builder.add_node("plan", self._plan)
         builder.add_node("research", self._research)
         builder.add_node("analyze", self._analyze)
@@ -157,6 +178,11 @@ class DeepResearchGraph:
         # 单轮策略直接开始检索，其他策略先规划。
         builder.add_conditional_edges(
             START,
+            lambda s: "bind_index" if s.get("collection") else self._route_from_start(s),
+            {"bind_index": "bind_index", "plan": "plan", "research": "research"},
+        )
+        builder.add_conditional_edges(
+            "bind_index",
             self._route_from_start,
             {"plan": "plan", "research": "research"},
         )
@@ -183,6 +209,95 @@ class DeepResearchGraph:
             {"research": "research", "end": END},
         )
         return builder.compile(checkpointer=checkpointer)
+
+    async def _bind_index(self, state):
+        """Checkpoint an immutable version before planning or contacting search providers."""
+        started = perf_counter()
+        version = None
+        reason = None
+        with record_calls() as calls:
+            try:
+                if self.knowledge is None:
+                    raise RuntimeError("Knowledge base disabled")
+                version = await self.knowledge.pin(state["collection"])
+            except Exception as exc:
+                reason = type(exc).__name__ if self.knowledge else "NotConfigured"
+        event = self._event(
+            state["trace"],
+            category="decision",
+            operation="bind_index",
+            status="success" if version else "error",
+            duration_ms=_elapsed_ms(started),
+            input_summary=state["collection"],
+            output_summary=version
+            or (
+                "No index. Web disabled."
+                if state.get("knowledge_only")
+                else "No index. Use task BM25."
+            ),
+            error_type=reason,
+        )
+        event.retrieval_details = {
+            "backend": getattr(self.knowledge, "name", None),
+            "mcp_calls": calls,
+            "index_version": version,
+        }
+        errors = list(state["errors"])
+        if reason:
+            errors.append(f"Knowledge pin failed ({reason}). No version switch permitted.")
+        return {"index_version": version, "trace": [*state["trace"], event], "errors": errors}
+
+    async def _knowledge_search(self, state, queries):
+        if not state.get("index_version") or not queries:
+            return None, None
+        started = perf_counter()
+        requested = state["retrieval"]
+        with record_calls() as calls:
+            result, event = await self._query_backend(state, queries, requested, started)
+        event.retrieval_details.update(
+            backend=getattr(self.knowledge, "name", None), mcp_calls=calls
+        )
+        return result, event
+
+    async def _query_backend(self, state, queries, requested, started):
+        try:
+            reader = self.knowledge
+            if reader is None:
+                raise RuntimeError("Reader unavailable")
+            strategy = "bm25" if requested == "prefix" else requested
+            result = await reader.search(
+                SearchRequest(
+                    collection=state["collection"],
+                    index_version=state["index_version"],
+                    query=queries[0],
+                    additional_queries=queries[1:],
+                    retrieval=strategy,
+                    top_k=10,
+                )
+            )
+            reason = result.details.get("fallback")
+            details = result.details
+        except Exception as exc:
+            reason = type(exc).__name__
+            result = None
+            details = {
+                "index_version": state["index_version"],
+                "queries": queries,
+                "requested": requested,
+                "actual": "unavailable" if state.get("knowledge_only") else "bm25",
+                "fallback": reason,
+            }
+        event = self._event(
+            [],
+            category="decision",
+            operation="knowledge_search",
+            status="error" if reason else "success",
+            duration_ms=_elapsed_ms(started),
+            output_summary=f"{len(result.hits) if result else 0} knowledge candidates.",
+            error_type=reason,
+        )
+        event.retrieval_details = details
+        return result, event
 
     async def _plan(self, state: ResearchState) -> dict[str, object]:
         """生成研究计划，并将子问题作为首轮待搜索的查询。"""
@@ -247,9 +362,25 @@ class DeepResearchGraph:
 
         # 并发执行选中的查询；每条查询自行处理重试及最终失败。
         # gather 按传入顺序返回结果，因此轨迹收集顺序不代表真实完成先后。
-        search_results = await asyncio.gather(
-            *(self._safe_search(query, state["max_results_per_query"]) for query in queries)
+        local_queries = list(dict.fromkeys([*queries, state["question"]])) if queries else []
+        if state.get("index_version"):
+            used = [q.casefold() for e in trace for q in e.retrieval_details.get("queries", [])]
+            remaining_local = max(0, state["max_search_queries"] - len(used))
+            local_queries = [q for q in local_queries if q.casefold() not in used][:remaining_local]
+        if state.get("knowledge_only"):
+            queries = []
+        search_results, (local, kb_event) = await asyncio.gather(
+            asyncio.gather(
+                *(self._safe_search(q, state["max_results_per_query"]) for q in queries)
+            ),
+            self._knowledge_search(state, local_queries),
         )
+        if kb_event:
+            trace.append(kb_event)
+            if kb_event.error_type:
+                actual = kb_event.retrieval_details["actual"]
+                errors.append(f"Knowledge fallback ({kb_event.error_type}): {actual}.")
+        local_sources = local.sources if local else []
         discovered: list[SourceRecord] = []
         # 搜索失败时 records 为空，仍保留对应事件和错误，不中断其他查询。
         for records, event, search_error in search_results:
@@ -263,13 +394,17 @@ class DeepResearchGraph:
             key=lambda source: source.relevance_score or 0.0,
             reverse=True,
         )
-        merged = _deduplicate_sources([*state["sources"], *discovered])
+        # Interleave before applying the source cap so that web evidence gets a share.
+        candidates = [s for pair in zip_longest(local_sources, discovered) for s in pair if s]
+        merged = _deduplicate_sources([*state["sources"], *candidates])
         # 优先保留已有来源，再按来源数量预算限制新来源。
         merged = merged[: state["max_total_sources"]]
         existing_urls = {str(source.url) for source in state["sources"]}
         # 只抓取合并后 URL 尚未出现过的来源，避免每轮重复抓取旧页面。
         new_sources = [source for source in merged if str(source.url) not in existing_urls]
-        fetch_results = await self._enrich_sources(new_sources)
+        fetch_results = await self._enrich_sources(
+            [s for s in new_sources if s.fetch_status != "knowledge"]
+        )
         successful_fetches = 0
         for event, fetch_error in fetch_results:
             trace.append(event)
@@ -285,10 +420,36 @@ class DeepResearchGraph:
         for index, source in enumerate(merged, start=1):
             source.id = f"S{index}"
 
+        by_version = {
+            (str(s.url), s.snapshot_id): s for s in merged if s.fetch_status == "knowledge"
+        }
+        spans = {}
+        if local:
+            for hit in local.hits:
+                src = by_version.get((hit.url, hit.span.snapshot_id))
+                if src:
+                    spans[hit.span.chunk_id] = hit.span.model_copy(
+                        update={"source_id": src.id, "text": ""}
+                    )
+        previous = state.get("knowledge_spans", [])
+        fresh_ids = set(spans) - {s.chunk_id for s in previous}
+        for span in previous:
+            spans.setdefault(span.chunk_id, span)
+        effective = state.get("retrieval", "prefix")
+        if effective in ("dense", "hybrid"):
+            if local and local.hits and spans:
+                effective = local.strategy
+            elif previous:
+                effective = state.get("effective_retrieval", "bm25")
+            else:
+                effective = "bm25"
+
         # 查询预算按本轮逻辑查询数扣减，底层重试不会额外增加该计数。
         # 清空待搜索列表，下一轮查询由后续分析或核验节点重新提出。
         updates = {
             "sources": merged,
+            "knowledge_spans": list(spans.values()),
+            "effective_retrieval": effective,
             "iteration": state["iteration"] + 1,
             "pending_queries": [],
             "errors": errors,
@@ -296,9 +457,21 @@ class DeepResearchGraph:
             "pages_fetched": state["pages_fetched"] + successful_fetches,
             "trace": self._resequence(trace),
         }
+        if state.get("knowledge_only") and not merged:
+            updates.update(
+                plan=state["plan"]
+                or ResearchPlan(objective=state["question"], subquestions=[state["question"]]),
+                gap_analysis=GapAnalysis(
+                    enough_evidence=False, coverage_score=0, missing_topics=[state["question"]]
+                ),
+                report_markdown="当前知识库没有可用证据，无法作答。已禁用联网搜索。",
+                citation_assessment=CitationAssessment(valid=False),
+                repair_status="no_evidence",
+            )
+            return updates
         assessment = state["citation_assessment"]
         if assessment is not None and not assessment.valid:
-            evidence_added = any(
+            evidence_added = bool(fresh_ids) or any(
                 source.content.strip() or source.snippet.strip() for source in new_sources
             )
             updates["repair_status"] = "evidence_added" if evidence_added else "no_evidence"
@@ -362,6 +535,26 @@ class DeepResearchGraph:
             coverage_score=0,
             reasoning="Gap analysis is disabled for the one-shot baseline.",
         )
+        if (
+            state.get("knowledge_only")
+            and not gap_analysis.enough_evidence
+            and gap_analysis.coverage_score == 0
+        ):
+            event = self._event(
+                state["trace"],
+                category="decision",
+                operation="abstain",
+                status="skipped",
+                output_summary="Analysis found no support in the pinned corpus.",
+            )
+            return dict(
+                plan=plan,
+                gap_analysis=gap_analysis,
+                report_markdown="知识库证据不足，无法作答。",
+                citation_assessment=CitationAssessment(valid=False),
+                repair_status="no_evidence",
+                trace=[*state["trace"], event],
+            )
         assessment = state["citation_assessment"]
         repairing = state.get("repair_status") == "evidence_added" and assessment is not None
 
@@ -531,7 +724,7 @@ class DeepResearchGraph:
             reason = "No new actionable queries; retaining the current report."
             if result is None:
                 reason = "Citation verification unavailable; retaining the current report."
-            elif state["search_queries_used"] >= state["max_search_queries"]:
+            elif self._budget_used(state) >= state["max_search_queries"]:
                 reason = "Search budget exhausted; retaining the current report."
             elif follow_ups:
                 reason = (
@@ -552,13 +745,21 @@ class DeepResearchGraph:
         return updates
 
     @staticmethod
+    def _budget_used(state: ResearchState) -> int:
+        if state.get("knowledge_only"):
+            return sum(len(e.retrieval_details.get("queries", [])) for e in state["trace"])
+        return state["search_queries_used"]
+
+    @staticmethod
     def _citation_repair_queries(state: ResearchState, issues: list[CitationIssue]) -> list[str]:
         seen = {
             " ".join(event.input_summary.split()).casefold()
             for event in state["trace"]
             if event.operation == "web_search"
         }
-        limit = min(4, state["max_search_queries"] - state["search_queries_used"])
+        for event in state["trace"]:
+            seen.update(q.casefold() for q in event.retrieval_details.get("queries", []))
+        limit = min(4, state["max_search_queries"] - DeepResearchGraph._budget_used(state))
         queries = []
         # Prefer an actionable query from the semantic verifier over a structural fallback.
         for issue in sorted(
@@ -603,7 +804,9 @@ class DeepResearchGraph:
 
     @staticmethod
     def _route_after_synthesis(state: ResearchState) -> str:
-        return "end" if state.get("repair_status") == "rewrite_failed" else "verify"
+        return (
+            "end" if state.get("repair_status") in ("rewrite_failed", "no_evidence") else "verify"
+        )
 
     def _route_after_verification(self, state: ResearchState) -> str:
         """完整策略核验未通过且仍有预算时补查，其余情况结束执行。"""
@@ -624,7 +827,7 @@ class DeepResearchGraph:
         # 核验后的补查跳过再次分析，因此只保留重写和复核的调用额度。
         return (
             state["iteration"] < state["max_iterations"]
-            and state["search_queries_used"] < state["max_search_queries"]
+            and self._budget_used(state) < state["max_search_queries"]
             and len(state["sources"]) < state["max_total_sources"]
             and state["model_calls_used"] + model_calls_needed <= state["max_model_calls"]
             and self._within_time_budget(state)
@@ -667,10 +870,11 @@ class DeepResearchGraph:
                     ]
                     queries = repairs + queries
                 evidence = EvidenceRequest(
-                    state.get("retrieval", "prefix"),
+                    state.get("effective_retrieval", state.get("retrieval", "prefix")),
                     list(dict.fromkeys(queries)),
                     self.snapshot_store,
                     self.prefix_limit,
+                    knowledge_spans=state.get("knowledge_spans", []),
                 )
                 result = await call(evidence=evidence)
             else:

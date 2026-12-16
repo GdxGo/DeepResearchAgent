@@ -2,7 +2,7 @@
 
 DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGraph 拆解问题、并行检索网页、分析证据缺口，再生成可逐条查看来源的 Markdown 报告。每次运行都保存执行轨迹、资源用量和引用核验结果，便于排查失败和比较不同研究策略。
 
-技术栈为 Python、LangGraph、FastAPI、SQLite、Tavily 和 OpenAI 兼容模型接口。
+技术栈为 Python、LangGraph、FastAPI、SQLite、Tavily 和 OpenAI 兼容模型接口。可选 PostgreSQL、pgvector 与本地多语言 E5。
 
 ## 两分钟体验
 
@@ -27,13 +27,69 @@ uv run --frozen python scripts/benchmark_retrieval.py
 
 真实研究和批量评测都可加 `--retrieval bm25`，API 请求使用 `"retrieval": "bm25"`。默认仍为 `prefix`，可与任意 `profile` 搭配。新任务的全文快照保存在 `data/snapshots/`。备份、迁移或恢复任务时请与检查点、报告一起保留。
 
+## 本地知识库与向量检索
+
+使用 PostgreSQL 17 + pgvector 持久化版本化片段。查询和文档在本机使用 multilingual-e5-small 编码。首次使用请在本地 `.env` 中配置随机的 `DRA_KB_PASSWORD`。重新同步环境时加上 `--extra embedding` 保留模型依赖。
+
+```powershell
+uv sync --frozen --extra dev --extra embedding
+docker compose up -d --wait knowledge-db
+uv run --frozen alembic upgrade head
+uv run --frozen --extra embedding deep-research-kb download
+uv run --frozen --extra embedding deep-research-kb ingest data/replay/v1
+uv run --frozen deep-research-kb stats
+uv run --frozen --extra embedding deep-research-kb search "When may the client retry after E470?" --retrieval dense --top-k 3
+```
+
+模型下载和导入完成后，可以在本地对同一个问题连续执行两次研究。演示使用真实 E5、pgvector 和 LangGraph，以确定性的离线抽取器替代外部大模型。第二次任务会复用查询向量。两次均不访问网页。
+
+```powershell
+uv run --frozen --extra embedding python -m examples.hybrid_demo
+Start-Process .\data\evaluations\hybrid\hybrid-inspector.html
+uv run --frozen --extra embedding python scripts/benchmark_hybrid.py
+```
+
+真实研究和批量评测支持 `--retrieval hybrid` 或 `--retrieval dense`。默认从 `research` 集合取证，与上面导入演示资料的 `default` 集合分离。日常资料通过 `deep-research-kb ingest data/runs/<run_id>.json --collection research` 显式导入。研究请求可改用 `--collection` 指定集合。`--knowledge-only` 禁用 Tavily 与网页抓取，常规研究命令仍会把问题和选中的证据发送给配置的模型服务。
+
+在 20 道合成留出题中，16 道有答案题的 Recall@5 分别为 BM25 62.5%、向量 100%、混合 100%。其余 4 道缺证据题，离线抽取器均误答。当前保持原有默认策略。查看[第二周测试报告](docs/knowledge-week2.md)、[并发曲线](docs/hybrid-load.svg)、[第一周建库记录](docs/knowledge-week1.md)和[早期逐题基线](docs/knowledge-baseline.json)。
+
+## 使用 MCP 访问知识库
+
+[**MCP 功能总结与实测**](docs/MCP功能总结.md)涵盖 6 个只读工具、架构图、三种访问方式、故障恢复和 50 题工具评测。默认研究流程由 LangGraph 编排，可单独体验模型自主选工具。
+
+在已有知识库、模型和快照的环境中，先在本地 `.env` 设置随机 `DRA_MCP_TOKEN`（至少 32 个无空格的可打印 ASCII 字符），再启动独立 HTTP 服务与 API。此模式的 API 使用 `data/mcp-agent` 单独存储任务。
+
+```powershell
+docker compose -f compose.yaml -f compose.mcp.yaml --profile knowledge up -d --build --wait
+Invoke-RestMethod http://127.0.0.1:8001/health
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
+
+本地 STDIO 模式无需 HTTP 令牌。
+
+先完成上方的模型下载和 `default` 演示集合导入。项目保留 `direct` 默认模式，可以通过 STDIO 调用独立的只读知识库服务。下面两条演示都不调用付费生成模型。第二条需要安装带 app-server 工具调用接口的 Codex CLI。
+
+```powershell
+uv run --frozen --extra embedding python -m examples.mcp_demo
+uv run --frozen --extra embedding python -m examples.codex_mcp_demo
+Start-Process .\data\evaluations\mcp\joint-check.html
+```
+
+真实研究命令可加 `--knowledge-backend mcp_stdio --retrieval hybrid --collection default --knowledge-only`。常规命令仍使用配置的 LLM。服务端通过 `DRA_MCP_COLLECTIONS` 限定集合，默认仅开放 `default,research`。详见 [MCP 接入与验收记录](docs/mcp-week1.md)、[Codex 配置示例](examples/codex-mcp.example.toml)和[脱敏实验数据](docs/mcp-results.json)。
+
+![LangGraph 与 Codex 从同一快照取证的本地检查页](docs/mcp-demo.png)
+
 ## 研究流程
 
 ```mermaid
 flowchart LR
-  Q[研究问题] --> P[规划]
-  P --> R[搜索与网页正文提取]
-  R --> E[保存正文快照并按阶段选段]
+  Q[研究问题] -->|启用知识库| K[绑定不可变索引版本]
+  Q -->|普通研究| P[规划]
+  K --> P
+  P --> R[网页搜索与抓取]
+  P -->|启用知识库| L[本地 BM25 / E5 / RRF]
+  R --> E[合并来源并按阶段选段]
+  L --> E
   E --> A[分析证据缺口]
   A -->|证据不足且预算允许| R
   A --> W[生成带引用的报告]

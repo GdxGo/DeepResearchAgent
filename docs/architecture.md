@@ -102,3 +102,28 @@ deterministic quality proxies and uses the graph's semantic citation-verificatio
 freezes model, provider endpoint, dataset hash, runtime, Git state, and budget configuration for
 every experiment. The proxy metrics do not replace expert or held-out model judgments; their
 limitations are documented in `docs/evaluation.md`.
+
+## Optional versioned knowledge retrieval
+
+A request for `hybrid`, `dense`, an explicit collection or knowledge-only mode enters
+`bind_index` before planning. The graph saves the selected release in its first checkpoint.
+A resumed search resolves this exact release. No task automatically publishes its own web
+results. Import reviewed snapshots using the knowledge CLI to make them available to new tasks.
+
+Within a research step, knowledge and web retrieval run concurrently unless web search is
+disabled. Both use the configured query ceiling independently. The web counter alone drives
+Tavily cost estimates. The two source lists share the source limit. Web pages are selected
+using task BM25 in dense and hybrid modes. The knowledge reader performs exact cosine search
+and optionally fuses it with corpus BM25 by reciprocal rank for each subquery. A worker
+semaphore covers queue wait and execution, retaining a slot until its thread exits even
+after caller cancellation. The query LRU holds 128 embeddings. The lexical cache holds two
+releases per service. These limits do not bound the size of one release.
+
+The checkpoint retains IDs and coordinates for ranked knowledge chunks. Each model stage
+resolves these against the original snapshots, interleaves them with fresh web evidence and
+applies its own context budget. The writing-stage spans are the authority for citation
+inspection. The report identifies the requested strategy, pinned release and any fallbacks.
+Keep the database volume, snapshot store and SQLite checkpoints together. Collections provide
+namespacing only. Deploy this API within a trusted environment until you add access control.
+
+See [week 2 measurements](knowledge-week2.md) for reproducibility, limits and failure modes.

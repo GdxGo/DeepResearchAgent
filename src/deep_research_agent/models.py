@@ -31,7 +31,7 @@ RunStatus = Literal[
 ]
 
 
-RetrievalStrategy = Literal["prefix", "bm25"]
+RetrievalStrategy = Literal["prefix", "bm25", "dense", "hybrid"]
 
 
 class EvidenceSpan(BaseModel):
@@ -82,6 +82,8 @@ class ResearchRequest(BaseModel):
     # 使用的研究策略，默认执行完整流程。
     profile: ResearchProfile = "full"
     retrieval: RetrievalStrategy = "prefix"
+    collection: str | None = Field(default=None, min_length=1, max_length=128)
+    knowledge_only: bool = False
 
 
 class ResearchPlan(BaseModel):
@@ -223,6 +225,7 @@ class TraceEvent(BaseModel):
     evidence: EvidencePack | None = None
     fetch_status: str | None = None
     availability: str | None = None
+    retrieval_details: dict = Field(default_factory=dict)
 
 
 class RunMetrics(BaseModel):
@@ -240,6 +243,13 @@ class RunMetrics(BaseModel):
     pages_fetched: int = Field(default=0, ge=0)
     fetch_counts: dict[str, int] = Field(default_factory=dict)
     availability_counts: dict[str, int] = Field(default_factory=dict)
+    knowledge_sources: int = 0
+    knowledge_queries: int = 0
+    knowledge_fallbacks: int = 0
+    mcp_calls: int = 0
+    mcp_retries: int = 0
+    mcp_failures: int = 0
+    mcp_duration_ms: float = 0
     fetch_success_rate: float = 0
     body_rate: float = 0
     # 最终收集到的来源数量。
@@ -346,6 +356,9 @@ class ResearchReport(BaseModel):
     profile: ResearchProfile = "full"
     # Markdown 格式的最终回答，包含正文及来源引用。
     retrieval: RetrievalStrategy = "prefix"
+    collection: str | None = None
+    index_version: str | None = None
+    knowledge_only: bool = False
     writing_sequence: int | None = None
     answer_markdown: str
     # 本次研究使用的结构化计划。
