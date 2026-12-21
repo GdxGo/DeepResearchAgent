@@ -15,6 +15,14 @@ _STATUS_LABELS = {
 }
 
 
+_RELATIONS = {
+    "entailment": "同条件支持",
+    "contradiction": "同条件矛盾",
+    "neutral": "条件不同或证据不足",
+    "unchecked": "规则未判定",
+}
+
+
 def _location(item):
     labels = {
         "writing": "本次写作可见",
@@ -133,7 +141,8 @@ def _render_claim(record: ClaimEvidenceRecord) -> str:
               rel="noopener noreferrer">打开来源</a>
           </div>
           <blockquote>{escape(item.excerpt)}</blockquote>
-          <div class="score">词汇重合：{item.lexical_overlap:.1%} · {_location(item)}</div>
+          <div class="score">词汇重合：{item.lexical_overlap:.1%} · {_RELATIONS[item.relation]}
+          · {_location(item)}</div>
         </div>"""
         for item in record.evidence
     )

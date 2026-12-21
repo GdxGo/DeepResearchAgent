@@ -63,6 +63,8 @@ async def _run() -> int:
         return 2
     finally:
         await service.close()
+    if not report.citation_assessment.valid:
+        print("警告：报告未通过引用核验，请在采信结论前核对原文。")
     print(report.answer_markdown)
     print(f"\nRun ID: {report.run_id}")
     print(f"Sources: {len(report.sources)} | Iterations: {report.iterations}")

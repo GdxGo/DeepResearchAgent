@@ -11,7 +11,7 @@ warning without searching the raw JSON trace.
 | Claim extraction | Prose claims receive stable `C1`, `C2`, ... identifiers; headings, tables, and code fences are excluded | deterministic tests |
 | Citation mapping | Every `[S<n>]` resolves to the matching collected source or is marked unknown | mapping tests |
 | Evidence excerpts | Each known citation includes a bounded best-matching source excerpt and overlap score | excerpt tests |
-| Risk fusion | Medium/high semantic-verifier issues override lexical matching with `flagged` | verifier-priority test |
+| Risk fusion | Direct contradictions and medium/high semantic-verifier issues override lexical matching with `flagged` | verifier-priority test |
 | Backward compatibility | Older report JSON is enriched when loaded and needs no new model call | service behavior |
 | Inspection API | `GET /runs/{run_id}/evidence` returns the structured evidence bundle | API test |
 | Inspection UI | `GET /runs/{run_id}/inspect` renders a responsive standalone page | API and rendering tests |
@@ -21,11 +21,11 @@ warning without searching the raw JSON trace.
 
 | Status | Meaning |
 | --- | --- |
-| `linked` | Every citation exists and at least one source excerpt reaches the lexical-overlap threshold |
-| `weak_match` | Citation IDs exist, but collected text has low term overlap with the claim |
+| `linked` | Citations exist and a visible excerpt supports a recognized policy or meets the overlap threshold for other claims |
+| `weak_match` | Citation IDs exist, but overlap is low or policy support is missing or out of scope |
 | `uncited` | The claim contains no inline source ID |
 | `unknown_source` | At least one cited ID is absent from the collected source list |
-| `flagged` | The semantic verifier attached a medium- or high-severity issue |
+| `flagged` | Evidence contradicts the claim or a verifier raised a medium/high issue |
 
 The summary reports citation coverage and lexical-link rate. These are deterministic audit metrics,
 not factual correctness scores. A source can repeat the same false statement, and paraphrases can
@@ -62,7 +62,7 @@ English content uses normalized terms; Chinese content uses character bigrams af
 small stop-character set. Excerpts are limited to 360 characters. Code blocks and Markdown tables
 are excluded because they frequently contain examples rather than factual prose claims.
 
-Version `deterministic-lexical-v3` attaches citation groups after a sentence to that sentence,
+Version `lexical-policy-v4` attaches citation groups after a sentence to that sentence,
 including groups on a separate, adjacent line and Chinese punctuation. A claim-specific verifier
 warning must match the claim text and its citation, when the warning names one. Source-led prose
 such as `[S1] and [S2] are tutorials` keeps the markers with its own statement. Unassigned

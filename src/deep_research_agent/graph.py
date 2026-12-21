@@ -24,6 +24,7 @@ from deep_research_agent.fetcher import SafePageFetcher, UnsafeUrlError
 from deep_research_agent.knowledge.backend import KnowledgeBackend, record_calls
 from deep_research_agent.knowledge.direct import DirectKnowledgeBackend
 from deep_research_agent.knowledge.hybrid import KnowledgeReader
+from deep_research_agent.knowledge.reranker import PairModel
 from deep_research_agent.knowledge.schemas import SearchRequest
 from deep_research_agent.model_gateway import ModelCallResult, ResearchModel
 from deep_research_agent.models import (
@@ -130,6 +131,8 @@ class DeepResearchGraph:
         page_fetcher: SafePageFetcher,
         snapshot_store: SnapshotStore | None = None,
         prefix_limit: int = 16_000,
+        reranker: PairModel | None = None,
+        nli: PairModel | None = None,
         knowledge: KnowledgeBackend | KnowledgeReader | None = None,
         default_collection: str = "research",
         fetch_concurrency: int = 4,
@@ -158,6 +161,8 @@ class DeepResearchGraph:
         )
         self.default_collection = default_collection
         self.prefix_limit = prefix_limit
+        self.reranker = reranker
+        self.nli = nli
         self._fetch_concurrency = fetch_concurrency
         self._retry_attempts = retry_attempts
         self._retry_base_delay_seconds = retry_base_delay_seconds
@@ -619,16 +624,17 @@ class DeepResearchGraph:
             ),
             None,
         )
+        claims, _ = await asyncio.to_thread(
+            link_writing,
+            state["report_markdown"],
+            state["sources"],
+            CitationAssessment(valid=True),
+            writing,
+            self.snapshot_store,
+        )
+        structural_issues.extend(issue for claim in claims for issue in claim.verifier_issues)
         if writing is not None:
             visible = {s.source_id for s in writing.spans}
-            claims, _ = await asyncio.to_thread(
-                link_writing,
-                state["report_markdown"],
-                state["sources"],
-                CitationAssessment(valid=True),
-                writing,
-                self.snapshot_store,
-            )
             for claim in claims:
                 for item in claim.evidence:
                     if item.origin == "supplemental" and item.source_id in visible:
@@ -681,6 +687,32 @@ class DeepResearchGraph:
                 citation_assessment=assessment,
                 pending_queries=[],
             )
+
+        if self.nli and writing:
+            candidates = [
+                (re.sub(r"\[S\d+\]", "", c.claim_text).strip(), e)
+                for c in claims
+                for e in c.evidence
+                if e.origin == "writing" and e.relation == "unchecked"
+            ][:20]
+            if candidates:
+                try:
+                    scores = await asyncio.to_thread(
+                        self.nli.predict, [(e.excerpt, text) for text, e in candidates], nli=True
+                    )
+                    structural_issues.extend(
+                        CitationIssue(
+                            claim=text,
+                            citation_id=e.source_id,
+                            severity="high",
+                            reason=f"Local NLI contradiction probability {score:.3f}",
+                            repair_query=text[:300],
+                        )
+                        for (text, e), score in zip(candidates, scores, strict=True)
+                        if score >= 0.9
+                    )
+                except Exception as exc:
+                    writing.warnings.append(f"Local NLI unavailable ({type(exc).__name__})")
 
         # 完整策略进一步判断引用来源是否真正支持报告中的论断。
         result, event, error = await self._call_model(
@@ -875,6 +907,7 @@ class DeepResearchGraph:
                     self.snapshot_store,
                     self.prefix_limit,
                     knowledge_spans=state.get("knowledge_spans", []),
+                    reranker=self.reranker,
                 )
                 result = await call(evidence=evidence)
             else:

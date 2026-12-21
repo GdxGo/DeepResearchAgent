@@ -112,7 +112,7 @@ async def test_claim_evidence_api_and_inspection_page(monkeypatch):
 
     assert evidence_response.status_code == 200
     assert evidence_response.json()["claims"][0]["status"] == "linked"
-    assert evidence_response.json()["method"] == "deterministic-lexical-v3"
+    assert evidence_response.json()["method"] == "lexical-policy-v4"
     assert evidence_response.json()["unassigned_verifier_issues"] == [warning.model_dump()]
     assert inspection_response.status_code == 200
     assert inspection_response.headers["content-type"].startswith("text/html")

@@ -27,6 +27,12 @@ uv run --frozen python scripts/benchmark_retrieval.py
 
 真实研究和批量评测都可加 `--retrieval bm25`，API 请求使用 `"retrieval": "bm25"`。默认仍为 `prefix`，可与任意 `profile` 搭配。新任务的全文快照保存在 `data/snapshots/`。备份、迁移或恢复任务时请与检查点、报告一起保留。
 
+## 检查相似句里的相反结论
+
+“可以退款”和“不可以退款”可能同时被召回。系统会在生成报告后对照声明、适用条件和写作时实际可见的证据，检查否定和冲突。完整策略在预算允许时补查，核验无法通过时保留风险提示。
+
+运行 `uv run --frozen python scripts/benchmark_semantic.py` 即可复现 200 条中文合成回归用例。详见[判断示例、实测结果与可选本地模型](docs/semantic-policy.md)。
+
 ## 本地知识库与向量检索
 
 使用 PostgreSQL 17 + pgvector 持久化版本化片段。查询和文档在本机使用 multilingual-e5-small 编码。首次使用请在本地 `.env` 中配置随机的 `DRA_KB_PASSWORD`。重新同步环境时加上 `--extra embedding` 保留模型依赖。

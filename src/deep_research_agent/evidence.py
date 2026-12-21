@@ -14,8 +14,10 @@ from deep_research_agent.models import (
     ResearchReport,
     SourceRecord,
 )
+from deep_research_agent.semantic import check_clause, policies, policy, relation
 from deep_research_agent.snapshots import SnapshotStore
 
+_SCOPE_MISMATCH = "Policy conditions or action differ"
 _CITATION_PATTERN = re.compile(r"\[(S\d+)\]")
 _LEADING_CITATIONS = re.compile(r"^\[S\d+\](?:\s*(?:[,，、]|and|or|与|和|及)?\s*\[S\d+\])*")
 _SOURCE_PREDICATE = re.compile(
@@ -106,7 +108,48 @@ def build_claim_evidence(
             if citation_id in sources_by_id
         ]
         missing_source = any(citation_id not in sources_by_id for citation_id in citation_ids)
-        status = _status(citation_ids, evidence, issues, missing_source=missing_source)
+        issues = list(issues)
+        rule = policy(claim_text)
+        if rule:
+            for item in evidence:
+                if item.origin not in {"writing", "legacy"}:
+                    continue
+                if item.relation in {"neutral", "contradiction"}:
+                    reason = (
+                        "Opposite policy polarity"
+                        if item.relation == "contradiction"
+                        else _SCOPE_MISMATCH
+                    )
+                    problem = CitationIssue(
+                        claim=claim_text,
+                        citation_id=item.source_id,
+                        severity="high",
+                        reason=reason,
+                        repair_query=f"{rule.scope}{rule.action} 适用条件 官方政策",
+                    )
+                    if problem not in issues:
+                        issues.append(problem)
+            # Also inspect uncited passages, but only those actually shown to the writer.
+            if writing and citation_ids:
+                for span in writing.spans:
+                    if span.source_id in citation_ids:
+                        continue
+                    if any(relation(rule, r) == "contradiction" for r in policies(span.text)):
+                        problem = CitationIssue(
+                            claim=claim_text,
+                            severity="high",
+                            reason=f"Conflicting visible policy in {span.source_id}",
+                            repair_query=f"{rule.scope}{rule.action} 生效日期 适用范围",
+                        )
+                        if problem not in issues:
+                            issues.append(problem)
+        status = _status(
+            citation_ids,
+            evidence,
+            issues,
+            missing_source=missing_source,
+            check_policy=rule is not None,
+        )
         records.append(
             ClaimEvidenceRecord(
                 claim_id=f"C{index}",
@@ -180,7 +223,7 @@ def _extract_claims(markdown: str) -> list[str]:
                     claims[-1] += f" {prefix.group().strip()}"
                     candidate = tail
             plain = _CITATION_PATTERN.sub("", candidate).strip(" -:：")
-            if len(plain) >= 8:
+            if len(plain) >= 8 or policy(plain):
                 claims.append(candidate)
                 last_claim_line = line_index
     return claims
@@ -189,6 +232,7 @@ def _extract_claims(markdown: str) -> list[str]:
 def _locate(claim, source, writing, full_text):
     if writing is None:
         return _best_excerpt(claim, source)
+    rule = policy(claim)
     tokens = _tokens(_CITATION_PATTERN.sub("", claim))
 
     def match(text, span: EvidenceSpan | None):
@@ -202,13 +246,21 @@ def _locate(claim, source, writing, full_text):
             for pos in range(0, len(stripped), _MAX_EXCERPT_CHARACTERS):
                 snippet = stripped[pos : pos + _MAX_EXCERPT_CHARACTERS]
                 score = _overlap(tokens, _tokens(snippet))
-                if best is None or score > best.lexical_overlap:
+                label = (
+                    check_clause(rule, stripped)
+                    if len(stripped) <= _MAX_EXCERPT_CHARACTERS
+                    else "unchecked"
+                )
+                if best is None or _priority(label, score) > _priority(
+                    best.relation, best.lexical_overlap
+                ):
                     absolute = start + pos + (span.start if span else 0)
                     best = EvidenceExcerpt(
                         source_id=source.id,
                         source_title=source.title,
                         source_url=source.url,
                         excerpt=snippet,
+                        relation=label,
                         lexical_overlap=round(score, 4),
                         origin="writing" if span else "supplemental",
                         snapshot_id=span.snapshot_id if span else source.snapshot_id,
@@ -219,8 +271,12 @@ def _locate(claim, source, writing, full_text):
         return best
 
     visible = [match(span.text, span) for span in writing.spans if span.source_id == source.id]
-    best = max((v for v in visible if v), key=lambda item: item.lexical_overlap, default=None)
-    if best and best.lexical_overlap >= _LINK_THRESHOLD:
+    best = max(
+        (v for v in visible if v),
+        key=lambda item: _priority(item.relation, item.lexical_overlap),
+        default=None,
+    )
+    if best and (best.relation != "unchecked" or best.lexical_overlap >= _LINK_THRESHOLD):
         return best
     body = full_text(source) if full_text else source.content
     other = match(body, None)
@@ -236,6 +292,11 @@ def _locate(claim, source, writing, full_text):
     )
 
 
+def _priority(label, score):
+    # An explicit counterexample must not disappear behind a lexical tie.
+    return {"contradiction": 3, "entailment": 2, "neutral": 1, "unchecked": 0}[label], score
+
+
 def _best_excerpt(claim: str, source: SourceRecord) -> EvidenceExcerpt:
     text = source.content.strip() or source.snippet.strip()
     candidates = [part.strip() for part in _EVIDENCE_SPLIT_PATTERN.split(text) if part.strip()]
@@ -243,12 +304,16 @@ def _best_excerpt(claim: str, source: SourceRecord) -> EvidenceExcerpt:
         candidates = ["No extractable source text was available."]
     claim_tokens = _tokens(_CITATION_PATTERN.sub("", claim))
     scored = [(_overlap(claim_tokens, _tokens(candidate)), candidate) for candidate in candidates]
-    score, excerpt = max(scored, key=lambda item: (item[0], len(item[1])))
+    rule = policy(claim)
+    score, excerpt = max(
+        scored, key=lambda item: (_priority(check_clause(rule, item[1]), item[0]), len(item[1]))
+    )
     return EvidenceExcerpt(
         source_id=source.id,
         source_title=source.title,
         source_url=source.url,
         excerpt=_trim_excerpt(excerpt),
+        relation=check_clause(rule, excerpt),
         lexical_overlap=round(score, 4),
     )
 
@@ -263,6 +328,10 @@ def _matching_issues(
     for issue in issues:
         if issue.citation_id and issue.citation_id not in citation_ids:
             continue
+        if policy(claim) and policy(issue.claim):
+            if policy(claim) == policy(issue.claim):
+                matches.append(issue)
+            continue
         issue_tokens = _tokens(_CITATION_PATTERN.sub("", issue.claim))
         if min(_overlap(claim_tokens, issue_tokens), _overlap(issue_tokens, claim_tokens)) >= 0.35:
             matches.append(issue)
@@ -275,17 +344,28 @@ def _status(
     issues: list[CitationIssue],
     *,
     missing_source: bool,
+    check_policy: bool,
 ) -> str:
     if not citation_ids:
         return "uncited"
     if missing_source:
         return "unknown_source"
+    if any(item.relation == "contradiction" for item in evidence):
+        return "flagged"
+    if any(item.relation == "neutral" for item in evidence) and all(
+        issue.severity == "low" or issue.reason == _SCOPE_MISMATCH for issue in issues
+    ):
+        return "weak_match"
     if any(issue.severity in {"medium", "high"} for issue in issues):
         return "flagged"
     if (
         evidence
         and all(item.origin in {"writing", "legacy"} for item in evidence)
-        and max(item.lexical_overlap for item in evidence) >= _LINK_THRESHOLD
+        and any(
+            item.relation == "entailment"
+            or (not check_policy and item.lexical_overlap >= _LINK_THRESHOLD)
+            for item in evidence
+        )
     ):
         return "linked"
     return "weak_match"

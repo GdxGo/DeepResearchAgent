@@ -17,6 +17,8 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    reranker_dir: Path | None = None
+    nli_dir: Path | None = None
     kb_backend: Literal["direct", "mcp_stdio", "mcp_http"] = "direct"
     mcp_url: str = "http://127.0.0.1:8001/mcp"
     mcp_token: SecretStr = SecretStr("")

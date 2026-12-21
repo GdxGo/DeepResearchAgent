@@ -7,8 +7,10 @@ from itertools import zip_longest
 from time import perf_counter
 
 from deep_research_agent.chunking import Document, chunk_document, count_tokens
+from deep_research_agent.knowledge.reranker import PairModel
 from deep_research_agent.models import EvidencePack, EvidenceSpan, RetrievalStrategy, SourceRecord
 from deep_research_agent.retrieval import Ranking, rank, terms
+from deep_research_agent.semantic import policies, prioritize, safe_range
 from deep_research_agent.snapshots import Page, SnapshotStore, digest
 
 
@@ -41,6 +43,7 @@ class EvidenceRequest:
     knowledge_spans: list[EvidenceSpan] = field(default_factory=list)
     audit: EvidencePack | None = None
     rendered: str = ""
+    reranker: PairModel | None = None
     cache: RankingCache | None = field(default_factory=_active_cache.get)
 
 
@@ -93,9 +96,11 @@ def _prefix(docs, headers, audit, per_source, prefix_limit):
             span = doc.span(0, len(text), "prefix-v1")
             if len(audit.top5) < 5:
                 audit.top5.append(span.model_copy(update={"text": ""}))
-            if allocation:
-                audit.spans.append(_clip(span, allocation))
-        sections.append(headers[doc.source_id] + text[:allocation])
+            _, end = safe_range(doc.page.text, 0, min(allocation, len(text)))
+            text = text[:end]
+            if text:
+                audit.spans.append(_clip(span, end))
+        sections.append(headers[doc.source_id] + text)
     return "\n\n".join(sections)[: audit.character_limit]
 
 
@@ -117,7 +122,7 @@ def _fit(span, room, keywords):
     )
 
 
-def _pack(ranking, headers, audit, per_source, keywords):
+def _pack(ranking, headers, audit, per_source, keywords, pages):
     sections = {}
     used = {}
     seen = set()
@@ -154,6 +159,9 @@ def _pack(ranking, headers, audit, per_source, keywords):
         if room <= 0:
             continue
         clipped = _fit(span.model_copy(update={"text": content, "start": start}), room, keywords)
+        a, b = safe_range(pages[sid], clipped.start, clipped.end)
+        if (a, b) != (clipped.start, clipped.end):
+            clipped = _clip(clipped.model_copy(update={"start": a, "text": pages[sid][a:b]}), b - a)
         if not clipped.text.strip():
             continue
         piece = clipped.text
@@ -213,6 +221,7 @@ def build_context(
     if request.strategy in ("bm25", "dense", "hybrid"):
         # Rehydrate the exact coordinates selected by the pinned release, without
         # copying a document into each LangGraph checkpoint or reranking it as BM25.
+        pages = {doc.source_id: doc.page.text for doc in docs}
         local = restore_spans(request.knowledge_spans, docs, audit.warnings)
         known = {c.span.source_id for c in local}
         docs = [doc for doc in docs if doc.source_id not in known]
@@ -249,6 +258,21 @@ def build_context(
             ranking = Ranking(
                 [c for pair in zip_longest(local, ranking.ordered) for c in pair if c is not None]
             )
+        # Rerank across pinned knowledge and web hits, without mutating cached order.
+        head = ranking.ordered[:20]
+        if request.reranker and head:
+            begin = perf_counter()
+            try:
+                scores = request.reranker.predict(
+                    [(question, c.span.text) for c in head], nli=False
+                )
+                pairs = zip(head, scores, strict=True)
+                head = [c for c, _ in sorted(pairs, key=lambda pair: -pair[1])]
+                audit.reranked = len(head)
+            except Exception as exc:
+                audit.warnings.append(f"Local reranker unavailable ({type(exc).__name__})")
+            audit.timings_ms["rerank"] = (perf_counter() - begin) * 1000
+        ranking = Ranking(prioritize(question, head) + ranking.ordered[20:])
         audit.top5 = [c.span.model_copy(update={"text": ""}) for c in ranking.ordered[:5]]
         rendered = _pack(
             ranking,
@@ -256,6 +280,7 @@ def build_context(
             audit,
             per_source,
             set(terms(question + " " + " ".join(request.queries))),
+            pages,
         )
         visible_terms = {term for span in audit.spans for term in terms(span.text)}
         audit.uncovered = [q for q in request.queries if not visible_terms.intersection(terms(q))]
@@ -264,6 +289,15 @@ def build_context(
             audit.strategy = "prefix"
     if audit.strategy == "prefix":
         rendered = _prefix(docs, headers, audit, per_source, request.prefix_limit)
+    signs = {}
+    for span in audit.spans:
+        for rule in policies(span.text):
+            signs.setdefault(rule.key, set()).add(rule.allowed)
+    audit.policy_conflicts = [
+        f"{scope}{action}" for (scope, action), values in signs.items() if len(values) > 1
+    ]
+    if audit.policy_conflicts:
+        audit.warnings.append("Opposing policy statements visible; verify applicability")
     assert len(rendered) <= audit.character_limit
     request.rendered = rendered
     audit.timings_ms.update(load=(loaded - start) * 1000, total=(perf_counter() - start) * 1000)

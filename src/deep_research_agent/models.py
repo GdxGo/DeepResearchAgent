@@ -51,6 +51,8 @@ class EvidenceSpan(BaseModel):
 
 
 class EvidencePack(BaseModel):
+    policy_conflicts: list[str] = Field(default_factory=list)
+    reranked: int = 0
     strategy: RetrievalStrategy
     spans: list[EvidenceSpan] = Field(default_factory=list)
     top5: list[EvidenceSpan] = Field(default_factory=list)
@@ -267,7 +269,9 @@ class RunMetrics(BaseModel):
 
 
 class EvidenceExcerpt(BaseModel):
-    """通过确定性词面匹配，为一条报告论断选出的最佳来源片段。"""
+    """Evidence relation is independent of lexical overlap."""
+
+    relation: Literal["entailment", "contradiction", "neutral", "unchecked"] = "unchecked"
 
     # 片段所属来源的标识，与报告引用标识对应。
     source_id: str
@@ -326,7 +330,7 @@ class ClaimEvidenceSummary(BaseModel):
     lexical_link_rate: float = Field(default=0, ge=0, le=1)
 
 
-CLAIM_EVIDENCE_METHOD = "deterministic-lexical-v3"
+CLAIM_EVIDENCE_METHOD = "lexical-policy-v4"
 
 
 class ClaimEvidenceBundle(BaseModel):

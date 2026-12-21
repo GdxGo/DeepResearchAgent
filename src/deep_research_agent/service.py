@@ -18,6 +18,7 @@ from deep_research_agent.evidence import build_claim_evidence, link_writing
 from deep_research_agent.fetcher import SafePageFetcher
 from deep_research_agent.graph import DeepResearchGraph, ResearchState
 from deep_research_agent.knowledge.direct import DirectKnowledgeBackend
+from deep_research_agent.knowledge.reranker import PairModel
 from deep_research_agent.model_gateway import (
     ModelStageLimits,
     OpenAICompatibleResearchModel,
@@ -380,6 +381,8 @@ def create_service(
     graph = DeepResearchGraph(
         model=model,
         default_collection=settings.kb_collection,
+        reranker=PairModel(settings.reranker_dir) if settings.reranker_dir else None,
+        nli=PairModel(settings.nli_dir) if settings.nli_dir else None,
         knowledge=backend,
         search_provider=search if settings.tavily_api_key else None,
         page_fetcher=fetcher,
