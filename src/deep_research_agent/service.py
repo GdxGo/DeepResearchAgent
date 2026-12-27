@@ -126,6 +126,8 @@ class ResearchService:
             "max_search_queries": request.max_search_queries,
             "max_total_sources": request.max_total_sources,
             "max_model_calls": request.max_model_calls,
+            "max_workers": request.max_workers,
+            "soft_token_budget": request.soft_token_budget,
             "max_elapsed_seconds": request.max_elapsed_seconds,
             "iteration": 0,
             "plan": None,
@@ -196,7 +198,30 @@ class ResearchService:
                     if e.operation == "team_sync"
                 ),
             }
+        supervision = {}
+        if request.profile == "adaptive":
+            decisions = [
+                e.retrieval_details for e in state["trace"] if e.operation == "adaptive_route"
+            ]
+            missing_usage = sum(
+                e.category == "model" and e.usage.total_tokens == 0 for e in state["trace"]
+            )
+            supervision = dict(
+                missing_usage_calls=missing_usage,
+                routes=[d["route"] for d in decisions],
+                worker_widths=[d["workers"] for d in decisions],
+                worker_calls=sum(
+                    e.operation == "react_decide" and e.category == "model" for e in state["trace"]
+                ),
+                soft_token_budget=request.soft_token_budget,
+                token_target_exceeded=(
+                    token_usage.total_tokens > request.soft_token_budget
+                    if request.soft_token_budget is not None and not missing_usage
+                    else None
+                ),
+            )
         metrics = RunMetrics(
+            supervision=supervision,
             collaboration=collaboration,
             mcp_calls=len(mcp),
             mcp_retries=sum(c.get("retry_count", 0) for c in mcp),

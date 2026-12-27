@@ -1,5 +1,7 @@
 # DeepResearchAgent · 可评测的深度研究智能体
 
+**第四阶段 [动态调度与推理预算](docs/adaptive.md)**。运行 `uv run --frozen python -m examples.adaptive_demo` 比较同一语料下的研究员调用次数。使用 `--profile adaptive` 启用按证据、任务复杂度和剩余额度选择的研究策略。
+
 **第三阶段 [共享记忆、研究员通信与证据冲突检测](docs/shared-team.md)**。运行 `uv run --frozen python -m examples.shared_team_demo`，查看后到的冲突证据如何触发任务复查。真实研究可选 `--profile shared_team`。
 
 **第二阶段 [自主选工具与任务交接](docs/react-team.md)**。运行 `uv run --frozen python -m examples.react_team_demo`，查看研究员交接任务、查阅补充资料和提交带来源结论的完整轨迹。真实研究可选 `--profile react_team`。

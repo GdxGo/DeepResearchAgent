@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 from pathlib import Path
+from typing import get_args
 
 from deep_research_agent.config import Settings
 from deep_research_agent.evaluation import (
@@ -12,6 +13,7 @@ from deep_research_agent.evaluation import (
     persist_ablation_report,
     persist_experiment,
 )
+from deep_research_agent.models import ResearchProfile
 from deep_research_agent.service import ConfigurationError, create_service
 
 
@@ -34,11 +36,24 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-search-queries", type=int, default=6)
     parser.add_argument("--max-total-sources", type=int, default=12)
     parser.add_argument("--max-model-calls", type=int, default=8)
+    parser.add_argument(
+        "--max-workers",
+        type=int,
+        choices=range(1, 5),
+        default=4,
+        help="Adaptive profile: maximum parallel workers",
+    )
+    parser.add_argument(
+        "--soft-token-budget",
+        type=int,
+        default=None,
+        help="Adaptive profile: optional token target, including final calls",
+    )
     parser.add_argument("--max-elapsed-seconds", type=int, default=240)
     parser.add_argument(
         "--profiles",
         nargs="+",
-        choices=["full", "multi_agent", "react_team", "shared_team", "no_verification", "one_shot"],
+        choices=get_args(ResearchProfile),
         default=["full"],
         help="Run one profile or a controlled ablation matrix",
     )
@@ -53,6 +68,9 @@ def _parser() -> argparse.ArgumentParser:
 
 async def _run() -> int:
     args = _parser().parse_args()
+    if args.soft_token_budget is not None and args.soft_token_budget < 1:
+        print("Argument error: --soft-token-budget must be positive.")
+        return 2
     if args.limit is not None and args.limit < 1:
         print("Argument error: --limit must be at least 1.")
         return 2
@@ -92,6 +110,8 @@ async def _run() -> int:
         "max_search_queries": args.max_search_queries,
         "max_total_sources": args.max_total_sources,
         "max_model_calls": args.max_model_calls,
+        "max_workers": args.max_workers,
+        "soft_token_budget": args.soft_token_budget,
         "max_elapsed_seconds": args.max_elapsed_seconds,
     }
     runner = EvaluationRunner(service)

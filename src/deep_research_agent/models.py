@@ -19,10 +19,14 @@ from pydantic import (
 
 # 研究策略：full 执行完整流程；no_verification 跳过模型语义引用核验；
 # one_shot 跳过规划和缺口分析，执行单轮检索后生成报告，也跳过语义核验。
-# multi_agent 并行审查子问题，react_team 自主选工具与交接，shared_team 额外共享证据和消息。
+# multi_agent 并行审查，react_team 自主选工具，shared_team 共享证据，adaptive 动态调度。
 ResearchProfile = Literal[
-    "full", "multi_agent", "react_team", "shared_team", "no_verification", "one_shot"
+    "full", "multi_agent", "react_team", "shared_team", "adaptive", "no_verification", "one_shot"
 ]
+SHARED_PROFILES = frozenset({"shared_team", "adaptive"})
+REACT_PROFILES = SHARED_PROFILES | {"react_team"}
+VERIFIED_PROFILES = REACT_PROFILES | {"full", "multi_agent"}
+
 # 论断与证据的关联状态：linked 为词面匹配达标，weak_match 为匹配不足，
 # uncited 为未标注引用，unknown_source 为引用来源缺失，flagged 为核验发现中高风险问题。
 # 词面关联只反映文本匹配情况，不能单独证明论断在语义上成立。
@@ -89,6 +93,9 @@ class ResearchRequest(BaseModel):
     max_model_calls: int = Field(default=12, ge=1, le=50)
     # 执行时间预算，单位为秒；默认 300 秒，范围为 30～1,800 秒。
     max_elapsed_seconds: int = Field(default=300, ge=30, le=1_800)
+    # adaptive 独有：并发研究员上限与报告用量软目标。
+    max_workers: int = Field(default=4, ge=1, le=4)
+    soft_token_budget: int | None = Field(default=None, ge=1)
     # 使用的研究策略，默认执行完整流程。
     profile: ResearchProfile = "full"
     retrieval: RetrievalStrategy = "prefix"
@@ -297,6 +304,7 @@ class RunMetrics(BaseModel):
     availability_counts: dict[str, int] = Field(default_factory=dict)
     knowledge_sources: int = 0
     collaboration: dict[str, int] = Field(default_factory=dict)
+    supervision: dict = Field(default_factory=dict)
     knowledge_queries: int = 0
     knowledge_fallbacks: int = 0
     mcp_calls: int = 0

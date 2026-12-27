@@ -5,20 +5,20 @@ from copy import deepcopy
 from time import perf_counter
 from typing import TYPE_CHECKING
 
-from deep_research_agent import team_memory
+from deep_research_agent import adaptive, team_memory
 from deep_research_agent.context import retrieval_scope
 from deep_research_agent.knowledge.backend import record_calls
 from deep_research_agent.knowledge.schemas import EvidenceRequest
-from deep_research_agent.models import GapAnalysis
+from deep_research_agent.models import SHARED_PROFILES, GapAnalysis
 from deep_research_agent.multi_agent import assign, worker_plan
 
 if TYPE_CHECKING:
     from deep_research_agent.graph import DeepResearchGraph, ResearchState
 
 
-def _initial(plan, slots):
+def _initial(plan, slots, width=None):
     # Each initial assignment should be able to search once and then submit findings.
-    groups = assign(plan, max_workers=max(1, slots // 2)) or {"W1": [plan.objective]}
+    groups = assign(plan, max_workers=width or max(1, slots // 2)) or {"W1": [plan.objective]}
     return {
         name: dict(
             owner=name, topics=topics, status="active", history=[], finding="", previous_owner=None
@@ -94,16 +94,23 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
     assert plan is not None
     round_no = state["iteration"] + 1
     slots = state["max_model_calls"] - state["model_calls_used"] - 2
-    tasks = deepcopy(state.get("react_tasks") or _initial(plan, slots))
+    automatic = state["profile"] == "adaptive"
+    tasks = deepcopy(state.get("react_tasks") or _initial(plan, slots, state.get("adaptive_width")))
     remaining = state["max_search_queries"] - graph._budget_used(state)
     active = _schedule(tasks, slots) if graph._within_time_budget(state) else []
-    shared = state["profile"] == "shared_team"
+    shared = state["profile"] in SHARED_PROFILES
     board = deepcopy(state.get("team_memory", {}))
     previous_count = len(board.get("conflicts", []))
     catalog = _catalog(state)
     source_ids = {s.id for s in state["sources"] if s.availability != "empty"}
     # Do not request observations if no subsequent turn can consume them.
     can_follow_up = round_no < state["max_iterations"] and slots >= 2 * len(active)
+    route = None
+    if automatic:
+        active, grants, matches, route = adaptive.dispatch(
+            graph, state, tasks, active, round_no < state["max_iterations"]
+        )
+        can_follow_up = bool(grants)
     tools = ["abstain"]
     if source_ids:
         tools.append("finish")
@@ -119,7 +126,10 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
         task = tasks[key]
         local = worker_plan(plan, task["topics"], None)
         actions = tools.copy()
-        if len(tasks) > 1 and not task["previous_owner"] and can_follow_up:
+        can_explore = can_follow_up and (not automatic or key in grants)
+        if not can_explore:
+            actions = [a for a in actions if a in ("finish", "abstain")]
+        if len(tasks) > 1 and not task["previous_owner"] and can_explore:
             actions.append("handoff")
         context = dict(
             worker=task["owner"],
@@ -129,13 +139,20 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
             peers={k: t["topics"] for k, t in tasks.items() if k != task["owner"]},
             history=deepcopy(task["history"]),
             round=round_no,
-            rounds_left=state["max_iterations"] - round_no if can_follow_up else 0,
+            rounds_left=state["max_iterations"] - round_no if can_explore else 0,
             available=actions,
             query_budget=remaining,
             catalog={
                 k: dict(source=s.source_id, start=s.start, end=s.end) for k, s in catalog.items()
             },
         )
+        if automatic:
+            context["supervisor"] = {
+                "body_matches": {q: matches.get(q, [])[:4] for q in task["topics"]},
+                "directive": "Review existing evidence before requesting new observations."
+                if can_explore
+                else "Final decision. Finish with supported facts or abstain.",
+            }
         if shared:
             context["shared"] = team_memory.view(board, task["owner"])
         with retrieval_scope():
@@ -151,6 +168,8 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
 
     results = await asyncio.gather(*(decide(key) for key in active))
     trace = list(state["trace"])
+    if route:
+        trace.append(route)
     errors = list(state["errors"])
     usage = state["token_usage"]
     web, local = [], []
@@ -317,6 +336,9 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
                 ],
             }
 
+    if automatic and adaptive.worker_slots({**state, **updates}) <= 0:
+        can_follow_up = False
+        route.retrieval_details["stop_after_batch"] = "reserve_final_calls"
     if shared:
         board = updates["team_memory"]
         reopened = team_memory.reopen(

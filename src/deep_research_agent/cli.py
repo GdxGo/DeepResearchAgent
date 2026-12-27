@@ -2,9 +2,10 @@
 
 import argparse
 import asyncio
+from typing import get_args
 
 from deep_research_agent.config import Settings
-from deep_research_agent.models import ResearchRequest
+from deep_research_agent.models import ResearchProfile, ResearchRequest
 from deep_research_agent.service import ConfigurationError, create_service
 
 
@@ -16,10 +17,23 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-search-queries", type=int, default=16)
     parser.add_argument("--max-total-sources", type=int, default=24)
     parser.add_argument("--max-model-calls", type=int, default=12)
+    parser.add_argument(
+        "--max-workers",
+        type=int,
+        choices=range(1, 5),
+        default=4,
+        help="Adaptive profile: maximum parallel workers",
+    )
+    parser.add_argument(
+        "--soft-token-budget",
+        type=int,
+        default=None,
+        help="Adaptive profile: optional token target, including final calls",
+    )
     parser.add_argument("--max-elapsed-seconds", type=int, default=300)
     parser.add_argument(
         "--profile",
-        choices=["full", "multi_agent", "react_team", "shared_team", "no_verification", "one_shot"],
+        choices=get_args(ResearchProfile),
         default="full",
     )
     parser.add_argument(
@@ -51,6 +65,8 @@ async def _run() -> int:
                 max_search_queries=args.max_search_queries,
                 max_total_sources=args.max_total_sources,
                 max_model_calls=args.max_model_calls,
+                max_workers=args.max_workers,
+                soft_token_budget=args.soft_token_budget,
                 max_elapsed_seconds=args.max_elapsed_seconds,
                 profile=args.profile,
                 retrieval=args.retrieval,
@@ -63,6 +79,13 @@ async def _run() -> int:
         return 2
     finally:
         await service.close()
+    if report.metrics.supervision:
+        info = report.metrics.supervision
+        print("Supervisor:", " -> ".join(info["routes"]), "| Worker calls:", info["worker_calls"])
+        if info["token_target_exceeded"]:
+            print("Warning: reported token usage exceeded the soft target.")
+        if info["missing_usage_calls"]:
+            print("Warning: model usage metadata was incomplete.")
     if not report.citation_assessment.valid:
         print("警告：报告未通过引用核验，请在采信结论前核对原文。")
     print(report.answer_markdown)

@@ -17,7 +17,12 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
-from deep_research_agent.models import ResearchProfile, ResearchReport, ResearchRequest
+from deep_research_agent.models import (
+    REACT_PROFILES,
+    ResearchProfile,
+    ResearchReport,
+    ResearchRequest,
+)
 from deep_research_agent.service import ResearchService
 
 _CITATION_PATTERN = re.compile(r"\[(S\d+)\]")
@@ -51,6 +56,7 @@ class CaseEvaluation(BaseModel):
     citation_verifier_passed: bool = False
     semantic_verification_performed: bool = True
     collaboration: dict[str, int] = Field(default_factory=dict)
+    supervision: dict = Field(default_factory=dict)
     fetch_counts: dict[str, int] = Field(default_factory=dict)
     availability_counts: dict[str, int] = Field(default_factory=dict)
     fetch_success_rate: float = 0
@@ -288,7 +294,7 @@ def score_report(
     hard_budget_adherence = (
         metrics.model_calls <= request.max_model_calls
         and metrics.search_queries
-        + (metrics.knowledge_queries if report.profile in ("react_team", "shared_team") else 0)
+        + (metrics.knowledge_queries if report.profile in REACT_PROFILES else 0)
         <= request.max_search_queries
         and metrics.sources_collected <= request.max_total_sources
         and report.iterations <= request.max_iterations
@@ -350,6 +356,7 @@ def score_report(
         citation_verifier_passed=citation_verifier_passed,
         semantic_verification_performed=semantic_verification_performed,
         collaboration=metrics.collaboration,
+        supervision=metrics.supervision,
         fetch_counts=report.metrics.fetch_counts,
         availability_counts=report.metrics.availability_counts,
         fetch_success_rate=report.metrics.fetch_success_rate,
