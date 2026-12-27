@@ -24,6 +24,7 @@ from deep_research_agent.models import (
     ResearchRequest,
 )
 from deep_research_agent.service import ConfigurationError, ResearchService, create_service
+from deep_research_agent.studio import project, render
 
 
 @asynccontextmanager
@@ -117,6 +118,20 @@ async def get_run_evidence(run_id: str) -> ClaimEvidenceBundle:
         claims=report.claim_evidence,
         unassigned_verifier_issues=unassigned_verifier_issues(report),
         method=report.claim_evidence_method or CLAIM_EVIDENCE_METHOD,
+    )
+
+
+@app.get("/runs/{run_id}/replay", response_class=HTMLResponse)
+async def replay_run(run_id: str) -> HTMLResponse:
+    report = await get_run(run_id)
+    return HTMLResponse(
+        render([project(report)]),
+        headers={
+            "Cache-Control": "no-store",
+            "Referrer-Policy": "no-referrer",
+            "X-Frame-Options": "DENY",
+            "X-Content-Type-Options": "nosniff",
+        },
     )
 
 

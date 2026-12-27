@@ -1,0 +1,69 @@
+// Browser-level checks for the generated demo, independent of API keys.
+const assert = require("node:assert/strict");
+const { pathToFileURL } = require("node:url");
+const { chromium } = require("playwright-core");
+
+async function check() {
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text());
+    });
+    page.on("request", (req) => {
+      if (!req.url().startsWith("file:")) errors.push("unexpected network request");
+    });
+    page.setDefaultTimeout(5000);
+    await page.goto(pathToFileURL("data/evaluations/studio/index.html").href);
+    const text = (selector) => page.locator(selector).innerText();
+    assert.match(await text("#details"), /14 days/);
+    await page.getByText("同轮消息", { exact: false }).click();
+    assert.match(await text("#details"), /appendix/);
+    await page.locator(".alert").first().click();
+    await page.getByText("复查提交", { exact: false }).click();
+    assert.match(await text("#details"), /Conflicting durations/);
+    await page.click("#back");
+    const start = await text("#counter");
+    await page.click("#play");
+    await page.waitForFunction((s) => document.querySelector("#counter").textContent !== s, start);
+    await page.click("#play");
+    await page.selectOption("#filter", "decision");
+    await page.fill("#search", "W2");
+    assert((await page.locator(".entry").count()) > 0);
+    await page.click("#report");
+    assert.match(await text("article"), /30 days/);
+    await page.click("#close");
+    for (let i = 1; i < 7; i++) {
+      await page.selectOption("#choose", String(i));
+      assert.match(await text("#counter"), /\d+ \/ \d+/);
+    }
+    await page.click("[data-view=bench]");
+    assert.equal(await page.locator("tbody tr").count(), 6);
+    await page.locator(".matrix summary").nth(3).click();
+    assert.match(await text(".matrix[open]"), /py-division-follow/);
+    await page.click("[data-budget=standard]");
+    assert.match(await text("tbody"), /560/);
+    await page.click("[data-budget=tight]");
+    await page.locator(".jump").first().click();
+    assert.match(await text(".heading"), /retrieval/i);
+    await page.click("[data-view=arch]");
+    await page.click('[data-node="3"]');
+    assert.match(await text("#explain"), /team_memory/);
+    await page.setViewportSize({ width: 390, height: 840 });
+    for (const tab of ["arch", "bench", "replay"]) {
+      await page.click("[data-view=" + tab + "]");
+      if (tab === "replay") await page.selectOption("#choose", "0");
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    assert.deepEqual(errors, []);
+    console.log("Studio replay, budget comparison and architecture passed.");
+  } finally {
+    await browser.close();
+  }
+}
+check().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

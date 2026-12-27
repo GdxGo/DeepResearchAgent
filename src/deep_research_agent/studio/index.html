@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepResearch Studio · 研究工作台</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+<rect width="32" height="32" rx="9" fill="#4251df"/>
+<path d="M7 10 16 5l9 5-9 5z" fill="white"/><path d="m7 16 9 5 9-5M7 22l9 5 9-5" fill="none" stroke="white" stroke-width="2.3"/></svg>
+DeepResearch <span>Studio</span></div>
+<nav aria-label="视图"><button data-view="replay">协作回放</button><button data-view="bench">评测看板</button><button data-view="arch">系统架构</button></nav>
+<small id="mode"></small>
+</div></header>
+<main class="wrap" id="main"></main>
+<dialog><div class="row"><h2>最终报告与来源</h2><button id="close">关闭 ×</button></div><article></article></dialog>
+<script id="payload" type="application/json">@@DATA@@</script>
+<script>@@JS@@</script>
+</body></html>

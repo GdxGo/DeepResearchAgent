@@ -1,22 +1,36 @@
 # DeepResearchAgent · 可评测的深度研究智能体
 
-**第五阶段 [多智能体评测、失败归因与成本分析](docs/benchmark-v2.md)**。用 100 个冻结场景对比 6 种策略的两档调用预算，按题追踪退化并复核 30 条真实模型历史记录。离线实验无需 API Key，支持 HTML 报告和 CI 回归检查。
-
-**第四阶段 [动态调度与推理预算](docs/adaptive.md)**。运行 `uv run --frozen python -m examples.adaptive_demo` 比较同一语料下的研究员调用次数。使用 `--profile adaptive` 启用按证据、任务复杂度和剩余额度选择的研究策略。
-
-**第三阶段 [共享记忆、研究员通信与证据冲突检测](docs/shared-team.md)**。运行 `uv run --frozen python -m examples.shared_team_demo`，查看后到的冲突证据如何触发任务复查。真实研究可选 `--profile shared_team`。
-
-**第二阶段 [自主选工具与任务交接](docs/react-team.md)**。运行 `uv run --frozen python -m examples.react_team_demo`，查看研究员交接任务、查阅补充资料和提交带来源结论的完整轨迹。真实研究可选 `--profile react_team`。
-
-**新增可选策略 [multi_agent](docs/multi-agent.md)**。用 `uv run --frozen python -m examples.multi_agent_demo` 离线对比全局分析和并行分题审查。默认策略保持为 `full`。
-
 DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGraph 拆解问题、并行检索网页、分析证据缺口，再生成可逐条查看来源的 Markdown 报告。每次运行都保存执行轨迹、资源用量和引用核验结果，便于排查失败和比较不同研究策略。
 
 技术栈为 Python、LangGraph、FastAPI、SQLite、Tavily 和 OpenAI 兼容模型接口。可选 PostgreSQL、pgvector 与本地多语言 E5。
 
-## 两分钟体验
+[协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
-准备 Python 3.11 或以上版本和 [uv](https://docs.astral.net/uv/)，在仓库根目录运行以下命令。
+## 第六阶段 · 离线体验 DeepResearch Studio
+
+研究员 W1 刚提交“保留 30 天”，W2 就找到了写着“保留 14 天”的附录。点击橙色的冲突复查节点，查看消息、原始证据和修订后的结论。评测看板还能从预算变化追到具体失败事件。
+
+[![DeepResearch Studio 展示两名研究员如何发现并复查冲突证据](docs/studio-replay.png)](docs/studio.md)
+
+准备 Python 3.11 或以上版本和 [uv](https://docs.astral.net/uv/)，在仓库根目录运行。七段示例轨迹使用真实编排流程、脚本模型和固定语料，无需 API Key。
+
+```powershell
+uv sync --extra dev --frozen
+uv run --frozen python -m examples.studio
+Start-Process .\data\evaluations\studio\index.html
+```
+
+| 研究方向 | 核心机制 | 离线演示模块 |
+| --- | --- | --- |
+| [多智能体协作](docs/multi-agent.md) | 并行分题审查，对照默认的 `full` 策略 | `examples.multi_agent_demo` |
+| [自主决策](docs/react-team.md) | 研究员选择工具、交接任务和提交证据 | `examples.react_team_demo` |
+| [共享记忆](docs/shared-team.md) | 跨轮通信、冲突检测和任务重开 | `examples.shared_team_demo` |
+| [动态调度](docs/adaptive.md) | 根据证据缺口和剩余额度分派研究员 | `examples.adaptive_demo` |
+| [评测与诊断](docs/benchmark-v2.md) | 100 个场景、6 种策略、2 档预算的逐题对照 | `deep_research_agent.engineering_bench` |
+
+用 `uv run --frozen python -m` 加上表中模块名可单独运行示例。
+
+## 体验任务取消与恢复
 
 ```powershell
 uv sync --extra dev --frozen
@@ -162,6 +176,7 @@ uv run --frozen uvicorn deep_research_agent.api:app --reload
 | `GET /jobs/{run_id}/events` | 读取 SSE 进度 |
 | `POST /jobs/{run_id}/cancel`、`POST /jobs/{run_id}/resume` | 取消任务或从检查点继续 |
 | `GET /runs/{run_id}` | 获取报告、资源指标和执行轨迹 |
+| `GET /runs/{run_id}/replay` | 打开已完成任务的协作回放与执行日志 |
 | `GET /runs/{run_id}/evidence`、`GET /runs/{run_id}/inspect` | 获取声明级证据 JSON 或打开检查页面 |
 
 如已配置 `.env` 和 Docker Compose，可用 `docker compose up --build` 启动。默认将 `./data` 挂载进容器，保存运行报告、任务记录和 SQLite 检查点。后台任务按本地单进程运行设计。更多操作见[运行说明](docs/runtime.md)。

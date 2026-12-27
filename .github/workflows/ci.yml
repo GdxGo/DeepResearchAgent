@@ -38,6 +38,11 @@ jobs:
       - run: uv run --frozen alembic check
       - run: uv run --frozen pytest
       - run: uv run --frozen python -m examples.offline_demo
+      - name: Check offline Studio in Chrome
+        run: |
+          uv run --frozen python -m examples.studio
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/studio" playwright-core@1.66.1
+          NODE_PATH="$RUNNER_TEMP/studio/node_modules" node scripts/check_studio.cjs
       - name: Check offline strategy and budget regressions
         run: |
           uv run --frozen python -m deep_research_agent.engineering_bench
