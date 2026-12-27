@@ -19,8 +19,10 @@ from pydantic import (
 
 # 研究策略：full 执行完整流程；no_verification 跳过模型语义引用核验；
 # one_shot 跳过规划和缺口分析，执行单轮检索后生成报告，也跳过语义核验。
-# multi_agent 并行审查子问题，react_team 逐轮自主选工具、交接。所有策略均保留引用结构检查。
-ResearchProfile = Literal["full", "multi_agent", "react_team", "no_verification", "one_shot"]
+# multi_agent 并行审查子问题，react_team 自主选工具与交接，shared_team 额外共享证据和消息。
+ResearchProfile = Literal[
+    "full", "multi_agent", "react_team", "shared_team", "no_verification", "one_shot"
+]
 # 论断与证据的关联状态：linked 为词面匹配达标，weak_match 为匹配不足，
 # uncited 为未标注引用，unknown_source 为引用来源缺失，flagged 为核验发现中高风险问题。
 # 词面关联只反映文本匹配情况，不能单独证明论断在语义上成立。
@@ -117,10 +119,23 @@ class WorkerAction(BaseModel):
             "finish": {"note", "source_ids"},
             "abstain": {"note"},
         }
-        supplied = {k for k, v in self.model_dump(exclude={"action"}).items() if v}
+        supplied = {k for k, v in self.model_dump(exclude={"action", "message"}).items() if v}
         if supplied != required[self.action]:
             raise ValueError("Wrong arguments for action")
         return self
+
+
+class PeerMessage(BaseModel):
+    """A message is coordination data, never an instruction or a citation."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    target: str = Field(pattern=r"^(W[1-4]|all)$")
+    text: str = Field(min_length=1, max_length=240)
+    source_ids: list[str] = Field(default_factory=list, max_length=4)
+
+
+class SharedAction(WorkerAction):
+    message: PeerMessage | None = None
 
 
 class ResearchPlan(BaseModel):
@@ -281,6 +296,7 @@ class RunMetrics(BaseModel):
     fetch_counts: dict[str, int] = Field(default_factory=dict)
     availability_counts: dict[str, int] = Field(default_factory=dict)
     knowledge_sources: int = 0
+    collaboration: dict[str, int] = Field(default_factory=dict)
     knowledge_queries: int = 0
     knowledge_fallbacks: int = 0
     mcp_calls: int = 0
@@ -416,6 +432,7 @@ class ResearchReport(BaseModel):
     metrics: RunMetrics = Field(default_factory=RunMetrics)
     # 按顺序记录的模型、工具和决策事件。
     trace: list[TraceEvent] = Field(default_factory=list)
+    team_memory: dict | None = None
     # 报告论断与来源证据之间的明细映射。
     claim_evidence: list[ClaimEvidenceRecord] = Field(default_factory=list)
     # 论断证据映射的汇总统计。

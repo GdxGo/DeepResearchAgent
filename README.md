@@ -1,5 +1,7 @@
 # DeepResearchAgent · 可评测的深度研究智能体
 
+**第三阶段 [共享记忆、研究员通信与证据冲突检测](docs/shared-team.md)**。运行 `uv run --frozen python -m examples.shared_team_demo`，查看后到的冲突证据如何触发任务复查。真实研究可选 `--profile shared_team`。
+
 **第二阶段 [自主选工具与任务交接](docs/react-team.md)**。运行 `uv run --frozen python -m examples.react_team_demo`，查看研究员交接任务、查阅补充资料和提交带来源结论的完整轨迹。真实研究可选 `--profile react_team`。
 
 **新增可选策略 [multi_agent](docs/multi-agent.md)**。用 `uv run --frozen python -m examples.multi_agent_demo` 离线对比全局分析和并行分题审查。默认策略保持为 `full`。

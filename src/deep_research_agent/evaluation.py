@@ -50,6 +50,7 @@ class CaseEvaluation(BaseModel):
     citation_coverage_proxy: float = Field(default=0.0, ge=0, le=1)
     citation_verifier_passed: bool = False
     semantic_verification_performed: bool = True
+    collaboration: dict[str, int] = Field(default_factory=dict)
     fetch_counts: dict[str, int] = Field(default_factory=dict)
     availability_counts: dict[str, int] = Field(default_factory=dict)
     fetch_success_rate: float = 0
@@ -287,7 +288,7 @@ def score_report(
     hard_budget_adherence = (
         metrics.model_calls <= request.max_model_calls
         and metrics.search_queries
-        + (metrics.knowledge_queries if report.profile == "react_team" else 0)
+        + (metrics.knowledge_queries if report.profile in ("react_team", "shared_team") else 0)
         <= request.max_search_queries
         and metrics.sources_collected <= request.max_total_sources
         and report.iterations <= request.max_iterations
@@ -348,6 +349,7 @@ def score_report(
         citation_coverage_proxy=citation_coverage,
         citation_verifier_passed=citation_verifier_passed,
         semantic_verification_performed=semantic_verification_performed,
+        collaboration=metrics.collaboration,
         fetch_counts=report.metrics.fetch_counts,
         availability_counts=report.metrics.availability_counts,
         fetch_success_rate=report.metrics.fetch_success_rate,

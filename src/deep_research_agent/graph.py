@@ -2,7 +2,7 @@
 
 标准流程：规划 → 检索与抓取 → 缺口分析 → 撰写报告 → 引用核验。
 缺口分析或引用核验发现需要补充证据时，可在预算允许的情况下回到检索节点。
-one_shot 跳过规划和缺口分析。full、multi_agent、react_team 均执行语义核验。
+one_shot 跳过规划和缺口分析。full、multi_agent、react_team、shared_team 均执行语义核验。
 各节点返回需要更新的状态字段，由 LangGraph 合并到当前状态中。
 """
 
@@ -43,6 +43,7 @@ from deep_research_agent.multi_agent import assign, combine, worker_plan
 from deep_research_agent.react_team import run_round
 from deep_research_agent.search import SearchProvider
 from deep_research_agent.snapshots import Page, SnapshotStore
+from deep_research_agent.team_memory import conflict_issues, refresh, writing_notes
 
 
 class ResearchState(TypedDict):
@@ -92,6 +93,7 @@ class ResearchState(TypedDict):
     worker_reviews: NotRequired[dict[str, dict]]
     react_tasks: NotRequired[dict[str, dict]]
     react_continue: NotRequired[bool]
+    team_memory: NotRequired[dict]
     # 当前生成的 Markdown 报告正文。
     report_markdown: str
     # 最近一次引用核验结果，尚未核验时为 None。
@@ -199,7 +201,7 @@ class DeepResearchGraph:
         builder.add_node("react", self._react)
         builder.add_conditional_edges(
             "plan",
-            lambda s: "react" if s["profile"] == "react_team" else "research",
+            lambda s: "react" if s["profile"] in ("react_team", "shared_team") else "research",
             {"react": "react", "research": "research"},
         )
         builder.add_conditional_edges(
@@ -362,7 +364,7 @@ class DeepResearchGraph:
         remaining_queries = max(0, state["max_search_queries"] - state["search_queries_used"])
         explicit = local_only_queries is not None
         requested_queries = state["pending_queries"] or ([] if explicit else [state["question"]])
-        if state["profile"] == "react_team":
+        if state["profile"] in ("react_team", "shared_team"):
             remaining_queries = max(0, state["max_search_queries"] - self._budget_used(state))
         queries = requested_queries[:remaining_queries]
         if len(queries) < len(requested_queries):
@@ -396,7 +398,7 @@ class DeepResearchGraph:
         local_queries = list(dict.fromkeys([*queries, state["question"]])) if queries else []
         if explicit:
             local_queries = local_only_queries if self._within_time_budget(state) else []
-        elif state["profile"] == "react_team":
+        elif state["profile"] in ("react_team", "shared_team"):
             # Citation repair consumes the same shared budget as the team.
             if state.get("knowledge_only"):
                 local_queries = queries
@@ -415,7 +417,7 @@ class DeepResearchGraph:
             self._knowledge_search(state, local_queries),
         )
         if kb_event:
-            if state["profile"] == "react_team":
+            if state["profile"] in ("react_team", "shared_team"):
                 kb_event.retrieval_details["queries"] = list(local_queries)
             trace.append(kb_event)
             if kb_event.error_type:
@@ -476,7 +478,7 @@ class DeepResearchGraph:
         fresh_ids = set(spans) - {s.chunk_id for s in previous}
         for span in previous:
             spans.setdefault(span.chunk_id, span)
-        if state["profile"] == "react_team":
+        if state["profile"] in ("react_team", "shared_team"):
             # Keep the K references in worker histories stable as new search batches arrive.
             spans = {**{s.chunk_id: s for s in previous}, **spans}
         effective = state.get("retrieval", "prefix")
@@ -501,6 +503,10 @@ class DeepResearchGraph:
             "pages_fetched": state["pages_fetched"] + successful_fetches,
             "trace": self._resequence(trace),
         }
+        if state["profile"] == "shared_team":
+            updates["team_memory"] = await asyncio.to_thread(
+                refresh, state.get("team_memory", {}), merged, self.snapshot_store
+            )
         if not explicit and state.get("knowledge_only") and not merged:
             updates.update(
                 plan=state["plan"]
@@ -682,7 +688,7 @@ class DeepResearchGraph:
             reasoning="Gap analysis is disabled for the one-shot baseline.",
         )
         if (
-            (state.get("knowledge_only") or state["profile"] == "react_team")
+            (state.get("knowledge_only") or state["profile"] in ("react_team", "shared_team"))
             and not gap_analysis.enough_evidence
             and gap_analysis.coverage_score == 0
         ):
@@ -698,7 +704,7 @@ class DeepResearchGraph:
                 gap_analysis=gap_analysis,
                 report_markdown=(
                     "研究证据不足，无法作答。"
-                    if state["profile"] == "react_team"
+                    if state["profile"] in ("react_team", "shared_team")
                     else "知识库证据不足，无法作答。"
                 ),
                 citation_assessment=CitationAssessment(valid=False),
@@ -708,8 +714,10 @@ class DeepResearchGraph:
         assessment = state["citation_assessment"]
         repairing = state.get("repair_status") == "evidence_added" and assessment is not None
 
-        if state["profile"] == "react_team":
+        if state["profile"] in ("react_team", "shared_team"):
             notes = [t["finding"] for t in state["react_tasks"].values() if t["finding"]]
+            if state.get("team_memory"):
+                notes.extend(writing_notes(state["team_memory"]))
             plan = plan.model_copy(
                 update={
                     "completion_criteria": [
@@ -824,7 +832,7 @@ class DeepResearchGraph:
                 )
             )
 
-        if state["profile"] not in ("full", "multi_agent", "react_team"):
+        if state["profile"] not in ("full", "multi_agent", "react_team", "shared_team"):
             # 简化策略保留结构检查结果，但跳过模型语义核验和核验后的补查。
             assessment = CitationAssessment(
                 valid=not any(issue.severity == "high" for issue in structural_issues),
@@ -893,6 +901,8 @@ class DeepResearchGraph:
             semantic_issues = result.output.issues
 
         # 统一合并结构问题和模型返回的语义问题；存在 high 问题才判定不通过。
+        if state.get("team_memory"):
+            structural_issues.extend(conflict_issues(state["team_memory"], cited_ids))
         issues = [*structural_issues, *semantic_issues]
         assessment = CitationAssessment(
             valid=not any(issue.severity == "high" for issue in issues),
@@ -936,7 +946,7 @@ class DeepResearchGraph:
 
     @staticmethod
     def _budget_used(state: ResearchState) -> int:
-        if state.get("profile") == "react_team":
+        if state.get("profile") in ("react_team", "shared_team"):
             return state["search_queries_used"] + sum(
                 len(e.retrieval_details.get("queries", []))
                 for e in state["trace"]
@@ -1006,7 +1016,7 @@ class DeepResearchGraph:
 
     def _route_after_verification(self, state: ResearchState) -> str:
         """完整策略核验未通过且仍有预算时补查，其余情况结束执行。"""
-        if state["profile"] not in ("full", "multi_agent", "react_team"):
+        if state["profile"] not in ("full", "multi_agent", "react_team", "shared_team"):
             return "end"
         assessment = state["citation_assessment"]
         if (

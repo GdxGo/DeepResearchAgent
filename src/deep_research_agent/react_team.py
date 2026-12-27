@@ -5,6 +5,7 @@ from copy import deepcopy
 from time import perf_counter
 from typing import TYPE_CHECKING
 
+from deep_research_agent import team_memory
 from deep_research_agent.context import retrieval_scope
 from deep_research_agent.knowledge.backend import record_calls
 from deep_research_agent.knowledge.schemas import EvidenceRequest
@@ -96,6 +97,9 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
     tasks = deepcopy(state.get("react_tasks") or _initial(plan, slots))
     remaining = state["max_search_queries"] - graph._budget_used(state)
     active = _schedule(tasks, slots) if graph._within_time_budget(state) else []
+    shared = state["profile"] == "shared_team"
+    board = deepcopy(state.get("team_memory", {}))
+    previous_count = len(board.get("conflicts", []))
     catalog = _catalog(state)
     source_ids = {s.id for s in state["sources"] if s.availability != "empty"}
     # Do not request observations if no subsequent turn can consume them.
@@ -132,6 +136,8 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
                 k: dict(source=s.source_id, start=s.start, end=s.end) for k, s in catalog.items()
             },
         )
+        if shared:
+            context["shared"] = team_memory.view(board, task["owner"])
         with retrieval_scope():
             result, event, error = await graph._call_model(
                 {**state, "plan": local},
@@ -140,7 +146,8 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
                     state["question"], context, state["sources"], **options
                 ),
             )
-        return result, event, error, actions
+        inbox = context.get("shared", {}).get("inbox", [])
+        return result, event, error, actions, inbox
 
     results = await asyncio.gather(*(decide(key) for key in active))
     trace = list(state["trace"])
@@ -160,7 +167,7 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
     )
     pending = {}
     reads = {}
-    for key, (result, event, error, actions) in zip(active, results, strict=True):
+    for key, (result, event, error, actions, inbox) in zip(active, results, strict=True):
         task = tasks[key]
         actor = task["owner"]
         metadata = dict(worker_id=actor, task_id=key, round=round_no)
@@ -171,9 +178,13 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
             errors.append(f"{actor}/{key}: {error}")
             task["status"] = "failed"
             continue
+        if shared:
+            team_memory.acknowledge(board, actor, inbox)
+            event.retrieval_details["received"] = [m["id"] for m in inbox]
         choice = result.output
         action = choice.action
         item = choice.model_dump(exclude_defaults=True)
+        item.pop("message", None)
         task["history"].append(item)
         issue = None
         if action not in actions:
@@ -234,6 +245,31 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
             query=choice.query,
         )
         trace.append(decision)
+        if shared and not issue:
+            if action == "finish":
+                board.setdefault("findings", {})[key] = dict(
+                    worker=actor,
+                    task=key,
+                    note=choice.note,
+                    source_ids=choice.source_ids,
+                    round=round_no,
+                )
+            if action in ("web_search", "search_knowledge"):
+                board.setdefault("searches", []).append(
+                    dict(worker=actor, task=key, tool=action, query=choice.query[:160])
+                )
+            message = getattr(choice, "message", None)
+            if message:
+                rejected = team_memory.post(board, message, actor, tasks, source_ids, round_no)
+                entry = graph._event(
+                    trace,
+                    category="decision",
+                    operation="team_message",
+                    status="skipped" if rejected else "success",
+                    output_summary=rejected or board["messages"][-1]["id"],
+                )
+                entry.retrieval_details.update(metadata, target=message.target)
+                trace.append(entry)
 
     # Reads are scoped to the catalog shown in this round, before merging fresh search hits.
     if reads:
@@ -253,6 +289,8 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
         model_calls_used=state["model_calls_used"] + len(active),
         pending_queries=[],
     )
+    if shared:
+        updates["team_memory"] = board
     if web or local:
         collected = await graph._collect(
             {**state, **updates, "pending_queries": web}, local_only_queries=local
@@ -278,6 +316,21 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
                     s.id for s in collected["sources"] if (s.fetch_status != "knowledge") == is_web
                 ],
             }
+
+    if shared:
+        board = updates["team_memory"]
+        reopened = team_memory.reopen(
+            board, tasks, previous_count, can_follow_up and graph._within_time_budget(state)
+        )
+        event = graph._event(trace, category="decision", operation="team_sync", status="success")
+        event.retrieval_details.update(
+            round=round_no,
+            reopened=reopened,
+            conflicts=len(board.get("conflicts", [])),
+            findings=len(board.get("findings", {})),
+            messages=len(board.get("messages", [])),
+        )
+        trace.append(event)
 
     continuing = bool(
         active

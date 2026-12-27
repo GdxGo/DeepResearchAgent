@@ -181,7 +181,23 @@ class ResearchService:
         kb_events = [e for e in state["trace"] if e.operation in ("bind_index", "knowledge_search")]
         availability = Counter(s.availability for s in sources)
         mcp = [call for e in state["trace"] for call in e.retrieval_details.get("mcp_calls", [])]
+        board = state.get("team_memory")
+        collaboration = {}
+        if board is not None:
+            messages = board.get("messages", [])
+            collaboration = {
+                "messages": len(messages),
+                "deliveries": sum(len(m["delivered"]) for m in messages),
+                "findings": len(board.get("findings", {})),
+                "conflicts": len(board.get("conflicts", [])),
+                "reopened": sum(
+                    len(e.retrieval_details["reopened"])
+                    for e in state["trace"]
+                    if e.operation == "team_sync"
+                ),
+            }
         metrics = RunMetrics(
+            collaboration=collaboration,
             mcp_calls=len(mcp),
             mcp_retries=sum(c.get("retry_count", 0) for c in mcp),
             mcp_failures=sum(c["status"] != "success" for c in mcp),
@@ -252,6 +268,7 @@ class ResearchService:
             sources=state["sources"],
             iterations=state["iteration"],
             gap_analysis=state["gap_analysis"],
+            team_memory=state.get("team_memory"),
             citation_assessment=state["citation_assessment"],
             errors=[*state["errors"], *warnings],
             metrics=metrics,
