@@ -2,7 +2,7 @@
 
 标准流程：规划 → 检索与抓取 → 缺口分析 → 撰写报告 → 引用核验。
 缺口分析或引用核验发现需要补充证据时，可在预算允许的情况下回到检索节点。
-one_shot 策略跳过规划和缺口分析；非 full 策略仅做引用结构检查，跳过语义核验。
+one_shot 跳过规划和缺口分析。full 与 multi_agent 均执行语义核验。
 各节点返回需要更新的状态字段，由 LangGraph 合并到当前状态中。
 """
 
@@ -18,7 +18,7 @@ import httpx  # 根据传输异常和 HTTP 状态码判断工具调用是否值�
 from langgraph.checkpoint.base import BaseCheckpointSaver  # 可选的工作流检查点存储接口。
 from langgraph.graph import END, START, StateGraph  # 状态图以及虚拟起点、终点。
 
-from deep_research_agent.context import EvidenceRequest
+from deep_research_agent.context import EvidenceRequest, retrieval_scope
 from deep_research_agent.evidence import link_writing
 from deep_research_agent.fetcher import SafePageFetcher, UnsafeUrlError
 from deep_research_agent.knowledge.backend import KnowledgeBackend, record_calls
@@ -39,6 +39,7 @@ from deep_research_agent.models import (
     TokenUsage,
     TraceEvent,
 )
+from deep_research_agent.multi_agent import assign, combine, worker_plan
 from deep_research_agent.search import SearchProvider
 from deep_research_agent.snapshots import Page, SnapshotStore
 
@@ -87,6 +88,7 @@ class ResearchState(TypedDict):
     sources: list[SourceRecord]
     # 最近一次缺口分析结果，尚未分析时为 None。
     gap_analysis: GapAnalysis | None
+    worker_reviews: NotRequired[dict[str, dict]]
     # 当前生成的 Markdown 报告正文。
     report_markdown: str
     # 最近一次引用核验结果，尚未核验时为 None。
@@ -498,6 +500,108 @@ class DeepResearchGraph:
 
     async def _analyze(self, state: ResearchState) -> dict[str, object]:
         """依据研究计划和已收集来源分析缺口，生成下一轮补充查询。"""
+        if state["profile"] == "multi_agent":
+            return await self._team_review(state)
+        return await self._single_review(state)
+
+    async def _team_review(self, state: ResearchState) -> dict[str, object]:
+        """在提交并发任务前分配预算。只让未完成的研究员重新评估。"""
+        plan = _require_plan(state)
+        assignments = assign(plan)
+        reviews = {
+            key: GapAnalysis.model_validate(value)
+            for key, value in state.get("worker_reviews", {}).items()
+        }
+        active = [k for k in assignments if k not in reviews or not reviews[k].enough_evidence]
+        slots = state["max_model_calls"] - state["model_calls_used"] - 2
+        if slots < 1 or len(assignments) < 2 or len(active) > slots:
+            route = "single" if slots >= 1 else "reserve_for_report"
+            event = self._event(
+                state["trace"],
+                category="decision",
+                operation="team_route",
+                status="skipped",
+                output_summary=route,
+            )
+            trace = [*state["trace"], event]
+            if slots >= 1:
+                return await self._single_review({**state, "trace": trace})
+            return {
+                "trace": trace,
+                "pending_queries": [],
+                "gap_analysis": GapAnalysis(
+                    enough_evidence=False,
+                    coverage_score=0,
+                    missing_topics=plan.subquestions,
+                    reasoning="Review skipped to preserve writing and verification budget.",
+                ),
+            }
+
+        async def review(name: str):
+            local = worker_plan(plan, assignments[name], reviews.get(name))
+            # Evidence requests use a mutable ranking cache. Isolate concurrent workers.
+            with retrieval_scope():
+                return await self._call_model(
+                    {**state, "plan": local},
+                    "worker_review",
+                    lambda **options: self._model.analyze_gaps(
+                        state["question"], local, state["sources"], state["iteration"], **options
+                    ),
+                )
+
+        results = await asyncio.gather(*(review(name) for name in active))
+        trace = list(state["trace"])
+        errors = list(state["errors"])
+        usage = state["token_usage"]
+        for name, (result, event, error) in zip(active, results, strict=True):
+            if error:
+                errors.append(f"{name}: {error}")
+            assessment = (
+                result.output
+                if result
+                else GapAnalysis(
+                    enough_evidence=False,
+                    coverage_score=0,
+                    missing_topics=assignments[name],
+                    reasoning="Worker unavailable.",
+                )
+            )
+            reviews[name] = assessment
+            event.retrieval_details.update(
+                worker_id=name,
+                round=state["iteration"],
+                topics=assignments[name],
+                review=assessment.model_dump(),
+            )
+            trace.append(event)
+            usage = usage.plus(event.usage)
+        merged = combine(
+            reviews, assignments, trace, state["max_search_queries"] - self._budget_used(state)
+        )
+        decision = self._event(
+            trace,
+            category="decision",
+            operation="team_merge",
+            status="success",
+            output_summary=f"{len(active)} active workers, "
+            f"{len(merged.follow_up_queries)} follow-up queries proposed.",
+        )
+        decision.retrieval_details.update(
+            round=state["iteration"],
+            active=active,
+            proposed=merged.follow_up_queries,
+        )
+        return {
+            "worker_reviews": {k: r.model_dump() for k, r in reviews.items()},
+            "trace": self._resequence([*trace, decision]),
+            "errors": errors,
+            "token_usage": usage,
+            "model_calls_used": state["model_calls_used"] + len(active),
+            "gap_analysis": merged,
+            "pending_queries": merged.follow_up_queries,
+        }
+
+    async def _single_review(self, state: ResearchState) -> dict[str, object]:
         # 正常多轮流程必须已有计划，缺失时直接报告状态异常。
         plan = _require_plan(state)
         result, event, error = await self._call_model(
@@ -666,7 +770,7 @@ class DeepResearchGraph:
                 )
             )
 
-        if state["profile"] != "full":
+        if state["profile"] not in ("full", "multi_agent"):
             # 简化策略保留结构检查结果，但跳过模型语义核验和核验后的补查。
             assessment = CitationAssessment(
                 valid=not any(issue.severity == "high" for issue in structural_issues),
@@ -842,7 +946,7 @@ class DeepResearchGraph:
 
     def _route_after_verification(self, state: ResearchState) -> str:
         """完整策略核验未通过且仍有预算时补查，其余情况结束执行。"""
-        if state["profile"] != "full":
+        if state["profile"] not in ("full", "multi_agent"):
             return "end"
         assessment = state["citation_assessment"]
         if (

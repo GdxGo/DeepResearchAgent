@@ -13,8 +13,8 @@ from pydantic import BaseModel, Field, HttpUrl  # HttpUrl 用于校验 HTTP/HTTP
 
 # 研究策略：full 执行完整流程；no_verification 跳过模型语义引用核验；
 # one_shot 跳过规划和缺口分析，执行单轮检索后生成报告，也跳过语义核验。
-# 三种策略均保留引用标识等结构检查。
-ResearchProfile = Literal["full", "no_verification", "one_shot"]
+# multi_agent 并行审查子问题并执行完整核验。所有策略均保留引用结构检查。
+ResearchProfile = Literal["full", "multi_agent", "no_verification", "one_shot"]
 # 论断与证据的关联状态：linked 为词面匹配达标，weak_match 为匹配不足，
 # uncited 为未标注引用，unknown_source 为引用来源缺失，flagged 为核验发现中高风险问题。
 # 词面关联只反映文本匹配情况，不能单独证明论断在语义上成立。

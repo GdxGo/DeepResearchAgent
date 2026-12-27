@@ -38,7 +38,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--profiles",
         nargs="+",
-        choices=["full", "no_verification", "one_shot"],
+        choices=["full", "multi_agent", "no_verification", "one_shot"],
         default=["full"],
         help="Run one profile or a controlled ablation matrix",
     )

@@ -19,7 +19,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-elapsed-seconds", type=int, default=300)
     parser.add_argument(
         "--profile",
-        choices=["full", "no_verification", "one_shot"],
+        choices=["full", "multi_agent", "no_verification", "one_shot"],
         default="full",
     )
     parser.add_argument(

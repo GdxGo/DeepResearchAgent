@@ -292,7 +292,7 @@ def score_report(
     )
     soft_time_budget_met = metrics.elapsed_ms <= request.max_elapsed_seconds * 1_000
     citation_verifier_passed = report.citation_assessment.valid
-    semantic_verification_performed = report.profile == "full"
+    semantic_verification_performed = report.profile in ("full", "multi_agent")
     answer_present = bool(answer)
     quality_score = round(
         0.35 * topic_coverage
