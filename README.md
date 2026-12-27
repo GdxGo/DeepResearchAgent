@@ -1,5 +1,7 @@
 # DeepResearchAgent · 可评测的深度研究智能体
 
+**第二阶段 [自主选工具与任务交接](docs/react-team.md)**。运行 `uv run --frozen python -m examples.react_team_demo`，查看研究员交接任务、查阅补充资料和提交带来源结论的完整轨迹。真实研究可选 `--profile react_team`。
+
 **新增可选策略 [multi_agent](docs/multi-agent.md)**。用 `uv run --frozen python -m examples.multi_agent_demo` 离线对比全局分析和并行分题审查。默认策略保持为 `full`。
 
 DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGraph 拆解问题、并行检索网页、分析证据缺口，再生成可逐条查看来源的 Markdown 报告。每次运行都保存执行轨迹、资源用量和引用核验结果，便于排查失败和比较不同研究策略。

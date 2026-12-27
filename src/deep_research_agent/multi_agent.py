@@ -5,7 +5,7 @@ from itertools import zip_longest
 from deep_research_agent.models import GapAnalysis, ResearchPlan, TraceEvent
 
 
-def assign(plan: ResearchPlan) -> dict[str, list[str]]:
+def assign(plan: ResearchPlan, *, max_workers: int = 4) -> dict[str, list[str]]:
     """Keep worker IDs stable across rounds and checkpoint resumes."""
     unique = {}
     for topic in plan.subquestions:
@@ -13,7 +13,7 @@ def assign(plan: ResearchPlan) -> dict[str, list[str]]:
         if topic:
             unique.setdefault(topic.casefold(), topic)
     topics = list(unique.values())
-    count = min(4, len(topics))
+    count = min(4, max_workers, len(topics))
     return {f"W{i + 1}": topics[i::count] for i in range(count)}
 
 

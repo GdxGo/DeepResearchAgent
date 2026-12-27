@@ -286,13 +286,18 @@ def score_report(
     metrics = report.metrics
     hard_budget_adherence = (
         metrics.model_calls <= request.max_model_calls
-        and metrics.search_queries <= request.max_search_queries
+        and metrics.search_queries
+        + (metrics.knowledge_queries if report.profile == "react_team" else 0)
+        <= request.max_search_queries
         and metrics.sources_collected <= request.max_total_sources
         and report.iterations <= request.max_iterations
     )
     soft_time_budget_met = metrics.elapsed_ms <= request.max_elapsed_seconds * 1_000
     citation_verifier_passed = report.citation_assessment.valid
-    semantic_verification_performed = report.profile in ("full", "multi_agent")
+    semantic_verification_performed = any(
+        e.category == "model" and e.operation == "verify_citations" and e.status == "success"
+        for e in report.trace
+    )
     answer_present = bool(answer)
     quality_score = round(
         0.35 * topic_coverage

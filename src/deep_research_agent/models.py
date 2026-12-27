@@ -9,12 +9,18 @@ default_factory 在每次创建实例时生成默认值，使列表、嵌套模�
 from datetime import UTC, datetime  # 使用带 UTC 时区的时间，统一记录检索和任务时间。
 from typing import Literal  # 将状态、策略等字段限制为预先声明的字符串取值。
 
-from pydantic import BaseModel, Field, HttpUrl  # HttpUrl 用于校验 HTTP/HTTPS 来源地址。
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    model_validator,
+)  # HttpUrl 用于校验 HTTP/HTTPS 来源地址。
 
 # 研究策略：full 执行完整流程；no_verification 跳过模型语义引用核验；
 # one_shot 跳过规划和缺口分析，执行单轮检索后生成报告，也跳过语义核验。
-# multi_agent 并行审查子问题并执行完整核验。所有策略均保留引用结构检查。
-ResearchProfile = Literal["full", "multi_agent", "no_verification", "one_shot"]
+# multi_agent 并行审查子问题，react_team 逐轮自主选工具、交接。所有策略均保留引用结构检查。
+ResearchProfile = Literal["full", "multi_agent", "react_team", "no_verification", "one_shot"]
 # 论断与证据的关联状态：linked 为词面匹配达标，weak_match 为匹配不足，
 # uncited 为未标注引用，unknown_source 为引用来源缺失，flagged 为核验发现中高风险问题。
 # 词面关联只反映文本匹配情况，不能单独证明论断在语义上成立。
@@ -86,6 +92,35 @@ class ResearchRequest(BaseModel):
     retrieval: RetrievalStrategy = "prefix"
     collection: str | None = Field(default=None, min_length=1, max_length=128)
     knowledge_only: bool = False
+
+
+class WorkerAction(BaseModel):
+    """One structured decision. The host alone resolves tools and evidence identities."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    action: Literal[
+        "web_search", "search_knowledge", "get_evidence", "handoff", "finish", "abstain"
+    ]
+    query: str = Field(default="", max_length=400)
+    target: str = Field(default="", max_length=8)
+    ref: str = Field(default="", max_length=12)
+    note: str = Field(default="", max_length=600)
+    source_ids: list[str] = Field(default_factory=list, max_length=6)
+
+    @model_validator(mode="after")
+    def validate_action(self):
+        required = {
+            "web_search": {"query"},
+            "search_knowledge": {"query"},
+            "get_evidence": {"ref"},
+            "handoff": {"target", "note"},
+            "finish": {"note", "source_ids"},
+            "abstain": {"note"},
+        }
+        supplied = {k for k, v in self.model_dump(exclude={"action"}).items() if v}
+        if supplied != required[self.action]:
+            raise ValueError("Wrong arguments for action")
+        return self
 
 
 class ResearchPlan(BaseModel):

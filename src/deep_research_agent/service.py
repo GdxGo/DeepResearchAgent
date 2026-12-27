@@ -180,7 +180,7 @@ class ResearchService:
         fetch_counts = Counter(s.fetch_status for s in sources if s.fetch_status != "knowledge")
         kb_events = [e for e in state["trace"] if e.operation in ("bind_index", "knowledge_search")]
         availability = Counter(s.availability for s in sources)
-        mcp = [call for e in kb_events for call in e.retrieval_details.get("mcp_calls", [])]
+        mcp = [call for e in state["trace"] for call in e.retrieval_details.get("mcp_calls", [])]
         metrics = RunMetrics(
             mcp_calls=len(mcp),
             mcp_retries=sum(c.get("retry_count", 0) for c in mcp),

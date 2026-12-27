@@ -1,0 +1,321 @@
+"""Checkpointable action/observation rounds for the opt-in research team."""
+
+import asyncio
+from copy import deepcopy
+from time import perf_counter
+from typing import TYPE_CHECKING
+
+from deep_research_agent.context import retrieval_scope
+from deep_research_agent.knowledge.backend import record_calls
+from deep_research_agent.knowledge.schemas import EvidenceRequest
+from deep_research_agent.models import GapAnalysis
+from deep_research_agent.multi_agent import assign, worker_plan
+
+if TYPE_CHECKING:
+    from deep_research_agent.graph import DeepResearchGraph, ResearchState
+
+
+def _initial(plan, slots):
+    # Each initial assignment should be able to search once and then submit findings.
+    groups = assign(plan, max_workers=max(1, slots // 2)) or {"W1": [plan.objective]}
+    return {
+        name: dict(
+            owner=name, topics=topics, status="active", history=[], finding="", previous_owner=None
+        )
+        for name, topics in groups.items()
+    }
+
+
+def _schedule(tasks, slots):
+    # One decision per worker per tick. Prioritize untouched jobs, then least-served jobs.
+    owners = set()
+    scheduled = []
+    for key in sorted(tasks, key=lambda k: len(tasks[k]["history"])):
+        task = tasks[key]
+        if task["status"] != "active" or task["owner"] in owners or len(scheduled) >= slots:
+            continue
+        scheduled.append(key)
+        owners.add(task["owner"])
+    return scheduled
+
+
+def _catalog(state):
+    items = state.get("knowledge_spans", [])
+    return {f"K{i}": span for i, span in enumerate(items, 1) if i > len(items) - 30}
+
+
+async def _read(graph, state, span):
+    """Never trust model-specified paths, offsets, snapshot IDs or collections."""
+    with record_calls() as calls:
+        started = perf_counter()
+        error = None
+        try:
+            request = EvidenceRequest(
+                collection=state["collection"],
+                index_version=state["index_version"],
+                doc_id=span.doc_id,
+                snapshot_id=span.snapshot_id,
+                start=span.start,
+                end=span.end,
+            )
+            async with asyncio.timeout(30):
+                reply = await graph.knowledge.get_evidence(request)
+            if (
+                any(getattr(reply, k) != v for k, v in request.model_dump().items())
+                or not reply.snapshot_verified
+                or len(reply.text) != span.end - span.start
+            ):
+                raise ValueError("Evidence identity or length mismatch")
+            observation = {"source": span.source_id, "excerpt": reply.text[:900]}
+        except Exception as exc:
+            error = type(exc).__name__
+            observation = {"error": "evidence unavailable"}
+    event = graph._event(
+        [],
+        category="decision",
+        operation="get_evidence",
+        status="error" if error else "success",
+        error_type=error,
+        duration_ms=round((perf_counter() - started) * 1000),
+    )
+    event.retrieval_details.update(
+        mcp_calls=calls,
+        source=span.source_id,
+        chunk_id=span.chunk_id,
+        start=span.start,
+        end=span.end,
+    )
+    return observation, event
+
+
+async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
+    plan = state["plan"]
+    assert plan is not None
+    round_no = state["iteration"] + 1
+    slots = state["max_model_calls"] - state["model_calls_used"] - 2
+    tasks = deepcopy(state.get("react_tasks") or _initial(plan, slots))
+    remaining = state["max_search_queries"] - graph._budget_used(state)
+    active = _schedule(tasks, slots) if graph._within_time_budget(state) else []
+    catalog = _catalog(state)
+    source_ids = {s.id for s in state["sources"] if s.availability != "empty"}
+    # Do not request observations if no subsequent turn can consume them.
+    can_follow_up = round_no < state["max_iterations"] and slots >= 2 * len(active)
+    tools = ["abstain"]
+    if source_ids:
+        tools.append("finish")
+    if can_follow_up and remaining > 0 and len(state["sources"]) < state["max_total_sources"]:
+        if not state.get("knowledge_only") and not graph.web_disabled:
+            tools.append("web_search")
+        if state.get("index_version"):
+            tools.append("search_knowledge")
+    if can_follow_up and catalog and state.get("index_version"):
+        tools.append("get_evidence")
+
+    async def decide(key):
+        task = tasks[key]
+        local = worker_plan(plan, task["topics"], None)
+        actions = tools.copy()
+        if len(tasks) > 1 and not task["previous_owner"] and can_follow_up:
+            actions.append("handoff")
+        context = dict(
+            worker=task["owner"],
+            task_id=key,
+            topics=task["topics"],
+            previous_owner=task["previous_owner"],
+            peers={k: t["topics"] for k, t in tasks.items() if k != task["owner"]},
+            history=deepcopy(task["history"]),
+            round=round_no,
+            rounds_left=state["max_iterations"] - round_no if can_follow_up else 0,
+            available=actions,
+            query_budget=remaining,
+            catalog={
+                k: dict(source=s.source_id, start=s.start, end=s.end) for k, s in catalog.items()
+            },
+        )
+        with retrieval_scope():
+            result, event, error = await graph._call_model(
+                {**state, "plan": local},
+                "react_decide",
+                lambda **options: graph._model.decide_action(
+                    state["question"], context, state["sources"], **options
+                ),
+            )
+        return result, event, error, actions
+
+    results = await asyncio.gather(*(decide(key) for key in active))
+    trace = list(state["trace"])
+    errors = list(state["errors"])
+    usage = state["token_usage"]
+    web, local = [], []
+    seen = {
+        (e.operation, " ".join(e.input_summary.split()).casefold())
+        for e in trace
+        if e.operation == "web_search"
+    }
+    seen.update(
+        ("search_knowledge", " ".join(q.split()).casefold())
+        for e in trace
+        if e.operation == "knowledge_search"
+        for q in e.retrieval_details.get("queries", [])
+    )
+    pending = {}
+    reads = {}
+    for key, (result, event, error, actions) in zip(active, results, strict=True):
+        task = tasks[key]
+        actor = task["owner"]
+        metadata = dict(worker_id=actor, task_id=key, round=round_no)
+        event.retrieval_details.update(metadata)
+        trace.append(event)
+        usage = usage.plus(event.usage)
+        if error:
+            errors.append(f"{actor}/{key}: {error}")
+            task["status"] = "failed"
+            continue
+        choice = result.output
+        action = choice.action
+        item = choice.model_dump(exclude_defaults=True)
+        task["history"].append(item)
+        issue = None
+        if action not in actions:
+            issue = "action unavailable"
+        elif action in ("web_search", "search_knowledge"):
+            query = " ".join(choice.query.split())
+            fingerprint = (action, query.casefold())
+            if fingerprint in seen:
+                issue = "duplicate search; use shared evidence"
+            elif remaining < 1 or not graph._within_time_budget(state):
+                issue = "budget exhausted"
+            else:
+                remaining -= 1
+                seen.add(fingerprint)
+                (web if action == "web_search" else local).append(query)
+                pending[key] = item
+        elif action == "get_evidence":
+            span = catalog.get(choice.ref)
+            if not span or span.source_id not in source_ids:
+                issue = "unknown reference"
+            elif any(h.get("chunk_id") == span.chunk_id for h in task["history"][:-1]):
+                issue = "duplicate evidence read"
+            elif not graph._within_time_budget(state):
+                issue = "time budget exhausted"
+            else:
+                item["chunk_id"] = span.chunk_id
+                reads[key] = span
+        elif action == "handoff":
+            if choice.target not in tasks or choice.target == actor:
+                issue = "invalid handoff target"
+            else:
+                task.update(owner=choice.target, previous_owner=actor)
+        elif action == "finish":
+            if not set(choice.source_ids) <= source_ids:
+                issue = "unknown source"
+            else:
+                task.update(status="finished", finding=f"{key} {choice.source_ids}: {choice.note}")
+        else:
+            task["status"] = "abstained"
+        if issue:
+            item["error"] = issue
+            if sum("error" in h for h in task["history"]) >= 2:
+                task["status"] = "stalled"
+        decision = graph._event(
+            trace,
+            category="decision",
+            operation="react_action",
+            status="skipped" if issue else "success",
+            output_summary=issue or action,
+        )
+        decision.retrieval_details.update(
+            metadata,
+            action=action,
+            target=choice.target,
+            ref=choice.ref,
+            source_ids=choice.source_ids,
+            note=choice.note,
+            query=choice.query,
+        )
+        trace.append(decision)
+
+    # Reads are scoped to the catalog shown in this round, before merging fresh search hits.
+    if reads:
+        read_results = await asyncio.gather(*(_read(graph, state, s) for s in reads.values()))
+        for key, (observation, event) in zip(reads, read_results, strict=True):
+            task = tasks[key]
+            task["history"][-1]["observation"] = observation
+            event.retrieval_details.update(task_id=key, worker_id=task["owner"], round=round_no)
+            trace.append(event)
+            if event.error_type:
+                errors.append(f"{key}: get_evidence failed ({event.error_type})")
+
+    updates = dict(
+        trace=graph._resequence(trace),
+        errors=errors,
+        token_usage=usage,
+        model_calls_used=state["model_calls_used"] + len(active),
+        pending_queries=[],
+    )
+    if web or local:
+        collected = await graph._collect(
+            {**state, **updates, "pending_queries": web}, local_only_queries=local
+        )
+        updates.update(collected)
+        trace = updates["trace"]
+        for item in pending.values():
+            is_web = item["action"] == "web_search"
+            matches = [
+                e
+                for e in trace
+                if (
+                    e.operation == "web_search"
+                    and e.input_summary == " ".join(item["query"].split())
+                    if is_web
+                    else e.operation == "knowledge_search"
+                    and " ".join(item["query"].split()) in e.retrieval_details.get("queries", [])
+                )
+            ]
+            item["observation"] = {
+                "status": matches[-1].status if matches else "skipped",
+                "shared_sources": [
+                    s.id for s in collected["sources"] if (s.fetch_status != "knowledge") == is_web
+                ],
+            }
+
+    continuing = bool(
+        active
+        and can_follow_up
+        and graph._within_time_budget(state)
+        and any(t["status"] == "active" for t in tasks.values())
+    )
+    if not continuing:
+        for task in tasks.values():
+            if task["status"] == "active":
+                task["status"] = "budget"
+    missing = [topic for t in tasks.values() if t["status"] != "finished" for topic in t["topics"]]
+    count = sum(len(t["topics"]) for t in tasks.values())
+    summary = graph._event(
+        trace,
+        category="decision",
+        operation="react_round",
+        status="success",
+        output_summary="continue" if continuing else "synthesize",
+    )
+    summary.retrieval_details.update(
+        round=round_no,
+        scheduled=active,
+        tasks={
+            k: dict(owner=t["owner"], status=t["status"], topics=t["topics"])
+            for k, t in tasks.items()
+        },
+    )
+    trace.append(summary)
+    updates.update(
+        react_tasks=tasks,
+        react_continue=continuing,
+        iteration=round_no,
+        gap_analysis=GapAnalysis(
+            enough_evidence=not missing,
+            coverage_score=1 - len(missing) / count,
+            missing_topics=missing,
+            reasoning="Fraction of topics closed with source IDs.",
+        ),
+    )
+    return updates
