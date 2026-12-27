@@ -1,5 +1,7 @@
 # DeepResearchAgent · 可评测的深度研究智能体
 
+**第五阶段 [多智能体评测、失败归因与成本分析](docs/benchmark-v2.md)**。用 100 个冻结场景对比 6 种策略的两档调用预算，按题追踪退化并复核 30 条真实模型历史记录。离线实验无需 API Key，支持 HTML 报告和 CI 回归检查。
+
 **第四阶段 [动态调度与推理预算](docs/adaptive.md)**。运行 `uv run --frozen python -m examples.adaptive_demo` 比较同一语料下的研究员调用次数。使用 `--profile adaptive` 启用按证据、任务复杂度和剩余额度选择的研究策略。
 
 **第三阶段 [共享记忆、研究员通信与证据冲突检测](docs/shared-team.md)**。运行 `uv run --frozen python -m examples.shared_team_demo`，查看后到的冲突证据如何触发任务复查。真实研究可选 `--profile shared_team`。

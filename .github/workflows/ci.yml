@@ -38,4 +38,9 @@ jobs:
       - run: uv run --frozen alembic check
       - run: uv run --frozen pytest
       - run: uv run --frozen python -m examples.offline_demo
+      - name: Check offline strategy and budget regressions
+        run: |
+          uv run --frozen python -m deep_research_agent.engineering_bench
+          uv run --frozen python -m deep_research_agent.engineering_bench --tight
+          uv run --frozen python scripts/compare_budgets.py --check docs/engineering-v2-results.json
 

@@ -17,6 +17,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
+from deep_research_agent.diagnostics import Diagnosis, diagnose, efficiency, paired
 from deep_research_agent.models import (
     REACT_PROFILES,
     ResearchProfile,
@@ -46,6 +47,8 @@ class CaseEvaluation(BaseModel):
     question: str
     run_id: str | None = None
     passed: bool = False
+    diagnosis: Diagnosis = Field(default_factory=Diagnosis)
+    usage_complete: bool = False
     failure_reasons: list[str] = Field(default_factory=list)
     answer_present: bool = False
     lexical_topic_coverage: float = Field(default=0.0, ge=0, le=1)
@@ -82,6 +85,7 @@ class CaseEvaluation(BaseModel):
 class EvaluationSummary(BaseModel):
     """Aggregate metrics suitable for experiment comparison."""
 
+    efficiency: dict = Field(default_factory=dict)
     case_count: int = Field(ge=0)
     passed_cases: int = Field(ge=0)
     success_rate: float = Field(ge=0, le=1)
@@ -151,6 +155,8 @@ class VariantComparison(BaseModel):
     latency_reduction_vs_baseline: float
     model_call_reduction_vs_baseline: float
     quality_delta_vs_baseline: float
+    paired_outcomes: dict = Field(default_factory=dict)
+    efficiency: dict = Field(default_factory=dict)
 
 
 class AblationReport(BaseModel):
@@ -200,6 +206,8 @@ class EvaluationRunner:
                     category=case.category,
                     question=case.question,
                     failure_reasons=[f"Run failed: {type(exc).__name__}."],
+                    diagnosis=Diagnosis(primary="execution"),
+                    semantic_verification_performed=False,
                 )
             results.append(result)
 
@@ -346,6 +354,15 @@ def score_report(
         question=case.question,
         run_id=report.run_id,
         passed=passed,
+        diagnosis=diagnose(
+            report, passed=passed, budget_ok=hard_budget_adherence, missing=bool(missing_topics)
+        ),
+        usage_complete=bool(
+            metrics.model_calls
+            and metrics.token_usage.total_tokens
+            and sum(e.category == "model" and e.usage.total_tokens > 0 for e in report.trace)
+            == metrics.model_calls
+        ),
         failure_reasons=failure_reasons,
         answer_present=answer_present,
         lexical_topic_coverage=topic_coverage,
@@ -413,6 +430,7 @@ def summarize(cases: list[CaseEvaluation]) -> EvaluationSummary:
     ]
     return EvaluationSummary(
         case_count=len(cases),
+        efficiency=efficiency(cases),
         passed_cases=sum(case.passed for case in cases),
         success_rate=_average_booleans(case.passed for case in cases),
         mean_quality_score=mean(case.quality_score for case in cases),
@@ -433,7 +451,9 @@ def summarize(cases: list[CaseEvaluation]) -> EvaluationSummary:
         total_model_calls=sum(case.model_calls for case in cases),
         total_search_queries=sum(case.search_queries for case in cases),
         total_search_credits=sum(case.search_credits for case in cases),
-        total_estimated_model_cost_usd=round(sum(costs), 8) if costs else None,
+        total_estimated_model_cost_usd=round(sum(costs), 8)
+        if len(costs) == len(cases) and all(c.usage_complete for c in cases)
+        else None,
         mean_evidence_context_characters=mean(case.evidence_context_characters for case in cases),
         output_token_budget_adherence_rate=_average_booleans(
             case.output_token_budget_adherence for case in cases
@@ -497,6 +517,8 @@ def build_ablation_report(
     }
     if len(normalized_configs) != 1:
         raise ValueError("Cannot compare experiments with different execution budgets.")
+    if len({report.manifest.pass_threshold for report in reports}) > 1:
+        raise ValueError("Cannot compare experiments with different pass thresholds.")
     by_profile = {report.manifest.profile: report for report in reports}
     if len(by_profile) != len(reports):
         raise ValueError("Each comparison profile must appear exactly once.")
@@ -505,7 +527,12 @@ def build_ablation_report(
 
     baseline = by_profile[baseline_profile].summary
     variants = [
-        _compare_variant(report, baseline)
+        _compare_variant(report, baseline).model_copy(
+            update={
+                "paired_outcomes": paired(by_profile[baseline_profile].cases, report.cases),
+                "efficiency": efficiency(report.cases),
+            }
+        )
         for report in sorted(reports, key=lambda item: item.manifest.profile)
     ]
     return AblationReport(
@@ -546,6 +573,10 @@ def render_ablation_html(report: AblationReport) -> str:
         f"<td>{item.p95_elapsed_ms / 1000:.1f}s</td>"
         f"<td>{item.latency_reduction_vs_baseline:+.1%}</td>"
         f"<td>{item.total_model_calls}</td>"
+        f"<td>{len(item.paired_outcomes.get('improved', []))}</td>"
+        f"<td>{len(item.paired_outcomes.get('regressed', []))}</td>"
+        f"<td>{_number(item.efficiency.get('tokens_per_pass'))}</td>"
+        f"<td>{_number(item.efficiency.get('model_usd_per_pass'), 6)}</td>"
         "</tr>"
         for item in report.variants
     )
@@ -571,6 +602,7 @@ Positive reduction means fewer resources than baseline.
 <th>Profile</th><th>Quality proxy</th><th>Quality Δ</th><th>Tokens</th>
 <th>Token reduction</th><th>Context chars</th><th>Context reduction</th>
 <th>P95 latency</th><th>Latency reduction</th><th>Model calls</th>
+<th>New passes</th><th>Regressions</th><th>Tokens/pass</th><th>Model USD/pass</th>
 </tr></thead><tbody>{rows}</tbody></table></section>
 <p class="muted">
 Quality uses deterministic proxies so all profiles are compared
@@ -638,7 +670,7 @@ details summary {{ padding: 14px; cursor: pointer; }}
 </div>
 <section class="cards">{card_html}</section>
 <section class="panel"><table><thead><tr>
-<th>Case</th><th>Result</th><th>Score</th><th>Topics</th>
+<th>Case</th><th>Result</th><th>Diagnostics</th><th>Score</th><th>Topics</th>
 <th>Citations</th><th>Sources</th><th>Latency</th><th>Tokens</th>
 </tr></thead>
 <tbody>{rows}</tbody></table></section>
@@ -651,13 +683,21 @@ not semantic correctness guarantees.
 </main></body></html>"""
 
 
+def _number(value, places=1):
+    return "—" if value is None else f"{value:,.{places}f}"
+
+
 def _case_row(case: CaseEvaluation) -> str:
+    diagnosis = case.diagnosis
+    lead = html.escape(diagnosis.primary or ("signals" if diagnosis.signals else "—"))
+    details = html.escape(diagnosis.model_dump_json(indent=2))
     status_class = "pass" if case.passed else "fail"
     status = "PASS" if case.passed else "FAIL"
     return (
         "<tr>"
         f"<td>{html.escape(case.case_id)}</td>"
         f'<td class="{status_class}">{status}</td>'
+        f"<td><details><summary>{lead}</summary><pre>{details}</pre></details></td>"
         f"<td>{case.quality_score:.3f}</td>"
         f"<td>{_percent(case.lexical_topic_coverage)}</td>"
         f"<td>{_percent(case.citation_coverage_proxy)}</td>"

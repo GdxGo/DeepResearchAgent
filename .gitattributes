@@ -1,2 +1,3 @@
 data/evals/review-set-v1.jsonl text eol=lf
+data/benchmarks/*.jsonl text eol=lf
 data/replay/** text eol=lf

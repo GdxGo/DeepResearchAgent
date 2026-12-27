@@ -132,12 +132,18 @@ class SnapshotStore:
         key = page.version
         self.directory.mkdir(parents=True, exist_ok=True)
         target = self.directory / f"{key}.json"
-        if target.exists() and target.read_bytes() == page.model_dump_json().encode():
+        payload = page.model_dump_json().encode()
+        if target.exists() and target.read_bytes() == payload:
             return key
         tmp = target.with_suffix(f".{uuid4().hex}.tmp")
         try:
-            tmp.write_bytes(page.model_dump_json().encode())
-            tmp.replace(target)
+            tmp.write_bytes(payload)
+            try:
+                tmp.replace(target)
+            except PermissionError:
+                # Windows may deny replacement while another reader has the winner open.
+                if not target.exists() or target.read_bytes() != payload:
+                    raise
         finally:
             tmp.unlink(missing_ok=True)
         return key

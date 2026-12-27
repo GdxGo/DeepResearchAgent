@@ -1,0 +1,305 @@
+{
+  "policy": "offline-extractor",
+  "dataset_sha256": "0fcd9e1db6f81dc9e64864cd1983638bba434e8fd9ada309adb2e297bf0ed16f",
+  "scenarios": 100,
+  "questions": 80,
+  "type_counts": {
+    "single": 20,
+    "compare": 20,
+    "follow": 20,
+    "conflict": 20,
+    "missing": 20
+  },
+  "standard_budget": {
+    "max_iterations": 4,
+    "max_search_queries": 6,
+    "max_total_sources": 8,
+    "max_model_calls": 12
+  },
+  "tight_budget": {
+    "max_iterations": 4,
+    "max_search_queries": 6,
+    "max_total_sources": 8,
+    "max_model_calls": 6
+  },
+  "profiles": {
+    "one_shot": {
+      "standard": {
+        "passed": 80,
+        "model_calls": 100,
+        "searches": 100,
+        "model_calls_per_pass": 1.25,
+        "primary_failures": {
+          "retrieval": 20
+        },
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 0,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight": {
+        "passed": 80,
+        "model_calls": 100,
+        "searches": 100,
+        "model_calls_per_pass": 1.25,
+        "primary_failures": {
+          "retrieval": 20
+        },
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 0,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight_vs_standard": {
+        "improved": [],
+        "regressed": [],
+        "both_passed": 80,
+        "both_failed": 20
+      }
+    },
+    "full": {
+      "standard": {
+        "passed": 100,
+        "model_calls": 420,
+        "searches": 180,
+        "model_calls_per_pass": 4.2,
+        "primary_failures": {},
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 20,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight": {
+        "passed": 100,
+        "model_calls": 420,
+        "searches": 180,
+        "model_calls_per_pass": 4.2,
+        "primary_failures": {},
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 20,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight_vs_standard": {
+        "improved": [],
+        "regressed": [],
+        "both_passed": 100,
+        "both_failed": 0
+      }
+    },
+    "multi_agent": {
+      "standard": {
+        "passed": 100,
+        "model_calls": 480,
+        "searches": 180,
+        "model_calls_per_pass": 4.8,
+        "primary_failures": {},
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 20,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight": {
+        "passed": 100,
+        "model_calls": 460,
+        "searches": 180,
+        "model_calls_per_pass": 4.6,
+        "primary_failures": {},
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 20,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight_vs_standard": {
+        "improved": [],
+        "regressed": [],
+        "both_passed": 100,
+        "both_failed": 0
+      }
+    },
+    "react_team": {
+      "standard": {
+        "passed": 100,
+        "model_calls": 560,
+        "searches": 160,
+        "model_calls_per_pass": 5.6,
+        "primary_failures": {},
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 20,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight": {
+        "passed": 80,
+        "model_calls": 460,
+        "searches": 140,
+        "model_calls_per_pass": 5.75,
+        "primary_failures": {
+          "retrieval": 20
+        },
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 0,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight_vs_standard": {
+        "improved": [],
+        "regressed": [
+          "py-division-follow",
+          "py-round-follow",
+          "py-unicode-follow",
+          "py-split-follow",
+          "py-case-follow",
+          "py-sort-follow",
+          "py-slice-follow",
+          "py-bool-follow",
+          "py-bytes-follow",
+          "py-replace-follow",
+          "sql-null-follow",
+          "sql-length-follow",
+          "sql-case-follow",
+          "sql-negative-follow",
+          "sql-strings-follow",
+          "sql-date-follow",
+          "sql-offset-follow",
+          "sql-empty-follow",
+          "sql-storage-follow",
+          "sql-like-follow"
+        ],
+        "both_passed": 80,
+        "both_failed": 0
+      }
+    },
+    "shared_team": {
+      "standard": {
+        "passed": 100,
+        "model_calls": 560,
+        "searches": 160,
+        "model_calls_per_pass": 5.6,
+        "primary_failures": {},
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 20,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight": {
+        "passed": 80,
+        "model_calls": 460,
+        "searches": 140,
+        "model_calls_per_pass": 5.75,
+        "primary_failures": {
+          "retrieval": 20
+        },
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 0,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight_vs_standard": {
+        "improved": [],
+        "regressed": [
+          "py-division-follow",
+          "py-round-follow",
+          "py-unicode-follow",
+          "py-split-follow",
+          "py-case-follow",
+          "py-sort-follow",
+          "py-slice-follow",
+          "py-bool-follow",
+          "py-bytes-follow",
+          "py-replace-follow",
+          "sql-null-follow",
+          "sql-length-follow",
+          "sql-case-follow",
+          "sql-negative-follow",
+          "sql-strings-follow",
+          "sql-date-follow",
+          "sql-offset-follow",
+          "sql-empty-follow",
+          "sql-storage-follow",
+          "sql-like-follow"
+        ],
+        "both_passed": 80,
+        "both_failed": 0
+      }
+    },
+    "adaptive": {
+      "standard": {
+        "passed": 100,
+        "model_calls": 420,
+        "searches": 160,
+        "model_calls_per_pass": 4.2,
+        "primary_failures": {},
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 20,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight": {
+        "passed": 100,
+        "model_calls": 400,
+        "searches": 160,
+        "model_calls_per_pass": 4.0,
+        "primary_failures": {},
+        "passed_by_type": {
+          "single": 20,
+          "compare": 20,
+          "follow": 20,
+          "conflict": 20,
+          "missing": 20
+        },
+        "hard_budget_violations": 0
+      },
+      "tight_vs_standard": {
+        "improved": [],
+        "regressed": [],
+        "both_passed": 100,
+        "both_failed": 0
+      }
+    }
+  }
+}
