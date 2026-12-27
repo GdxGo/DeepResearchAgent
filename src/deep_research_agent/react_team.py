@@ -6,7 +6,7 @@ from time import perf_counter
 from typing import TYPE_CHECKING
 
 from deep_research_agent import adaptive, team_memory
-from deep_research_agent.context import retrieval_scope
+from deep_research_agent.context import WorkerBatch, retrieval_scope
 from deep_research_agent.knowledge.backend import record_calls
 from deep_research_agent.knowledge.schemas import EvidenceRequest
 from deep_research_agent.models import SHARED_PROFILES, GapAnalysis
@@ -122,6 +122,8 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
     if can_follow_up and catalog and state.get("index_version"):
         tools.append("get_evidence")
 
+    batch = WorkerBatch(state["sources"]) if state.get("economy") else None
+
     async def decide(key):
         task = tasks[key]
         local = worker_plan(plan, task["topics"], None)
@@ -162,6 +164,7 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
                 lambda **options: graph._model.decide_action(
                     state["question"], context, state["sources"], **options
                 ),
+                worker_batch=batch,
             )
         inbox = context.get("shared", {}).get("inbox", [])
         return result, event, error, actions, inbox

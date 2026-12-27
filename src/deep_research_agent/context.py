@@ -1,5 +1,6 @@
 """Budget evidence and capture exactly which ranges entered each model call."""
 
+import asyncio
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -45,6 +46,40 @@ class EvidenceRequest:
     rendered: str = ""
     reranker: PairModel | None = None
     cache: RankingCache | None = field(default_factory=_active_cache.get)
+    worker_batch: "WorkerBatch | None" = None
+    prefix_reused: bool = False
+
+
+class WorkerBatch:
+    """A single round's immutable source list. Never checkpoint or share across rounds."""
+
+    def __init__(self, sources):
+        self.sources = sources
+        self.lock = asyncio.Lock()
+        self.entries = {}
+
+    async def render(self, sources, question, request, *, limit, per_source):
+        async def build():
+            return await asyncio.to_thread(
+                build_context, sources, question, request, limit=limit, per_source=per_source
+            )
+
+        # Ranked windows can vary by assignment, even on identical page snapshots.
+        if sources is not self.sources or request.strategy != "prefix":
+            return await build()
+        key = (limit, per_source, request.prefix_limit, id(request.store))
+        async with self.lock:
+            if key in self.entries:
+                digest, audit = self.entries[key]
+                request.rendered = digest
+                request.audit = audit.model_copy(deep=True)
+                request.audit.timings_ms = {}
+                request.prefix_reused = True
+                return digest
+            digest = await build()
+            if not request.audit.warnings:
+                self.entries[key] = (digest, request.audit.model_copy(deep=True))
+            return digest
 
 
 def resolve(source: SourceRecord, store: SnapshotStore | None, warnings: list[str]) -> Document:

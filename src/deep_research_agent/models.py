@@ -96,11 +96,18 @@ class ResearchRequest(BaseModel):
     # adaptive 独有：并发研究员上限与报告用量软目标。
     max_workers: int = Field(default=4, ge=1, le=4)
     soft_token_budget: int | None = Field(default=None, ge=1)
+    economy: bool = False
     # 使用的研究策略，默认执行完整流程。
     profile: ResearchProfile = "full"
     retrieval: RetrievalStrategy = "prefix"
     collection: str | None = Field(default=None, min_length=1, max_length=128)
     knowledge_only: bool = False
+
+    @model_validator(mode="after")
+    def validate_economy(self):
+        if self.economy and self.profile != "adaptive":
+            raise ValueError("economy requires the adaptive profile")
+        return self
 
 
 class WorkerAction(BaseModel):

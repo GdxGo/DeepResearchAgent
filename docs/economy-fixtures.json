@@ -1,0 +1,162 @@
+{
+  "totals": {
+    "adaptive": {
+      "searches": 36,
+      "workers": 12,
+      "deferred": 0,
+      "reuses": 0,
+      "prompt_bytes": 24568,
+      "common_bytes": 952
+    },
+    "economy": {
+      "searches": 21,
+      "workers": 12,
+      "deferred": 15,
+      "reuses": 6,
+      "prompt_bytes": 20115,
+      "common_bytes": 7048
+    }
+  },
+  "rows": [
+    {
+      "trial": "harbor-window",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 4302,
+        "common_bytes": 162
+      },
+      "economy": {
+        "searches": 4,
+        "workers": 2,
+        "deferred": 2,
+        "reuses": 1,
+        "prompt_bytes": 3634,
+        "common_bytes": 1306
+      },
+      "identical_sources": true
+    },
+    {
+      "trial": "kite-dispute",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 4248,
+        "common_bytes": 192
+      },
+      "economy": {
+        "searches": 3,
+        "workers": 2,
+        "deferred": 3,
+        "reuses": 1,
+        "prompt_bytes": 3432,
+        "common_bytes": 1237
+      },
+      "identical_sources": true
+    },
+    {
+      "trial": "cedar-gap",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 4430,
+        "common_bytes": 193
+      },
+      "economy": {
+        "searches": 2,
+        "workers": 2,
+        "deferred": 4,
+        "reuses": 1,
+        "prompt_bytes": 3375,
+        "common_bytes": 1111
+      },
+      "identical_sources": true
+    },
+    {
+      "trial": "orchid-exception",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 3876,
+        "common_bytes": 135
+      },
+      "economy": {
+        "searches": 4,
+        "workers": 2,
+        "deferred": 2,
+        "reuses": 1,
+        "prompt_bytes": 3242,
+        "common_bytes": 1142
+      },
+      "identical_sources": true
+    },
+    {
+      "trial": "reef-limits",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 3756,
+        "common_bytes": 138
+      },
+      "economy": {
+        "searches": 5,
+        "workers": 2,
+        "deferred": 1,
+        "reuses": 1,
+        "prompt_bytes": 3328,
+        "common_bytes": 1191
+      },
+      "identical_sources": true
+    },
+    {
+      "trial": "otter-change",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 3956,
+        "common_bytes": 132
+      },
+      "economy": {
+        "searches": 3,
+        "workers": 2,
+        "deferred": 3,
+        "reuses": 1,
+        "prompt_bytes": 3104,
+        "common_bytes": 1061
+      },
+      "identical_sources": true
+    }
+  ],
+  "policy": "economy-replay",
+  "archive": false,
+  "regression": [
+    {
+      "cap": 6,
+      "count": 100,
+      "adaptive": 100,
+      "economy": 100,
+      "regressions": [],
+      "violations": 0
+    },
+    {
+      "cap": 12,
+      "count": 100,
+      "adaptive": 100,
+      "economy": 100,
+      "regressions": [],
+      "violations": 0
+    }
+  ]
+}

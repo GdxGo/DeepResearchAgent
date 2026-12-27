@@ -7,6 +7,7 @@ one_shot 跳过规划和缺口分析。full 及多研究员策略均执行语义
 """
 
 import asyncio  # 并发执行工具调用，并提供抓取限流与异步重试等待。
+import hashlib
 import re  # 从报告中提取形如 [S1] 的引用标识。
 from collections.abc import Awaitable, Callable  # 描述返回可等待结果的调用接口。
 from datetime import UTC, datetime, timedelta  # 使用 UTC 时间记录事件并检查整次研究的时间预算。
@@ -67,6 +68,7 @@ class ResearchState(TypedDict):
     profile: ResearchProfile
     max_workers: NotRequired[int]
     soft_token_budget: NotRequired[int | None]
+    economy: NotRequired[bool]
     adaptive_width: NotRequired[int]
     retrieval: NotRequired[RetrievalStrategy]
     writing_sequence: NotRequired[int]
@@ -447,6 +449,12 @@ class DeepResearchGraph:
         discovered: list[SourceRecord] = []
         # 搜索失败时 records 为空，仍保留对应事件和错误，不中断其他查询。
         for records, event, search_error in search_results:
+            if state.get("economy") and records:
+                urls = sorted({str(record.url) for record in records})
+                event.retrieval_details.update(
+                    results_sha256=hashlib.sha256("\n".join(urls).encode()).hexdigest(),
+                    unique_urls=len(urls),
+                )
             discovered.extend(records)
             trace.append(event)
             if search_error:
@@ -1065,6 +1073,8 @@ class DeepResearchGraph:
         state: ResearchState,
         operation: str,
         call: Callable[..., Awaitable[ModelCallResult[T]]],
+        *,
+        worker_batch=None,
     ) -> tuple[ModelCallResult[T] | None, TraceEvent, str | None]:
         """执行一次受调用次数预算约束的模型操作，返回结果、事件及可选错误。
 
@@ -1103,6 +1113,7 @@ class DeepResearchGraph:
                     self.prefix_limit,
                     knowledge_spans=state.get("knowledge_spans", []),
                     reranker=self.reranker,
+                    worker_batch=worker_batch,
                 )
                 result = await call(evidence=evidence)
             else:
@@ -1121,6 +1132,8 @@ class DeepResearchGraph:
             )
             if evidence:
                 event.evidence = evidence.audit
+                if worker_batch is not None:
+                    event.retrieval_details["prefix_reused"] = evidence.prefix_reused
             return result, event, None
         except Exception as exc:  # 模型失败仍保留可检查的研究产物。
             error = f"Model call {operation} failed: {type(exc).__name__}: {exc}"

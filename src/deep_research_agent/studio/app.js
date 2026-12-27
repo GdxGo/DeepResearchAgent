@@ -290,7 +290,7 @@ function fieldDashboard() {
  <div class="scroll"><table><thead><tr><th>策略</th><th>通过</th><th>事实命中</th><th>模型请求</th><th>总 Token</th>
  <th>输入缓存命中率</th><th>检索</th><th>用时中位数</th><th>估算费用</th></tr></thead><tbody>${summary}</tbody></table></div></section>
  <section class="below"><div class="row"><h2>逐题对照</h2><small>${runs.length ? "点击结果查看执行轨迹与裁判意见" : "公开统计版 · 不含原始回答和执行轨迹"}</small></div>
- <div class="scroll"><table><thead><tr><th>场景</th><th>轮次</th><th>shared_team</th><th>adaptive</th><th>Token 差值（后者减前者）</th></tr></thead>
+ <div class="scroll"><table><thead><tr><th>场景</th><th>轮次</th>${manifest.profiles.map((name) => `<th>${esc(name)}</th>`).join("")}<th>Token 差值（后者减前者）</th></tr></thead>
  <tbody>${links}</tbody></table></div></section>
  <section class="below pad"><h2>费用与判分说明</h2>
  <p>全部 ${sum("tokens").toLocaleString()} Token。研究 ${money(totals.research.usd)}，回答判分 ${money(totals.judge.usd)}，裁判对照 ${money(totals.controls?.usd || 0)}。根据请求时段和缓存分类估算，实际扣费以服务商账单为准。</p>
@@ -298,7 +298,63 @@ function fieldDashboard() {
  ${controls.length ? `<details><summary>查看裁判对照</summary>${controls.map((c) => `<p>${esc(c.name)}　预期${c.expected ? "通过" : "拒绝"}　实际${c.accepted === null ? "无效" : c.accepted ? "通过" : "拒绝"}</p>`).join("")}</details>` : ""}</section>`;
 }
 
+function economyDashboard() {
+  const { rows, totals, archive, regression } = benchmark;
+  const metrics = {
+    searches: "首轮检索次数",
+    prompt_bytes: "研究员消息字节",
+    common_bytes: "公共前缀字节",
+    reuses: "本地证据复用次数",
+  };
+  const { adaptive: a, economy: b } = totals;
+  const fmt = (x) => Number(x).toLocaleString("en-US");
+  const reduction = (k) => (100 * (1 - b[k] / a[k])).toFixed(1) + "%";
+  $("#main").innerHTML =
+    `<div class="intro">${heading("检索与上下文复用", (archive ? "历史计划回放" : "固定计划回放") + " · " + rows.length + " 组配对 · 固定研究员动作 · 无付费请求")}</div>
+ <div class="stats field">${[
+   ["检索减少", reduction("searches")],
+   ["消息缩短", reduction("prompt_bytes")],
+   ["来源一致", rows.filter((r) => r.identical_sources).length + "/" + rows.length],
+   ["本地复用", b.reuses],
+   ["暂缓查询", b.deferred],
+ ]
+   .map(([name, x]) => `<div><small>${name}</small><strong>${esc(x)}</strong></div>`)
+   .join("")}</div>
+ <section><div class="row"><h2>逐项比较</h2><select aria-label="切换指标" id="metric">${Object.entries(
+   metrics,
+ )
+   .map(([k, name]) => `<option value="${k}">${name}</option>`)
+   .join("")}</select></div>
+ <div class="scroll"><table><thead><tr><th>计划</th><th>原始调度</th><th>节省模式</th><th>变化量</th><th>来源核对</th></tr></thead><tbody></tbody></table></div></section>
+ ${
+   regression.length
+     ? `<section class="below"><div class="row"><h2>独立回归检查</h2><small>脚本模型 · 两档预算</small></div>
+ <div class="scroll"><table><thead><tr><th>模型调用上限</th><th>原始通过</th><th>优化后通过</th><th>退化数</th><th>优化后超限</th></tr></thead>
+ <tbody>${regression.map((r) => `<tr><th>每题 ${r.cap} 次</th><td>${r.adaptive} / ${r.count}</td><td>${r.economy} / ${r.count}</td><td>${r.regressions.length}</td><td>${r.violations}</td></tr>`).join("")}</tbody></table></div></section>`
+     : ""
+ }
+ <section class="below pad"><h2>如何读这组数据</h2><p>来源核对比较编号、URL、正文和顺序。检索器每次提供同组固定资料，研究员按脚本提交，实际联网时仍可发起补查。</p>
+ <p>消息大小按研究员请求中用户消息的 UTF-8 字节统计。公共前缀按每组并行研究员共享的开头累计。两者都无法直接换算成服务端缓存命中率、计费 Token 或费用。</p></section>`;
+  function draw() {
+    const k = $("#metric").value;
+    const max = Math.max(1, ...rows.flatMap((row) => [row.adaptive[k], row.economy[k]]));
+    const cell = (n, css) =>
+      `<td>${fmt(n)} <div class="bar"><i class="${css}" style="width:${(n * 100) / max}%"></i></div></td>`;
+    $("#main tbody").innerHTML =
+      rows
+        .map(
+          (r) =>
+            `<tr><th>${esc(r.trial)}</th>${cell(r.adaptive[k], "blue")}${cell(r.economy[k], "mint")}<td>${fmt(r.economy[k] - r.adaptive[k])}</td><td>${r.identical_sources ? pill("一致", "ok") : pill("有差异", "warn")}</td></tr>`,
+        )
+        .join("") +
+      `<tr><th>合计</th><th>${fmt(a[k])}</th><th>${fmt(b[k])}</th><th>${fmt(b[k] - a[k])}</th><td></td></tr>`;
+  }
+  $("#metric").onchange = draw;
+  draw();
+}
+
 function dashboard() {
+  if (benchmark.policy === "economy-replay") return economyDashboard();
   if (benchmark.policy === "field-v3") return fieldDashboard();
   const b = benchmark,
     profiles = Object.entries(b.profiles);
@@ -457,5 +513,5 @@ document.addEventListener("click", (e) => {
   }
   if (b.id === "close") $("dialog").close();
 });
-if (benchmark?.policy === "field-v3") show("bench");
+if (!runs.length || benchmark?.policy === "field-v3") show("bench");
 else selectRun(0);

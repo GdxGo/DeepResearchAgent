@@ -1,0 +1,162 @@
+{
+  "totals": {
+    "adaptive": {
+      "searches": 36,
+      "workers": 12,
+      "deferred": 0,
+      "reuses": 0,
+      "prompt_bytes": 43515,
+      "common_bytes": 1094
+    },
+    "economy": {
+      "searches": 15,
+      "workers": 12,
+      "deferred": 21,
+      "reuses": 6,
+      "prompt_bytes": 30330,
+      "common_bytes": 8191
+    }
+  },
+  "rows": [
+    {
+      "trial": "harbor-window-1-adaptive",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 6865,
+        "common_bytes": 162
+      },
+      "economy": {
+        "searches": 2,
+        "workers": 2,
+        "deferred": 4,
+        "reuses": 1,
+        "prompt_bytes": 4566,
+        "common_bytes": 1212
+      },
+      "identical_sources": true
+    },
+    {
+      "trial": "kite-dispute-1-adaptive",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 6999,
+        "common_bytes": 192
+      },
+      "economy": {
+        "searches": 3,
+        "workers": 2,
+        "deferred": 3,
+        "reuses": 1,
+        "prompt_bytes": 5102,
+        "common_bytes": 1482
+      },
+      "identical_sources": true
+    },
+    {
+      "trial": "cedar-gap-1-adaptive",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 6527,
+        "common_bytes": 193
+      },
+      "economy": {
+        "searches": 3,
+        "workers": 2,
+        "deferred": 3,
+        "reuses": 1,
+        "prompt_bytes": 4852,
+        "common_bytes": 1431
+      },
+      "identical_sources": true
+    },
+    {
+      "trial": "harbor-window-2-adaptive",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 7153,
+        "common_bytes": 162
+      },
+      "economy": {
+        "searches": 2,
+        "workers": 2,
+        "deferred": 4,
+        "reuses": 1,
+        "prompt_bytes": 4802,
+        "common_bytes": 1231
+      },
+      "identical_sources": true
+    },
+    {
+      "trial": "kite-dispute-2-adaptive",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 9050,
+        "common_bytes": 192
+      },
+      "economy": {
+        "searches": 2,
+        "workers": 2,
+        "deferred": 4,
+        "reuses": 1,
+        "prompt_bytes": 5898,
+        "common_bytes": 1404
+      },
+      "identical_sources": true
+    },
+    {
+      "trial": "cedar-gap-2-adaptive",
+      "adaptive": {
+        "searches": 6,
+        "workers": 2,
+        "deferred": 0,
+        "reuses": 0,
+        "prompt_bytes": 6921,
+        "common_bytes": 193
+      },
+      "economy": {
+        "searches": 3,
+        "workers": 2,
+        "deferred": 3,
+        "reuses": 1,
+        "prompt_bytes": 5110,
+        "common_bytes": 1431
+      },
+      "identical_sources": true
+    }
+  ],
+  "policy": "economy-replay",
+  "archive": true,
+  "regression": [
+    {
+      "cap": 6,
+      "count": 100,
+      "adaptive": 100,
+      "economy": 100,
+      "regressions": [],
+      "violations": 0
+    },
+    {
+      "cap": 12,
+      "count": 100,
+      "adaptive": 100,
+      "economy": 100,
+      "regressions": [],
+      "violations": 0
+    }
+  ]
+}

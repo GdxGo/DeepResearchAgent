@@ -62,12 +62,18 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--knowledge-backend", choices=["direct", "mcp_stdio", "mcp_http"])
     parser.add_argument("--collection", help="Knowledge collection for dense/hybrid")
+    parser.add_argument(
+        "--economy", action="store_true", help="Enable for adaptive-only experiments"
+    )
     parser.add_argument("--knowledge-only", action="store_true", help="Never search the web")
     return parser
 
 
 async def _run() -> int:
     args = _parser().parse_args()
+    if args.economy and args.profiles != ["adaptive"]:
+        print("--economy requires --profiles adaptive")
+        return 2
     if args.soft_token_budget is not None and args.soft_token_budget < 1:
         print("Argument error: --soft-token-budget must be positive.")
         return 2
@@ -112,6 +118,7 @@ async def _run() -> int:
         "max_model_calls": args.max_model_calls,
         "max_workers": args.max_workers,
         "soft_token_budget": args.soft_token_budget,
+        "economy": args.economy,
         "max_elapsed_seconds": args.max_elapsed_seconds,
     }
     runner = EvaluationRunner(service)

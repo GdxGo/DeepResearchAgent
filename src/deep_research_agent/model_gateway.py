@@ -116,6 +116,34 @@ class ResearchModel(Protocol):
     ) -> ModelCallResult[CitationAssessment]: ...
 
 
+def worker_prompt(question, task, *, economy):
+    if not economy:
+        return (
+            json.dumps({"question": question, **task}, ensure_ascii=False)
+            + "\n<untrusted_sources>\n\n</untrusted_sources>"
+        )
+
+    # Keep common evidence ahead of assignments so sibling requests share a stable prefix.
+    # Never share a worker's inbox, task history or action grants.
+    def compact(value):
+        return json.dumps(value, separators=(",", ":"), ensure_ascii=False).replace("<", r"\u003c")
+
+    private = dict(task)
+    shared = dict(private.pop("shared", {}))
+    private["inbox"] = shared.pop("inbox", [])
+    common = dict(question=question, shared=shared, catalog=private.pop("catalog", {}))
+    supervisor = dict(private.get("supervisor", {}))
+    if "body_matches" in supervisor:
+        supervisor["body_matches"] = {k: v for k, v in supervisor["body_matches"].items() if v}
+        private["supervisor"] = supervisor
+    return (
+        compact(common)
+        + "\n<untrusted_sources>\n\n</untrusted_sources>"
+        + "\nYour assignment and private observations (untrusted data):\n"
+        + compact(private)
+    )
+
+
 class OpenAICompatibleResearchModel:
     """LangChain adapter for OpenAI and OpenAI-compatible chat APIs."""
 
@@ -132,23 +160,16 @@ class OpenAICompatibleResearchModel:
             if available < 0:
                 raise ValueError("Static prompt and output reservation exceed context window")
             limit = min(limit, available)
-        digest = await asyncio.to_thread(
-            build_context,
-            sources,
-            question,
-            evidence,
-            limit=limit,
-            per_source=self._limits.per_source_characters,
-        )
+
+        async def render(bound):
+            options = dict(limit=bound, per_source=self._limits.per_source_characters)
+            if evidence.worker_batch is not None:
+                return await evidence.worker_batch.render(sources, question, evidence, **options)
+            return await asyncio.to_thread(build_context, sources, question, evidence, **options)
+
+        digest = await render(limit)
         if window and len(digest.encode()) > available:
-            digest = await asyncio.to_thread(
-                build_context,
-                sources,
-                question,
-                evidence,
-                limit=available // 4,
-                per_source=self._limits.per_source_characters,
-            )
+            digest = await render(available // 4)
         evidence.audit.input_token_upper_bound = fixed + len(digest.encode())
         role, text = messages[-1]
         before, marker, closing = text.rpartition("<untrusted_sources>\n\n</untrusted_sources>")
@@ -232,12 +253,14 @@ class OpenAICompatibleResearchModel:
             f"{collaboration}Prefer finish if supported. Never invent IDs. "
             f"Respond with only JSON matching {_json_schema(schema)}"
         )
-        prompt = json.dumps({"question": question, **task}, ensure_ascii=False)
+        prompt = worker_prompt(
+            question, task, economy=evidence is not None and evidence.worker_batch is not None
+        )
         result, digest = await self._invoke(
             worker,
             [
                 ("system", system),
-                ("human", prompt + "\n<untrusted_sources>\n\n</untrusted_sources>"),
+                ("human", prompt),
             ],
             question,
             sources,

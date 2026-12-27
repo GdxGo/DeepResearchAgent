@@ -64,6 +64,11 @@ async function check() {
     await page.locator("main summary").click();
     assert.match(await text("main details"), /cedar-gap-citation/);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(pathToFileURL("data/evaluations/economy/fixtures.html").href);
+    assert.match(await text("h1"), /上下文复用/);
+    await page.selectOption("#metric", "reuses");
+    assert.match(await text("main tbody >> nth=0"), /合计/);
+    assert.equal(await page.locator("main tbody").count(), 2);
     assert.deepEqual(errors, []);
     console.log("Studio replay, budget comparison and architecture passed.");
   } finally {

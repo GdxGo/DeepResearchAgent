@@ -6,6 +6,17 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第八阶段 · 检索与上下文复用
+
+为 `adaptive` 增加可选的 `--economy` 模式。离线回放 6 份历史研究计划时，首轮检索从 36 次降至 15 次，研究员用户消息缩短 30.3%，各组保留的来源一致。回放使用冻结资料和固定动作，真实模型费用仍需单独测量。
+
+[调度规则、两组实验与局限](docs/economy.md) · [公开样例逐项数据](docs/economy-fixtures.json)。以下命令生成公开样例看板并运行 400 次离线回归。
+
+```powershell
+uv run --frozen python -m examples.economy_replay --regression
+Start-Process .\data\evaluations\economy\fixtures.html
+```
+
 ## 第七阶段 · 真实模型配对评测
 
 在 3 个新建中文资料包上，两种策略各重复运行两次。自适应调度将研究请求从 42 次降至 30 次，研究 Token 减少 14.4%。由于未命中缓存的输入更多，估算研究费用略升 1.8%。两组均通过 6 次，同模型裁判在 9 个对照样例上给出了预期判断。

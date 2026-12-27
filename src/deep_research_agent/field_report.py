@@ -9,7 +9,15 @@ from pathlib import Path
 from statistics import median
 
 from deep_research_agent.field_controls import controls
-from deep_research_agent.field_eval import MODEL, OUT, PROFILES, Verdict, material, plan
+from deep_research_agent.field_eval import (
+    ECONOMY_PAIR,
+    MODEL,
+    OUT,
+    PROFILES,
+    Verdict,
+    material,
+    plan,
+)
 from deep_research_agent.models import ResearchReport
 from deep_research_agent.studio import project, render
 
@@ -71,9 +79,9 @@ def usage(bills):
     )
 
 
-def aggregate(rows):
+def aggregate(rows, arms=PROFILES):
     totals = {}
-    for profile in PROFILES:
+    for profile in arms:
         group = [r for r in rows if r["profile"] == profile]
         if not group:
             raise ValueError("Incomplete profile")
@@ -105,9 +113,9 @@ def aggregate(rows):
         pairs[key][r["profile"]] = r
     comparison = []
     for (case, rep), pair in pairs.items():
-        if set(pair) != set(PROFILES):
+        if set(pair) != set(arms):
             raise ValueError("Incomplete pair")
-        a, b = (pair[p] for p in PROFILES)
+        a, b = (pair[p] for p in arms)
         comparison.append(
             dict(
                 case=case,
@@ -145,7 +153,10 @@ def audit_controls(folder, remaining):
 
 def audit(directory):
     meta = json.loads((directory / "manifest.json").read_bytes())
-    schedule, expected = plan(len(meta["cases"]), meta["repeats"], meta.get("offset", 0))
+    economy_pair = tuple(meta["profiles"]) == ECONOMY_PAIR
+    schedule, expected = plan(
+        len(meta["cases"]), meta["repeats"], meta.get("offset", 0), economy_pair=economy_pair
+    )
     if (
         any(meta[k] != v for k, v in expected.items())
         or not expected["max_requests"] <= meta["cap"] <= 100
@@ -187,7 +198,8 @@ def audit(directory):
         if (
             report.run_id != run_id
             or report.question != case.question
-            or report.profile != profile
+            or report.profile != ("adaptive" if economy_pair else profile)
+            or metrics.supervision.get("economy", False) != (profile == "economy")
             or not 1 <= research["requests"] <= expected["budget"]["max_model_calls"]
             or judge["requests"] != 1
             or (verdict and len(facts) != len(case.facts))
@@ -214,6 +226,14 @@ def audit(directory):
                 citations=verdict.citations if verdict else None,
                 required_cited=coverage,
                 sources=seen,
+                **(
+                    dict(
+                        deferred=metrics.supervision["deferred_queries"],
+                        prefix_reuses=metrics.supervision["prefix_reuses"],
+                    )
+                    if economy_pair
+                    else {}
+                ),
                 verified=report.citation_assessment.valid,
                 errors=len(report.errors),
                 ms=metrics.elapsed_ms,
@@ -235,7 +255,7 @@ def audit(directory):
         )
     if groups:
         raise ValueError("Unmatched request records")
-    profiles, pairs = aggregate(rows)
+    profiles, pairs = aggregate(rows, meta["profiles"])
     checks = []
     if (directory / "controls").exists():
         remaining = meta["cap"] - sum(t["requests"] for t in totals.values())

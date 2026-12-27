@@ -83,6 +83,60 @@ def _decision(graph, state, route, reason, workers, **details):
     return event
 
 
+def _probe_result(state, updates):
+    """Repeated result sets justify deferral only if a reviewer can still explore."""
+    searches = [e for e in updates["trace"] if e.operation == "web_search"]
+    sources = updates["sources"]
+    if len(searches) != 2 or any(e.status != "success" for e in searches):
+        return "search_failure"
+    first, second = (e.retrieval_details for e in searches)
+    if not first.get("results_sha256") or first["results_sha256"] != second.get("results_sha256"):
+        return "different_results"
+    if (
+        len(sources) < 2
+        or first["unique_urls"] != len(sources)
+        or len(sources) >= state["max_total_sources"]
+        or any(not s.content.strip() or s.truncated_by for s in sources)
+    ):
+        return "incomplete_bodies"
+    if updates["team_memory"]["conflicts"]:
+        return "conflicting_sources"
+    return "repeated_results"
+
+
+def _uncovered(queries, sources):
+    body = " ".join(s.content for s in sources)
+    words = set(terms(body)) - _STOP
+    numbers = set(re.findall(r"\d+(?:\.\d+)?", body))
+    for q in queries:
+        # A common product name by itself must not hide a different subject/version.
+        if len(set(terms(q)) & words) < 2 or set(re.findall(r"\d+(?:\.\d+)?", q)) - numbers:
+            yield q
+
+
+async def _collect_seed(graph, state, web, local):
+    staged = (
+        state.get("economy")
+        and len(web) > 2
+        and not state.get("index_version")
+        and state["max_iterations"] >= 3
+        and worker_slots(state) >= 2
+    )
+    head = web[:2] if staged else web
+    updates = await graph._collect({**state, "pending_queries": head}, local_only_queries=local)
+    if not staged:
+        return updates, web, "parallel"
+    reason = _probe_result(state, updates)
+    tail = web[2:]
+    if reason == "repeated_results":
+        tail = list(_uncovered(tail, updates["sources"]))
+        if not tail:
+            return updates, head, reason
+    # Two batches still form one seed iteration. Merge trace, sources and budgets.
+    second = {**state, **updates, "iteration": state["iteration"], "pending_queries": tail}
+    return await graph._collect(second, local_only_queries=[]), head + tail, reason
+
+
 async def seed(graph: "DeepResearchGraph", state: "ResearchState"):
     """Use already planned queries as the first observation instead of asking each worker."""
     plan = state["plan"]
@@ -98,7 +152,11 @@ async def seed(graph: "DeepResearchGraph", state: "ResearchState"):
     local = []
     if state.get("index_version"):
         local = chosen[: max(0, room - len(web))]
-    updates = await graph._collect({**state, "pending_queries": web}, local_only_queries=local)
+    planned = len(web)
+    updates, web, seed_reason = await _collect_seed(graph, state, web, local)
+    deferred = planned - len(web)
+    if state.get("economy"):
+        web = [e.input_summary for e in updates["trace"] if e.operation == "web_search"]
     board = updates["team_memory"]
     board["searches"] = [
         dict(worker="supervisor", task="seed", tool=tool, query=q[:160])
@@ -130,7 +188,7 @@ async def seed(graph: "DeepResearchGraph", state: "ResearchState"):
         same_source = common and not missing and not conflicts and not complex_query
         desired = 1 if same_source else len(questions)
         # With gaps, leave time for a second decision after another action.
-        if (missing or conflicts) and state["max_iterations"] > 2:
+        if (missing or conflicts or deferred) and state["max_iterations"] > 2:
             desired = min(desired, max(1, slots // 2))
         width = min(desired, state.get("max_workers", 4), slots)
         reason = (
@@ -163,6 +221,7 @@ async def seed(graph: "DeepResearchGraph", state: "ResearchState"):
         matched=len(matched),
         conflicts=conflicts,
         complex_query=complex_query,
+        **(dict(seed_reason=seed_reason, deferred=deferred) if state.get("economy") else {}),
     )
     updates["trace"].append(event)
     updates.update(

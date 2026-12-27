@@ -32,6 +32,9 @@ DETAILS = {
     "matched",
     "topics",
     "allow_follow_up",
+    "seed_reason",
+    "deferred",
+    "prefix_reused",
 }
 
 
@@ -77,7 +80,7 @@ def project(report: ResearchReport, title: str = "") -> dict:
 
 
 def render(runs, benchmark=None, *, demo=False):
-    if not runs and (benchmark or {}).get("policy") != "field-v3":
+    if not runs and (benchmark or {}).get("policy") not in ("field-v3", "economy-replay"):
         raise ValueError("Choose at least one run")
     payload = json.dumps(dict(runs=runs, benchmark=benchmark, demo=demo), ensure_ascii=False)
     script = (ASSETS / "app.js").read_text(encoding="utf8")

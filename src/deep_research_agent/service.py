@@ -128,6 +128,7 @@ class ResearchService:
             "max_model_calls": request.max_model_calls,
             "max_workers": request.max_workers,
             "soft_token_budget": request.soft_token_budget,
+            "economy": request.economy,
             "max_elapsed_seconds": request.max_elapsed_seconds,
             "iteration": 0,
             "plan": None,
@@ -207,6 +208,11 @@ class ResearchService:
                 e.category == "model" and e.usage.total_tokens == 0 for e in state["trace"]
             )
             supervision = dict(
+                economy=request.economy,
+                deferred_queries=sum(d.get("deferred", 0) for d in decisions),
+                prefix_reuses=sum(
+                    e.retrieval_details.get("prefix_reused", False) for e in state["trace"]
+                ),
                 missing_usage_calls=missing_usage,
                 routes=[d["route"] for d in decisions],
                 worker_widths=[d["workers"] for d in decisions],

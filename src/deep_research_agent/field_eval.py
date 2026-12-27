@@ -201,25 +201,30 @@ class Meter:
         append(self.path, row)
 
 
-def schedule(dataset, repeats):
+ECONOMY_PAIR = ("adaptive", "economy")
+
+
+def schedule(dataset, repeats, profiles=PROFILES):
     for rep in range(repeats):
         for i, c in enumerate(dataset):
-            order = PROFILES if (i + rep) % 2 == 0 else PROFILES[::-1]
+            order = profiles if (i + rep) % 2 == 0 else profiles[::-1]
             for profile in order:
                 yield rep + 1, c, profile
 
 
-def plan(limit, repeats, offset=0):
+def plan(limit, repeats, offset=0, *, economy_pair=False):
     all_cases = cases()
-    if not 1 <= limit <= len(all_cases) or not 2 <= repeats <= 5:
-        raise ValueError("Choose 1–6 cases and 2–5 repetitions")
+    minimum = 1 if economy_pair else 2
+    if not 1 <= limit <= len(all_cases) or not minimum <= repeats <= 5:
+        raise ValueError(f"Choose 1–6 cases and {minimum}–5 repetitions")
     if offset < 0 or offset + limit > len(all_cases):
         raise ValueError("Case range exceeds dataset")
     dataset = all_cases[offset : offset + limit]
-    trials = list(schedule(dataset, repeats))
+    profiles = ECONOMY_PAIR if economy_pair else PROFILES
+    trials = list(schedule(dataset, repeats, profiles))
     manifest = dict(
         model=MODEL,
-        profiles=list(PROFILES),
+        profiles=list(profiles),
         repeats=repeats,
         cases=[c.id for c in dataset],
         dataset_sha256=hashlib.sha256(DATA.read_bytes()).hexdigest(),
@@ -235,8 +240,8 @@ def plan(limit, repeats, offset=0):
     return trials, manifest
 
 
-async def run(directory, limit, repeats, cap, offset=0):
-    trials, manifest = plan(limit, repeats, offset)
+async def run(directory, limit, repeats, cap, offset=0, *, economy_pair=False):
+    trials, manifest = plan(limit, repeats, offset, economy_pair=economy_pair)
     if not manifest["max_requests"] <= cap <= 100:
         raise ValueError("Plan exceeds request cap or cap exceeds 100")
     settings = Settings()
@@ -279,7 +284,12 @@ async def run(directory, limit, repeats, cap, offset=0):
                 graph, run_directory=directory / "runs", search_credits_per_query=0
             )
             report = await service.run(
-                ResearchRequest(question=case.question, profile=profile, **BUDGET)
+                ResearchRequest(
+                    question=case.question,
+                    profile="adaptive" if economy_pair else profile,
+                    economy=profile == "economy",
+                    **BUDGET,
+                )
             )
             if meter.failed or meter.sent == previous:
                 raise RuntimeError("Model transport failed. Inspect the local request ledger.")
@@ -331,6 +341,9 @@ async def run(directory, limit, repeats, cap, offset=0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument(
+        "--economy-pair", action="store_true", help="Compare adaptive with and without economy mode"
+    )
     parser.add_argument("--limit", type=int, default=3)
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--repeats", type=int, default=2)
@@ -338,9 +351,23 @@ def main():
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     if not args.live:
-        print(json.dumps(plan(args.limit, args.repeats, args.offset)[1], indent=2))
+        print(
+            json.dumps(
+                plan(args.limit, args.repeats, args.offset, economy_pair=args.economy_pair)[1],
+                indent=2,
+            )
+        )
         return
-    asyncio.run(run(args.out, args.limit, args.repeats, args.cap, args.offset))
+    asyncio.run(
+        run(
+            args.out,
+            args.limit,
+            args.repeats,
+            args.cap,
+            args.offset,
+            economy_pair=args.economy_pair,
+        )
+    )
 
 
 if __name__ == "__main__":

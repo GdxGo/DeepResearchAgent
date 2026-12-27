@@ -41,12 +41,18 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--knowledge-backend", choices=["direct", "mcp_stdio", "mcp_http"])
     parser.add_argument("--collection", help="Knowledge collection for dense/hybrid")
+    parser.add_argument(
+        "--economy", action="store_true", help="Adaptive staged search and shared worker context"
+    )
     parser.add_argument("--knowledge-only", action="store_true", help="Never search the web")
     return parser
 
 
 async def _run() -> int:
     args = _parser().parse_args()
+    if args.economy and args.profile != "adaptive":
+        print("--economy requires --profile adaptive")
+        return 2
     try:
         settings = Settings()
         if args.knowledge_backend:
@@ -67,6 +73,7 @@ async def _run() -> int:
                 max_model_calls=args.max_model_calls,
                 max_workers=args.max_workers,
                 soft_token_budget=args.soft_token_budget,
+                economy=args.economy,
                 max_elapsed_seconds=args.max_elapsed_seconds,
                 profile=args.profile,
                 retrieval=args.retrieval,
@@ -82,6 +89,13 @@ async def _run() -> int:
     if report.metrics.supervision:
         info = report.metrics.supervision
         print("Supervisor:", " -> ".join(info["routes"]), "| Worker calls:", info["worker_calls"])
+        if info.get("economy"):
+            print(
+                "Deferred seed queries:",
+                info["deferred_queries"],
+                "| Reused prefix renders:",
+                info["prefix_reuses"],
+            )
         if info["token_target_exceeded"]:
             print("Warning: reported token usage exceeded the soft target.")
         if info["missing_usage_calls"]:
