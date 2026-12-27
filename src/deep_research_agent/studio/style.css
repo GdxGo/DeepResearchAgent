@@ -682,3 +682,23 @@ main > p {
     width: 100%;
   }
 }
+
+.stats.field div {
+  padding: 0 8%;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.stats.field strong {
+  font-size: 20px;
+}
+@media (max-width: 800px) {
+  .stats.field {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .stats.field div {
+    padding: 0 9px;
+    flex-direction: row;
+    border: 0;
+  }
+}

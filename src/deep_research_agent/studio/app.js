@@ -54,6 +54,7 @@ const events = () => run().events;
 
 $("#mode").textContent = demo ? "离线演示 · 脚本模型" : "本地报告 · 只读";
 $('[data-view="bench"]').hidden = !benchmark;
+$('[data-view="replay"]').hidden = !runs.length;
 function show(tab) {
   stop();
 
@@ -240,12 +241,65 @@ function report() {
   stop();
   const r = run();
   $("article").innerHTML = `${pill(r.valid ? "引用核验通过" : "引用核验未通过", r.valid ? "ok" : "warn")}
+        ${r.rationale ? `<h3>裁判意见</h3><p>${esc(r.rationale)}</p><details><summary>评分清单</summary>${r.checklist.map((x) => `<p>• ${esc(x)}</p>`).join("")}</details><h3>研究回答</h3>` : ""}
         <pre>${esc(r.answer)}</pre>${r.issues.map((x) => `<blockquote>${esc(x)}</blockquote>`).join("")}
         <h3>来源摘录</h3>${r.sources.map((s) => `<p><b>${esc(s.id)} · ${esc(s.title)}</b><br>${esc(s.excerpt)}</p>`).join("") || "无来源"}`;
   $("dialog").showModal();
 }
 
+function fieldDashboard() {
+  const { profiles, manifest, totals, controls, rows } = benchmark;
+  const sum = (key) => Object.values(totals).reduce((total, r) => total + r[key], 0);
+  const money = (v) => "$" + v.toFixed(6);
+  const check = controls.filter((c) => c.accepted === c.expected).length;
+  const stats = [
+    ["全部请求", sum("requests")],
+    ["研究 Token", totals.research.tokens.toLocaleString()],
+    ["判分 Token", totals.judge.tokens.toLocaleString()],
+    ["裁判对照", controls.length ? check + "/" + controls.length : "—"],
+    ["总估算费用", "$" + sum("usd").toFixed(4)],
+  ];
+  const summary = Object.entries(profiles)
+    .map(
+      ([name, r]) => `<tr>
+    <th>${esc(name)}</th><td>${r.passed}/${r.trials}</td><td>${r.fact_hits}/${r.facts}</td>
+    <td>${r.requests}</td><td>${r.tokens.toLocaleString()}</td>
+    <td>${((100 * r.hit) / (r.hit + r.miss)).toFixed(1)}%</td><td>${r.searches}</td>
+    <td>${(r.median_ms / 1000).toFixed(2)} s</td><td>${money(r.usd)}</td></tr>`,
+    )
+    .join("");
+  const links = benchmark.pairs
+    .map((pair) => {
+      const cells = Object.keys(profiles).map((profile) => {
+        const idx = rows.findIndex(
+          (r) => r.case === pair.case && r.repeat === pair.repeat && r.profile === profile,
+        );
+        const row = rows[idx];
+        if (!runs.length)
+          return `<td>${pill(row.passed ? "通过" : "未通过", row.passed ? "ok" : "warn")}　${Number(row.research.tokens).toLocaleString()} Token</td>`;
+        return `<td><button data-run="${idx}">${pill(row.passed ? "通过" : "未通过", row.passed ? "ok" : "warn")}　${row.research.tokens.toLocaleString()} Token ↗</button></td>`;
+      });
+      return `<tr><th>${esc(pair.case)}</th><td>${pair.repeat}</td>${cells.join("")}
+    <td>${pair.token_delta > 0 ? "+" : ""}${pair.token_delta.toLocaleString()}</td></tr>`;
+    })
+    .join("");
+  $("#main").innerHTML =
+    `<div class="intro">${heading("真实模型配对评测", manifest.model + " · " + manifest.cases.length + " 个冻结资料包 · 每种策略重复 " + manifest.repeats + " 次 · 同模型匿名判分")}</div>
+ <div class="stats field">${stats.map(([k, v]) => `<div><small>${k}</small><strong>${v}</strong></div>`).join("")}</div>
+ <section><div class="row"><h2>研究阶段</h2><small>单独核算裁判开销 · 检索仅访问本地资料</small></div>
+ <div class="scroll"><table><thead><tr><th>策略</th><th>通过</th><th>事实命中</th><th>模型请求</th><th>总 Token</th>
+ <th>输入缓存命中率</th><th>检索</th><th>用时中位数</th><th>估算费用</th></tr></thead><tbody>${summary}</tbody></table></div></section>
+ <section class="below"><div class="row"><h2>逐题对照</h2><small>${runs.length ? "点击结果查看执行轨迹与裁判意见" : "公开统计版 · 不含原始回答和执行轨迹"}</small></div>
+ <div class="scroll"><table><thead><tr><th>场景</th><th>轮次</th><th>shared_team</th><th>adaptive</th><th>Token 差值（后者减前者）</th></tr></thead>
+ <tbody>${links}</tbody></table></div></section>
+ <section class="below pad"><h2>费用与判分说明</h2>
+ <p>全部 ${sum("tokens").toLocaleString()} Token。研究 ${money(totals.research.usd)}，回答判分 ${money(totals.judge.usd)}，裁判对照 ${money(totals.controls?.usd || 0)}。根据请求时段和缓存分类估算，实际扣费以服务商账单为准。</p>
+ <p>通过要求全部事实、证据支持、引用归属和必要来源检查均达标。同模型判分可能有偏差，小样本结果仅反映本组资料。${controls.length ? "裁判对照为后加的人工构造样例，独立于研究通过数。" : ""}</p>
+ ${controls.length ? `<details><summary>查看裁判对照</summary>${controls.map((c) => `<p>${esc(c.name)}　预期${c.expected ? "通过" : "拒绝"}　实际${c.accepted === null ? "无效" : c.accepted ? "通过" : "拒绝"}</p>`).join("")}</details>` : ""}</section>`;
+}
+
 function dashboard() {
+  if (benchmark.policy === "field-v3") return fieldDashboard();
   const b = benchmark,
     profiles = Object.entries(b.profiles);
   const max = Math.max(1, ...profiles.flatMap(([, v]) => [v.tight.model_calls, v.standard.model_calls]));
@@ -403,4 +457,5 @@ document.addEventListener("click", (e) => {
   }
   if (b.id === "close") $("dialog").close();
 });
-selectRun(0);
+if (benchmark?.policy === "field-v3") show("bench");
+else selectRun(0);

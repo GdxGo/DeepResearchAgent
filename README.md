@@ -6,6 +6,17 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第七阶段 · 真实模型配对评测
+
+在 3 个新建中文资料包上，两种策略各重复运行两次。自适应调度将研究请求从 42 次降至 30 次，研究 Token 减少 14.4%。由于未命中缓存的输入更多，估算研究费用略升 1.8%。两组均通过 6 次，同模型裁判在 9 个对照样例上给出了预期判断。
+
+[实验方法、费用与限制](docs/field-v3.md) · [逐次统计](docs/field-v3-results.json)。执行以下命令可离线重建统计看板，无需密钥。
+
+```powershell
+uv run --frozen python -m deep_research_agent.field_report --baseline
+Start-Process .\data\evaluations\field-v3-public.html
+```
+
 ## 第六阶段 · 离线体验 DeepResearch Studio
 
 研究员 W1 刚提交“保留 30 天”，W2 就找到了写着“保留 14 天”的附录。点击橙色的冲突复查节点，查看消息、原始证据和修订后的结论。评测看板还能从预算变化追到具体失败事件。

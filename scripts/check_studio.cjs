@@ -57,6 +57,13 @@ async function check() {
       if (tab === "replay") await page.selectOption("#choose", "0");
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
+    await page.goto(pathToFileURL("data/evaluations/field-v3-public.html").href);
+    assert.match(await text("h1"), /真实模型/);
+    assert.equal(await page.locator("tbody tr").count(), 8);
+    assert.equal(await page.locator("[data-run]").count(), 0);
+    await page.locator("main summary").click();
+    assert.match(await text("main details"), /cedar-gap-citation/);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     console.log("Studio replay, budget comparison and architecture passed.");
   } finally {

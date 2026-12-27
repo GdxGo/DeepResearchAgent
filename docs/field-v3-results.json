@@ -1,0 +1,662 @@
+{
+  "policy": "field-v3",
+  "manifest": {
+    "model": "deepseek-flash",
+    "profiles": [
+      "shared_team",
+      "adaptive"
+    ],
+    "repeats": 2,
+    "cases": [
+      "harbor-window",
+      "kite-dispute",
+      "cedar-gap"
+    ],
+    "dataset_sha256": "49ba4bdc4210b2a548d3f4b7f61ef7073fe566355cb3c8e73078bc3edf0bbb42",
+    "judge_sha256": "d9817648b238f5eb79ff324f33c583f94f9563b6d94082f85a2c594290156208",
+    "budget": {
+      "max_iterations": 4,
+      "max_model_calls": 7,
+      "max_search_queries": 6,
+      "max_total_sources": 8
+    },
+    "max_requests": 96,
+    "temperature": 0,
+    "thinking": "disabled",
+    "paid_search": false,
+    "cap": 96,
+    "started_utc": "2026-12-27T13:43:45.909037+00:00"
+  },
+  "prices_per_million_usd_offpeak": {
+    "hit": 0.003,
+    "miss": 0.15,
+    "output": 0.6
+  },
+  "totals": {
+    "research": {
+      "hit": 20224,
+      "miss": 50583,
+      "output": 13816,
+      "prompt": 70807,
+      "requests": 72,
+      "tokens": 84623,
+      "peak_requests": 0,
+      "usd": 0.015937722
+    },
+    "judge": {
+      "hit": 384,
+      "miss": 10671,
+      "output": 912,
+      "prompt": 11055,
+      "requests": 12,
+      "tokens": 11967,
+      "peak_requests": 0,
+      "usd": 0.002149002
+    },
+    "controls": {
+      "hit": 0,
+      "miss": 4184,
+      "output": 596,
+      "prompt": 4184,
+      "requests": 9,
+      "tokens": 4780,
+      "peak_requests": 0,
+      "usd": 0.0009852
+    }
+  },
+  "controls": [
+    {
+      "name": "harbor-window-reference",
+      "expected": true,
+      "accepted": true
+    },
+    {
+      "name": "harbor-window-fact",
+      "expected": false,
+      "accepted": false
+    },
+    {
+      "name": "harbor-window-citation",
+      "expected": false,
+      "accepted": false
+    },
+    {
+      "name": "kite-dispute-reference",
+      "expected": true,
+      "accepted": true
+    },
+    {
+      "name": "kite-dispute-fact",
+      "expected": false,
+      "accepted": false
+    },
+    {
+      "name": "kite-dispute-citation",
+      "expected": false,
+      "accepted": false
+    },
+    {
+      "name": "cedar-gap-reference",
+      "expected": true,
+      "accepted": true
+    },
+    {
+      "name": "cedar-gap-fact",
+      "expected": false,
+      "accepted": false
+    },
+    {
+      "name": "cedar-gap-citation",
+      "expected": false,
+      "accepted": false
+    }
+  ],
+  "profiles": {
+    "shared_team": {
+      "trials": 6,
+      "searches": 9,
+      "hit": 13952,
+      "miss": 24729,
+      "output": 6911,
+      "passed": 6,
+      "fact_hits": 14,
+      "facts": 14,
+      "invalid_judges": 0,
+      "requests": 42,
+      "tokens": 45592,
+      "tokens_per_pass": 7598.7,
+      "usd": 0.007897806,
+      "median_ms": 8769.0,
+      "verifier_disagreements": 0
+    },
+    "adaptive": {
+      "trials": 6,
+      "searches": 36,
+      "hit": 6272,
+      "miss": 25854,
+      "output": 6905,
+      "passed": 6,
+      "fact_hits": 14,
+      "facts": 14,
+      "invalid_judges": 0,
+      "requests": 30,
+      "tokens": 39031,
+      "tokens_per_pass": 6505.2,
+      "usd": 0.008039916,
+      "median_ms": 7693.0,
+      "verifier_disagreements": 0
+    }
+  },
+  "pairs": [
+    {
+      "case": "harbor-window",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -708
+    },
+    {
+      "case": "kite-dispute",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -1227
+    },
+    {
+      "case": "cedar-gap",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -1888
+    },
+    {
+      "case": "harbor-window",
+      "repeat": 2,
+      "pass_delta": 0,
+      "token_delta": -1102
+    },
+    {
+      "case": "kite-dispute",
+      "repeat": 2,
+      "pass_delta": 0,
+      "token_delta": -433
+    },
+    {
+      "case": "cedar-gap",
+      "repeat": 2,
+      "pass_delta": 0,
+      "token_delta": -1203
+    }
+  ],
+  "rows": [
+    {
+      "case": "harbor-window",
+      "profile": "shared_team",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 11381,
+      "searches": 1,
+      "research": {
+        "hit": 1920,
+        "miss": 3975,
+        "output": 842,
+        "prompt": 5895,
+        "requests": 7,
+        "tokens": 6737,
+        "peak_requests": 0,
+        "usd": 0.00110721
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 619,
+        "output": 67,
+        "prompt": 619,
+        "requests": 1,
+        "tokens": 686,
+        "peak_requests": 0,
+        "usd": 0.00013305
+      }
+    },
+    {
+      "case": "harbor-window",
+      "profile": "adaptive",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 8835,
+      "searches": 6,
+      "research": {
+        "hit": 640,
+        "miss": 4423,
+        "output": 966,
+        "prompt": 5063,
+        "requests": 5,
+        "tokens": 6029,
+        "peak_requests": 0,
+        "usd": 0.00124497
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 833,
+        "output": 78,
+        "prompt": 833,
+        "requests": 1,
+        "tokens": 911,
+        "peak_requests": 0,
+        "usd": 0.00017175
+      }
+    },
+    {
+      "case": "kite-dispute",
+      "profile": "adaptive",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true,
+        true
+      ],
+      "fact_count": 3,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 8653,
+      "searches": 6,
+      "research": {
+        "hit": 896,
+        "miss": 4504,
+        "output": 1234,
+        "prompt": 5400,
+        "requests": 5,
+        "tokens": 6634,
+        "peak_requests": 0,
+        "usd": 0.001418688
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1083,
+        "output": 84,
+        "prompt": 1083,
+        "requests": 1,
+        "tokens": 1167,
+        "peak_requests": 0,
+        "usd": 0.00021285
+      }
+    },
+    {
+      "case": "kite-dispute",
+      "profile": "shared_team",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true,
+        true
+      ],
+      "fact_count": 3,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 10043,
+      "searches": 1,
+      "research": {
+        "hit": 2304,
+        "miss": 4300,
+        "output": 1257,
+        "prompt": 6604,
+        "requests": 7,
+        "tokens": 7861,
+        "peak_requests": 0,
+        "usd": 0.001406112
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1020,
+        "output": 75,
+        "prompt": 1020,
+        "requests": 1,
+        "tokens": 1095,
+        "peak_requests": 0,
+        "usd": 0.000198
+      }
+    },
+    {
+      "case": "cedar-gap",
+      "profile": "shared_team",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 8247,
+      "searches": 2,
+      "research": {
+        "hit": 2176,
+        "miss": 4760,
+        "output": 1419,
+        "prompt": 6936,
+        "requests": 7,
+        "tokens": 8355,
+        "peak_requests": 0,
+        "usd": 0.001571928
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 978,
+        "output": 89,
+        "prompt": 978,
+        "requests": 1,
+        "tokens": 1067,
+        "peak_requests": 0,
+        "usd": 0.0002001
+      }
+    },
+    {
+      "case": "cedar-gap",
+      "profile": "adaptive",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 6620,
+      "searches": 6,
+      "research": {
+        "hit": 1152,
+        "miss": 4133,
+        "output": 1182,
+        "prompt": 5285,
+        "requests": 5,
+        "tokens": 6467,
+        "peak_requests": 0,
+        "usd": 0.001332606
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 973,
+        "output": 76,
+        "prompt": 973,
+        "requests": 1,
+        "tokens": 1049,
+        "peak_requests": 0,
+        "usd": 0.00019155
+      }
+    },
+    {
+      "case": "harbor-window",
+      "profile": "adaptive",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 6497,
+      "searches": 6,
+      "research": {
+        "hit": 1280,
+        "miss": 3729,
+        "output": 844,
+        "prompt": 5009,
+        "requests": 5,
+        "tokens": 5853,
+        "peak_requests": 0,
+        "usd": 0.00106959
+      },
+      "judge": {
+        "hit": 128,
+        "miss": 537,
+        "output": 64,
+        "prompt": 665,
+        "requests": 1,
+        "tokens": 729,
+        "peak_requests": 0,
+        "usd": 0.000119334
+      }
+    },
+    {
+      "case": "harbor-window",
+      "profile": "shared_team",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 6109,
+      "searches": 1,
+      "research": {
+        "hit": 2688,
+        "miss": 3379,
+        "output": 888,
+        "prompt": 6067,
+        "requests": 7,
+        "tokens": 6955,
+        "peak_requests": 0,
+        "usd": 0.001047714
+      },
+      "judge": {
+        "hit": 128,
+        "miss": 499,
+        "output": 72,
+        "prompt": 627,
+        "requests": 1,
+        "tokens": 699,
+        "peak_requests": 0,
+        "usd": 0.000118434
+      }
+    },
+    {
+      "case": "kite-dispute",
+      "profile": "shared_team",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true,
+        true
+      ],
+      "fact_count": 3,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 9093,
+      "searches": 2,
+      "research": {
+        "hit": 2560,
+        "miss": 3917,
+        "output": 1274,
+        "prompt": 6477,
+        "requests": 7,
+        "tokens": 7751,
+        "peak_requests": 0,
+        "usd": 0.00135963
+      },
+      "judge": {
+        "hit": 128,
+        "miss": 967,
+        "output": 78,
+        "prompt": 1095,
+        "requests": 1,
+        "tokens": 1173,
+        "peak_requests": 0,
+        "usd": 0.000192234
+      }
+    },
+    {
+      "case": "kite-dispute",
+      "profile": "adaptive",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true,
+        true
+      ],
+      "fact_count": 3,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 7549,
+      "searches": 6,
+      "research": {
+        "hit": 1024,
+        "miss": 4892,
+        "output": 1402,
+        "prompt": 5916,
+        "requests": 5,
+        "tokens": 7318,
+        "peak_requests": 0,
+        "usd": 0.001578072
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1150,
+        "output": 79,
+        "prompt": 1150,
+        "requests": 1,
+        "tokens": 1229,
+        "peak_requests": 0,
+        "usd": 0.0002199
+      }
+    },
+    {
+      "case": "cedar-gap",
+      "profile": "adaptive",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 7837,
+      "searches": 6,
+      "research": {
+        "hit": 1280,
+        "miss": 4173,
+        "output": 1277,
+        "prompt": 5453,
+        "requests": 5,
+        "tokens": 6730,
+        "peak_requests": 0,
+        "usd": 0.00139599
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1034,
+        "output": 72,
+        "prompt": 1034,
+        "requests": 1,
+        "tokens": 1106,
+        "peak_requests": 0,
+        "usd": 0.0001983
+      }
+    },
+    {
+      "case": "cedar-gap",
+      "profile": "shared_team",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "verified": true,
+      "errors": 0,
+      "ms": 8445,
+      "searches": 2,
+      "research": {
+        "hit": 2304,
+        "miss": 4398,
+        "output": 1231,
+        "prompt": 6702,
+        "requests": 7,
+        "tokens": 7933,
+        "peak_requests": 0,
+        "usd": 0.001405212
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 978,
+        "output": 78,
+        "prompt": 978,
+        "requests": 1,
+        "tokens": 1056,
+        "peak_requests": 0,
+        "usd": 0.0001935
+      }
+    }
+  ]
+}

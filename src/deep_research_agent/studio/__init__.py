@@ -77,7 +77,7 @@ def project(report: ResearchReport, title: str = "") -> dict:
 
 
 def render(runs, benchmark=None, *, demo=False):
-    if not runs:
+    if not runs and (benchmark or {}).get("policy") != "field-v3":
         raise ValueError("Choose at least one run")
     payload = json.dumps(dict(runs=runs, benchmark=benchmark, demo=demo), ensure_ascii=False)
     script = (ASSETS / "app.js").read_text(encoding="utf8")

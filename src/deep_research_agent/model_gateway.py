@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Generic, Literal, Protocol, TypeVar
 from urllib.parse import urlsplit
 
+import httpx
 from langchain_openai import ChatOpenAI
 
 from deep_research_agent.context import EvidenceRequest, build_context
@@ -166,6 +167,7 @@ class OpenAICompatibleResearchModel:
         model: str,
         base_url: str | None = None,
         stage_limits: ModelStageLimits | None = None,
+        http_async_client: httpx.AsyncClient | None = None,
     ) -> None:
         self._limits = stage_limits or ModelStageLimits()
         kwargs: dict[str, object] = {
@@ -173,6 +175,8 @@ class OpenAICompatibleResearchModel:
             "model": model,
             "temperature": 0,
         }
+        if http_async_client is not None:
+            kwargs.update(http_async_client=http_async_client, max_retries=0)
         if base_url:
             kwargs["base_url"] = base_url
         if base_url and urlsplit(base_url).hostname == "api.deepseek.com":
