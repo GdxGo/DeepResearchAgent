@@ -1,0 +1,2832 @@
+{
+  "policy": "field-v3",
+  "manifest": {
+    "model": "deepseek-flash",
+    "profiles": [
+      "adaptive",
+      "economy"
+    ],
+    "repeats": 2,
+    "cases": [
+      "orchid-exception",
+      "reef-limits",
+      "otter-change"
+    ],
+    "dataset_sha256": "49ba4bdc4210b2a548d3f4b7f61ef7073fe566355cb3c8e73078bc3edf0bbb42",
+    "judge_sha256": "d9817648b238f5eb79ff324f33c583f94f9563b6d94082f85a2c594290156208",
+    "budget": {
+      "max_iterations": 4,
+      "max_model_calls": 7,
+      "max_search_queries": 6,
+      "max_total_sources": 8
+    },
+    "max_requests": 96,
+    "temperature": 0,
+    "thinking": "disabled",
+    "paid_search": false,
+    "offset": 3,
+    "cap": 96,
+    "started_utc": "2026-12-28T03:51:05.142804+00:00"
+  },
+  "prices_per_million_usd_offpeak": {
+    "hit": 0.003,
+    "miss": 0.15,
+    "output": 0.6
+  },
+  "totals": {
+    "research": {
+      "hit": 12800,
+      "miss": 41486,
+      "output": 10004,
+      "prompt": 54286,
+      "requests": 60,
+      "tokens": 64290,
+      "peak_requests": 60,
+      "usd": 0.0245274
+    },
+    "judge": {
+      "hit": 256,
+      "miss": 8290,
+      "output": 854,
+      "prompt": 8546,
+      "requests": 12,
+      "tokens": 9400,
+      "peak_requests": 12,
+      "usd": 0.003513336
+    }
+  },
+  "controls": [],
+  "profiles": {
+    "adaptive": {
+      "trials": 6,
+      "searches": 35,
+      "hit": 5888,
+      "miss": 23332,
+      "output": 5170,
+      "passed": 6,
+      "fact_hits": 12,
+      "facts": 12,
+      "invalid_judges": 0,
+      "requests": 30,
+      "tokens": 34390,
+      "tokens_per_pass": 5731.7,
+      "usd": 0.013238928,
+      "median_ms": 4956.0,
+      "verifier_disagreements": 0
+    },
+    "economy": {
+      "trials": 6,
+      "searches": 15,
+      "hit": 6912,
+      "miss": 18154,
+      "output": 4834,
+      "passed": 6,
+      "fact_hits": 12,
+      "facts": 12,
+      "invalid_judges": 0,
+      "requests": 30,
+      "tokens": 29900,
+      "tokens_per_pass": 4983.3,
+      "usd": 0.011288472,
+      "median_ms": 4490.5,
+      "verifier_disagreements": 0
+    }
+  },
+  "pairs": [
+    {
+      "case": "orchid-exception",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -814
+    },
+    {
+      "case": "reef-limits",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -908
+    },
+    {
+      "case": "otter-change",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -886
+    },
+    {
+      "case": "orchid-exception",
+      "repeat": 2,
+      "pass_delta": 0,
+      "token_delta": -1326
+    },
+    {
+      "case": "reef-limits",
+      "repeat": 2,
+      "pass_delta": 0,
+      "token_delta": -331
+    },
+    {
+      "case": "otter-change",
+      "repeat": 2,
+      "pass_delta": 0,
+      "token_delta": -225
+    }
+  ],
+  "rows": [
+    {
+      "case": "orchid-exception",
+      "profile": "adaptive",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 0,
+      "prefix_reuses": 0,
+      "verified": true,
+      "errors": 0,
+      "ms": 6251,
+      "searches": 6,
+      "research": {
+        "hit": 896,
+        "miss": 4536,
+        "output": 1205,
+        "prompt": 5432,
+        "requests": 5,
+        "tokens": 6637,
+        "peak_requests": 5,
+        "usd": 0.002812176
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 899,
+        "output": 75,
+        "prompt": 899,
+        "requests": 1,
+        "tokens": 974,
+        "peak_requests": 1,
+        "usd": 0.0003597
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 5,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 712
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 10,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 11,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 12,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 13,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1663
+          },
+          {
+            "seq": 14,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 15,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1697
+          },
+          {
+            "seq": 16,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 17,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 18,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 19,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1508
+          },
+          {
+            "seq": 20,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1057
+          }
+        ]
+      }
+    },
+    {
+      "case": "orchid-exception",
+      "profile": "economy",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 4,
+      "prefix_reuses": 1,
+      "verified": true,
+      "errors": 0,
+      "ms": 6727,
+      "searches": 2,
+      "research": {
+        "hit": 1280,
+        "miss": 3364,
+        "output": 1179,
+        "prompt": 4644,
+        "requests": 5,
+        "tokens": 5823,
+        "peak_requests": 5,
+        "usd": 0.00243168
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 968,
+        "output": 79,
+        "prompt": 968,
+        "requests": 1,
+        "tokens": 1047,
+        "peak_requests": 1,
+        "usd": 0.0003852
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 1,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 632
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1272
+          },
+          {
+            "seq": 10,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 11,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1264
+          },
+          {
+            "seq": 12,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 13,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 14,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 15,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1535
+          },
+          {
+            "seq": 16,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1120
+          }
+        ]
+      }
+    },
+    {
+      "case": "reef-limits",
+      "profile": "economy",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 1,
+      "prefix_reuses": 1,
+      "verified": true,
+      "errors": 0,
+      "ms": 4709,
+      "searches": 4,
+      "research": {
+        "hit": 1280,
+        "miss": 2576,
+        "output": 578,
+        "prompt": 3856,
+        "requests": 5,
+        "tokens": 4434,
+        "peak_requests": 5,
+        "usd": 0.00147408
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 514,
+        "output": 65,
+        "prompt": 514,
+        "requests": 1,
+        "tokens": 579,
+        "peak_requests": 1,
+        "usd": 0.0002322
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 3,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 501
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 10,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 11,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1180
+          },
+          {
+            "seq": 12,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 13,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1183
+          },
+          {
+            "seq": 14,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 15,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 16,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 17,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 872
+          },
+          {
+            "seq": 18,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 698
+          }
+        ]
+      }
+    },
+    {
+      "case": "reef-limits",
+      "profile": "adaptive",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 0,
+      "prefix_reuses": 0,
+      "verified": true,
+      "errors": 0,
+      "ms": 5870,
+      "searches": 6,
+      "research": {
+        "hit": 1024,
+        "miss": 3643,
+        "output": 675,
+        "prompt": 4667,
+        "requests": 5,
+        "tokens": 5342,
+        "peak_requests": 5,
+        "usd": 0.001909044
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 504,
+        "output": 66,
+        "prompt": 504,
+        "requests": 1,
+        "tokens": 570,
+        "peak_requests": 1,
+        "usd": 0.0002304
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 5,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 600
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 10,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 11,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 12,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 13,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1548
+          },
+          {
+            "seq": 14,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 15,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1540
+          },
+          {
+            "seq": 16,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 17,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 18,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 19,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 962
+          },
+          {
+            "seq": 20,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 692
+          }
+        ]
+      }
+    },
+    {
+      "case": "otter-change",
+      "profile": "adaptive",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 0,
+      "prefix_reuses": 0,
+      "verified": true,
+      "errors": 0,
+      "ms": 3872,
+      "searches": 6,
+      "research": {
+        "hit": 896,
+        "miss": 3908,
+        "output": 606,
+        "prompt": 4804,
+        "requests": 5,
+        "tokens": 5410,
+        "peak_requests": 5,
+        "usd": 0.001904976
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 619,
+        "output": 69,
+        "prompt": 619,
+        "requests": 1,
+        "tokens": 688,
+        "peak_requests": 1,
+        "usd": 0.0002685
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 5,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 446
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 10,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 11,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 12,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 13,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1606
+          },
+          {
+            "seq": 14,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 15,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1559
+          },
+          {
+            "seq": 16,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 17,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 18,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 19,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 990
+          },
+          {
+            "seq": 20,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 809
+          }
+        ]
+      }
+    },
+    {
+      "case": "otter-change",
+      "profile": "economy",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 4,
+      "prefix_reuses": 1,
+      "verified": true,
+      "errors": 0,
+      "ms": 3460,
+      "searches": 2,
+      "research": {
+        "hit": 1024,
+        "miss": 2915,
+        "output": 585,
+        "prompt": 3939,
+        "requests": 5,
+        "tokens": 4524,
+        "peak_requests": 5,
+        "usd": 0.001582644
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 603,
+        "output": 72,
+        "prompt": 603,
+        "requests": 1,
+        "tokens": 675,
+        "peak_requests": 1,
+        "usd": 0.0002673
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 1,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 448
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1166
+          },
+          {
+            "seq": 10,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 11,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1155
+          },
+          {
+            "seq": 12,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 13,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 14,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 15,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 962
+          },
+          {
+            "seq": 16,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 793
+          }
+        ]
+      }
+    },
+    {
+      "case": "orchid-exception",
+      "profile": "economy",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 4,
+      "prefix_reuses": 1,
+      "verified": true,
+      "errors": 0,
+      "ms": 5501,
+      "searches": 2,
+      "research": {
+        "hit": 1024,
+        "miss": 3406,
+        "output": 1049,
+        "prompt": 4430,
+        "requests": 5,
+        "tokens": 5479,
+        "peak_requests": 5,
+        "usd": 0.002286744
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 896,
+        "output": 85,
+        "prompt": 896,
+        "requests": 1,
+        "tokens": 981,
+        "peak_requests": 1,
+        "usd": 0.0003708
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 1,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 604
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1237
+          },
+          {
+            "seq": 10,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 11,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1216
+          },
+          {
+            "seq": 12,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 13,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 14,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 15,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1365
+          },
+          {
+            "seq": 16,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1057
+          }
+        ]
+      }
+    },
+    {
+      "case": "orchid-exception",
+      "profile": "adaptive",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 0,
+      "prefix_reuses": 0,
+      "verified": true,
+      "errors": 0,
+      "ms": 6501,
+      "searches": 6,
+      "research": {
+        "hit": 1024,
+        "miss": 4452,
+        "output": 1329,
+        "prompt": 5476,
+        "requests": 5,
+        "tokens": 6805,
+        "peak_requests": 5,
+        "usd": 0.002936544
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1029,
+        "output": 81,
+        "prompt": 1029,
+        "requests": 1,
+        "tokens": 1110,
+        "peak_requests": 1,
+        "usd": 0.0004059
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 5,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 677
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 10,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 11,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 12,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 13,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1686
+          },
+          {
+            "seq": 14,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 15,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1637
+          },
+          {
+            "seq": 16,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 17,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 18,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 19,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1631
+          },
+          {
+            "seq": 20,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1174
+          }
+        ]
+      }
+    },
+    {
+      "case": "reef-limits",
+      "profile": "adaptive",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 0,
+      "prefix_reuses": 0,
+      "verified": true,
+      "errors": 0,
+      "ms": 4042,
+      "searches": 5,
+      "research": {
+        "hit": 1024,
+        "miss": 3241,
+        "output": 694,
+        "prompt": 4265,
+        "requests": 5,
+        "tokens": 4959,
+        "peak_requests": 5,
+        "usd": 0.001811244
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 642,
+        "output": 64,
+        "prompt": 642,
+        "requests": 1,
+        "tokens": 706,
+        "peak_requests": 1,
+        "usd": 0.0002694
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 4,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 454
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 10,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 11,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 12,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1343
+          },
+          {
+            "seq": 13,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 14,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1325
+          },
+          {
+            "seq": 15,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 16,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 17,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 18,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1019
+          },
+          {
+            "seq": 19,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 818
+          }
+        ]
+      }
+    },
+    {
+      "case": "reef-limits",
+      "profile": "economy",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 2,
+      "prefix_reuses": 1,
+      "verified": true,
+      "errors": 0,
+      "ms": 4010,
+      "searches": 3,
+      "research": {
+        "hit": 1280,
+        "miss": 2669,
+        "output": 679,
+        "prompt": 3949,
+        "requests": 5,
+        "tokens": 4628,
+        "peak_requests": 5,
+        "usd": 0.00162318
+      },
+      "judge": {
+        "hit": 128,
+        "miss": 528,
+        "output": 63,
+        "prompt": 656,
+        "requests": 1,
+        "tokens": 719,
+        "peak_requests": 1,
+        "usd": 0.000234768
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 2,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 484
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 10,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1157
+          },
+          {
+            "seq": 11,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 12,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1142
+          },
+          {
+            "seq": 13,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 14,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 15,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 16,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1011
+          },
+          {
+            "seq": 17,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 834
+          }
+        ]
+      }
+    },
+    {
+      "case": "otter-change",
+      "profile": "economy",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 4,
+      "prefix_reuses": 1,
+      "verified": true,
+      "errors": 0,
+      "ms": 4272,
+      "searches": 2,
+      "research": {
+        "hit": 1024,
+        "miss": 3224,
+        "output": 764,
+        "prompt": 4248,
+        "requests": 5,
+        "tokens": 5012,
+        "peak_requests": 5,
+        "usd": 0.001890144
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 600,
+        "output": 63,
+        "prompt": 600,
+        "requests": 1,
+        "tokens": 663,
+        "peak_requests": 1,
+        "usd": 0.0002556
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 1,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 540
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1255
+          },
+          {
+            "seq": 10,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 11,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1287
+          },
+          {
+            "seq": 12,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 13,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 14,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 15,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1142
+          },
+          {
+            "seq": 16,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 788
+          }
+        ]
+      }
+    },
+    {
+      "case": "otter-change",
+      "profile": "adaptive",
+      "repeat": 2,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "deferred": 0,
+      "prefix_reuses": 0,
+      "verified": true,
+      "errors": 0,
+      "ms": 3629,
+      "searches": 6,
+      "research": {
+        "hit": 1024,
+        "miss": 3552,
+        "output": 661,
+        "prompt": 4576,
+        "requests": 5,
+        "tokens": 5237,
+        "peak_requests": 5,
+        "usd": 0.001864944
+      },
+      "judge": {
+        "hit": 128,
+        "miss": 488,
+        "output": 72,
+        "prompt": 616,
+        "requests": 1,
+        "tokens": 688,
+        "peak_requests": 1,
+        "usd": 0.000233568
+      },
+      "analysis": {
+        "primary": null,
+        "signals": [],
+        "repeated_queries": 0,
+        "repeated_results": 5,
+        "steps": [
+          {
+            "seq": 1,
+            "op": "create_plan",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 474
+          },
+          {
+            "seq": 2,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 3,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 4,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 5,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 6,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 7,
+            "op": "web_search",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 8,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 9,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 10,
+            "op": "fetch_page",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 11,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 12,
+            "op": "adaptive_route",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 13,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W1",
+            "action": null,
+            "tokens": 1465
+          },
+          {
+            "seq": 14,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W1",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 15,
+            "op": "react_decide",
+            "status": "success",
+            "worker": "W2",
+            "action": null,
+            "tokens": 1453
+          },
+          {
+            "seq": 16,
+            "op": "react_action",
+            "status": "success",
+            "worker": "W2",
+            "action": "finish",
+            "tokens": 0
+          },
+          {
+            "seq": 17,
+            "op": "team_sync",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 18,
+            "op": "react_round",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 0
+          },
+          {
+            "seq": 19,
+            "op": "write_report",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 1039
+          },
+          {
+            "seq": 20,
+            "op": "verify_citations",
+            "status": "success",
+            "worker": null,
+            "action": null,
+            "tokens": 806
+          }
+        ]
+      }
+    }
+  ],
+  "study": {
+    "ablation": {
+      "totals": {
+        "adaptive": {
+          "searches": 36,
+          "workers": 12,
+          "deferred": 0,
+          "reuses": 0,
+          "prompt_bytes": 24568,
+          "common_bytes": 952,
+          "renders": 12
+        },
+        "search": {
+          "searches": 21,
+          "workers": 12,
+          "deferred": 15,
+          "reuses": 0,
+          "prompt_bytes": 21496,
+          "common_bytes": 952,
+          "renders": 12
+        },
+        "reuse": {
+          "searches": 21,
+          "workers": 12,
+          "deferred": 15,
+          "reuses": 6,
+          "prompt_bytes": 21496,
+          "common_bytes": 952,
+          "renders": 6
+        },
+        "economy": {
+          "searches": 21,
+          "workers": 12,
+          "deferred": 15,
+          "reuses": 6,
+          "prompt_bytes": 20115,
+          "common_bytes": 7048,
+          "renders": 6
+        }
+      },
+      "rows": [
+        {
+          "trial": "harbor-window",
+          "arms": {
+            "adaptive": {
+              "searches": 6,
+              "workers": 2,
+              "deferred": 0,
+              "reuses": 0,
+              "prompt_bytes": 4302,
+              "common_bytes": 162,
+              "renders": 2
+            },
+            "search": {
+              "searches": 4,
+              "workers": 2,
+              "deferred": 2,
+              "reuses": 0,
+              "prompt_bytes": 3902,
+              "common_bytes": 162,
+              "renders": 2
+            },
+            "reuse": {
+              "searches": 4,
+              "workers": 2,
+              "deferred": 2,
+              "reuses": 1,
+              "prompt_bytes": 3902,
+              "common_bytes": 162,
+              "renders": 1
+            },
+            "economy": {
+              "searches": 4,
+              "workers": 2,
+              "deferred": 2,
+              "reuses": 1,
+              "prompt_bytes": 3634,
+              "common_bytes": 1306,
+              "renders": 1
+            }
+          },
+          "identical_sources": true
+        },
+        {
+          "trial": "kite-dispute",
+          "arms": {
+            "adaptive": {
+              "searches": 6,
+              "workers": 2,
+              "deferred": 0,
+              "reuses": 0,
+              "prompt_bytes": 4248,
+              "common_bytes": 192,
+              "renders": 2
+            },
+            "search": {
+              "searches": 3,
+              "workers": 2,
+              "deferred": 3,
+              "reuses": 0,
+              "prompt_bytes": 3652,
+              "common_bytes": 192,
+              "renders": 2
+            },
+            "reuse": {
+              "searches": 3,
+              "workers": 2,
+              "deferred": 3,
+              "reuses": 1,
+              "prompt_bytes": 3652,
+              "common_bytes": 192,
+              "renders": 1
+            },
+            "economy": {
+              "searches": 3,
+              "workers": 2,
+              "deferred": 3,
+              "reuses": 1,
+              "prompt_bytes": 3432,
+              "common_bytes": 1237,
+              "renders": 1
+            }
+          },
+          "identical_sources": true
+        },
+        {
+          "trial": "cedar-gap",
+          "arms": {
+            "adaptive": {
+              "searches": 6,
+              "workers": 2,
+              "deferred": 0,
+              "reuses": 0,
+              "prompt_bytes": 4430,
+              "common_bytes": 193,
+              "renders": 2
+            },
+            "search": {
+              "searches": 2,
+              "workers": 2,
+              "deferred": 4,
+              "reuses": 0,
+              "prompt_bytes": 3554,
+              "common_bytes": 193,
+              "renders": 2
+            },
+            "reuse": {
+              "searches": 2,
+              "workers": 2,
+              "deferred": 4,
+              "reuses": 1,
+              "prompt_bytes": 3554,
+              "common_bytes": 193,
+              "renders": 1
+            },
+            "economy": {
+              "searches": 2,
+              "workers": 2,
+              "deferred": 4,
+              "reuses": 1,
+              "prompt_bytes": 3375,
+              "common_bytes": 1111,
+              "renders": 1
+            }
+          },
+          "identical_sources": true
+        },
+        {
+          "trial": "orchid-exception",
+          "arms": {
+            "adaptive": {
+              "searches": 6,
+              "workers": 2,
+              "deferred": 0,
+              "reuses": 0,
+              "prompt_bytes": 3876,
+              "common_bytes": 135,
+              "renders": 2
+            },
+            "search": {
+              "searches": 4,
+              "workers": 2,
+              "deferred": 2,
+              "reuses": 0,
+              "prompt_bytes": 3478,
+              "common_bytes": 135,
+              "renders": 2
+            },
+            "reuse": {
+              "searches": 4,
+              "workers": 2,
+              "deferred": 2,
+              "reuses": 1,
+              "prompt_bytes": 3478,
+              "common_bytes": 135,
+              "renders": 1
+            },
+            "economy": {
+              "searches": 4,
+              "workers": 2,
+              "deferred": 2,
+              "reuses": 1,
+              "prompt_bytes": 3242,
+              "common_bytes": 1142,
+              "renders": 1
+            }
+          },
+          "identical_sources": true
+        },
+        {
+          "trial": "reef-limits",
+          "arms": {
+            "adaptive": {
+              "searches": 6,
+              "workers": 2,
+              "deferred": 0,
+              "reuses": 0,
+              "prompt_bytes": 3756,
+              "common_bytes": 138,
+              "renders": 2
+            },
+            "search": {
+              "searches": 5,
+              "workers": 2,
+              "deferred": 1,
+              "reuses": 0,
+              "prompt_bytes": 3574,
+              "common_bytes": 138,
+              "renders": 2
+            },
+            "reuse": {
+              "searches": 5,
+              "workers": 2,
+              "deferred": 1,
+              "reuses": 1,
+              "prompt_bytes": 3574,
+              "common_bytes": 138,
+              "renders": 1
+            },
+            "economy": {
+              "searches": 5,
+              "workers": 2,
+              "deferred": 1,
+              "reuses": 1,
+              "prompt_bytes": 3328,
+              "common_bytes": 1191,
+              "renders": 1
+            }
+          },
+          "identical_sources": true
+        },
+        {
+          "trial": "otter-change",
+          "arms": {
+            "adaptive": {
+              "searches": 6,
+              "workers": 2,
+              "deferred": 0,
+              "reuses": 0,
+              "prompt_bytes": 3956,
+              "common_bytes": 132,
+              "renders": 2
+            },
+            "search": {
+              "searches": 3,
+              "workers": 2,
+              "deferred": 3,
+              "reuses": 0,
+              "prompt_bytes": 3336,
+              "common_bytes": 132,
+              "renders": 2
+            },
+            "reuse": {
+              "searches": 3,
+              "workers": 2,
+              "deferred": 3,
+              "reuses": 1,
+              "prompt_bytes": 3336,
+              "common_bytes": 132,
+              "renders": 1
+            },
+            "economy": {
+              "searches": 3,
+              "workers": 2,
+              "deferred": 3,
+              "reuses": 1,
+              "prompt_bytes": 3104,
+              "common_bytes": 1061,
+              "renders": 1
+            }
+          },
+          "identical_sources": true
+        }
+      ]
+    },
+    "probes": [
+      {
+        "expected": "plan_overlap",
+        "signals": [
+          {
+            "category": "plan_overlap",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "expected": "missing_source",
+        "signals": [
+          {
+            "category": "missing_source",
+            "step": null
+          },
+          {
+            "category": "citation_gap",
+            "step": 19
+          }
+        ]
+      },
+      {
+        "expected": "duplicate",
+        "signals": [
+          {
+            "category": "duplicate",
+            "step": 3
+          }
+        ]
+      },
+      {
+        "expected": "handoff",
+        "signals": [
+          {
+            "category": "handoff",
+            "step": 14
+          }
+        ]
+      },
+      {
+        "expected": "unsupported",
+        "signals": [
+          {
+            "category": "unsupported",
+            "step": 19
+          }
+        ]
+      },
+      {
+        "expected": "citation_gap",
+        "signals": [
+          {
+            "category": "citation_gap",
+            "step": 19
+          }
+        ]
+      },
+      {
+        "expected": "budget",
+        "signals": [
+          {
+            "category": "budget",
+            "step": 14
+          }
+        ]
+      }
+    ]
+  }
+}

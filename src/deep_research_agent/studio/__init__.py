@@ -84,6 +84,8 @@ def render(runs, benchmark=None, *, demo=False):
         raise ValueError("Choose at least one run")
     payload = json.dumps(dict(runs=runs, benchmark=benchmark, demo=demo), ensure_ascii=False)
     script = (ASSETS / "app.js").read_text(encoding="utf8")
+    if benchmark and benchmark.get("study"):
+        script = (ASSETS / "study.js").read_text(encoding="utf8") + "\n" + script
     digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     policy = (
         "default-src 'none'; base-uri 'none'; form-action 'none'; "

@@ -35,7 +35,7 @@ def inputs(archive=None):
             yield row["trial"], dataset[row["case"]], report.plan
 
 
-async def simulate(directory, case, plan, economy, provider=None):
+async def simulate(directory, case, plan, economy, provider=None, *, worker_context="compact"):
     prompts = []
 
     def reply(request):
@@ -77,6 +77,7 @@ async def simulate(directory, case, plan, economy, provider=None):
             model="offline",
             base_url="https://example.org/v1",
             http_async_client=client,
+            worker_context=worker_context,
         )
         graph = DeepResearchGraph(
             model=model, search_provider=corpus, page_fetcher=corpus, retry_attempts=1
@@ -99,6 +100,47 @@ def summarize(report, prompts):
         prompt_bytes=sum(len(p.encode()) for p in prompts),
         common_bytes=len(commonprefix(prompts).encode()) if len(prompts) > 1 else 0,
     )
+
+
+STAGES = {
+    "adaptive": (False, "plain"),
+    "search": (True, "plain"),
+    "reuse": (True, "reuse"),
+    "economy": (True, "compact"),
+}
+
+
+async def ablate(directory, fixtures):
+    """Each successive arm changes exactly one component on each fixed plan."""
+    rows = []
+    for name, case, plan in fixtures:
+        arms = {}
+        source_lists = []
+        for label, (economy, context) in STAGES.items():
+            report, prompts = await simulate(directory, case, plan, economy, worker_context=context)
+            # The mock gateway has no context limit, hence one render per uncached decision.
+            summary = summarize(report, prompts)
+            summary["renders"] = len(prompts) - summary["reuses"]
+            arms[label] = summary
+            source_lists.append([(s.id, str(s.url), s.content) for s in report.sources])
+            if label == "search":
+                plain = sorted(prompts)
+            if label == "reuse" and sorted(prompts) != plain:
+                raise ValueError("Evidence reuse changed a worker prompt")
+        rows.append(
+            dict(
+                trial=name,
+                arms=arms,
+                identical_sources=all(s == source_lists[0] for s in source_lists),
+            )
+        )
+    if not rows or not all(r["identical_sources"] for r in rows):
+        raise ValueError("Empty experiment or source divergence")
+    totals = {
+        arm: {k: sum(r["arms"][arm][k] for r in rows) for k in rows[0]["arms"][arm]}
+        for arm in STAGES
+    }
+    return dict(totals=totals, rows=rows)
 
 
 async def compare(directory, fixtures):

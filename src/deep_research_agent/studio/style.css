@@ -702,3 +702,92 @@ main > p {
     border: 0;
   }
 }
+
+.study-head,
+.study-key,
+.study-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.study-head {
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.study-head select {
+  max-width: 100%;
+}
+.study-kpis,
+.study-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.study-kpis {
+  grid-template-columns: repeat(4, 1fr);
+  padding: 16px 20px;
+  background: #f4f6ff;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+.study-kpis strong {
+  display: block;
+  font-size: 22px;
+  color: var(--ink);
+}
+.study-bar {
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #eff2f8;
+  height: 16px;
+}
+.study-key {
+  margin: 8px 0 22px;
+  gap: 6px 20px;
+}
+.study-key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+.study-step {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 8px 6px;
+  width: 100%;
+  font-size: 13px;
+}
+.study-step span:first-of-type {
+  margin-right: auto;
+}
+.study-step small {
+  min-width: 28px;
+  text-align: left;
+}
+.study-step:has(.warn) {
+  background: #fff5eb;
+}
+button.study-step:hover {
+  background: var(--light);
+}
+#study .scroll {
+  margin: 14px 0;
+}
+@media (max-width: 700px) {
+  .study-pair {
+    grid-template-columns: 1fr;
+  }
+  .study-kpis {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 10px;
+  }
+  .study-kpis strong {
+    font-size: 17px;
+  }
+}

@@ -6,6 +6,19 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第九阶段 · 真实成本对照与失败诊断
+
+对 3 个冻结资料包各做两轮真实模型配对评测。原始调度和节省模式均通过 6/6，研究 Token 从 34,390 降至 29,900（减少 13.1%），检索从 35 次降至 15 次。研究员决策占 Token 降幅的 89.3%。样本较小，结果仅适用于这组资料。
+
+[实验报告与四组消融](docs/field-v4.md) · [逐次统计与步骤摘要](docs/field-v4-results.json)。以下命令离线复核公开数据、七类模拟故障和消融结果，生成可交互的配对看板。
+
+```powershell
+uv run --frozen python -m examples.study --baseline
+Start-Process .\data\evaluations\field-v4-public.html
+```
+
+![研究 Token 按阶段拆分](docs/field-v4.png)
+
 ## 第八阶段 · 检索与上下文复用
 
 为 `adaptive` 增加可选的 `--economy` 模式。离线回放 6 份历史研究计划时，首轮检索从 36 次降至 15 次，研究员用户消息缩短 30.3%，各组保留的来源一致。回放使用冻结资料和固定动作，真实模型费用仍需单独测量。

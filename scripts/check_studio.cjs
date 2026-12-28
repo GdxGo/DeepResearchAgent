@@ -64,6 +64,18 @@ async function check() {
     await page.locator("main summary").click();
     assert.match(await text("main details"), /cedar-gap-citation/);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(pathToFileURL("data/evaluations/field-v4-public.html").href);
+    assert.match(await text("#distribution"), /18,522/);
+    await page.selectOption("#breakdown", "cache");
+    assert.match(await text("#distribution"), /23,332/);
+    assert.equal(await page.locator("[data-trial]").count(), 0);
+    await page.selectOption("#review", "probe");
+    assert.equal(await page.locator(".probe").count(), 7);
+    await page.selectOption("#review", "all");
+    await page.locator("[data-pair]").nth(8).click();
+    assert.equal(await page.locator("#pair").inputValue(), "4");
+    assert.equal(await page.locator(".study-pair > div").count(), 2);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto(pathToFileURL("data/evaluations/economy/fixtures.html").href);
     assert.match(await text("h1"), /上下文复用/);
     await page.selectOption("#metric", "reuses");

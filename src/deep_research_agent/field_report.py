@@ -151,7 +151,7 @@ def audit_controls(folder, remaining):
     return results, usage(bills)
 
 
-def audit(directory):
+def audit(directory, *, analyze=None):
     meta = json.loads((directory / "manifest.json").read_bytes())
     economy_pair = tuple(meta["profiles"]) == ECONOMY_PAIR
     schedule, expected = plan(
@@ -242,6 +242,8 @@ def audit(directory):
                 judge=judge,
             )
         )
+        if analyze:
+            rows[-1]["analysis"] = analyze(case, report, rows[-1])
         title = f"{case.id} · {profile} · 第 {rep} 次"
         runs.append(
             dict(
@@ -272,9 +274,9 @@ def audit(directory):
     ), runs
 
 
-def published():
-    results = json.loads(Path("docs/field-v3-results.json").read_bytes())
-    profiles, pairs = aggregate(results["rows"])
+def published(path=Path("docs/field-v3-results.json"), *, arms=PROFILES):
+    results = json.loads(path.read_bytes())
+    profiles, pairs = aggregate(results["rows"], arms)
     if profiles != results["profiles"] or pairs != results["pairs"]:
         raise ValueError("Published summaries do not match paired trial records")
     for role in ("research", "judge"):

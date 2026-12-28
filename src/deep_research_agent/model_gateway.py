@@ -163,7 +163,7 @@ class OpenAICompatibleResearchModel:
 
         async def render(bound):
             options = dict(limit=bound, per_source=self._limits.per_source_characters)
-            if evidence.worker_batch is not None:
+            if evidence.worker_batch is not None and self._worker_context != "plain":
                 return await evidence.worker_batch.render(sources, question, evidence, **options)
             return await asyncio.to_thread(build_context, sources, question, evidence, **options)
 
@@ -189,8 +189,10 @@ class OpenAICompatibleResearchModel:
         base_url: str | None = None,
         stage_limits: ModelStageLimits | None = None,
         http_async_client: httpx.AsyncClient | None = None,
+        worker_context: Literal["plain", "reuse", "compact"] = "compact",
     ) -> None:
         self._limits = stage_limits or ModelStageLimits()
+        self._worker_context = worker_context
         kwargs: dict[str, object] = {
             "api_key": api_key,
             "model": model,
@@ -254,7 +256,11 @@ class OpenAICompatibleResearchModel:
             f"Respond with only JSON matching {_json_schema(schema)}"
         )
         prompt = worker_prompt(
-            question, task, economy=evidence is not None and evidence.worker_batch is not None
+            question,
+            task,
+            economy=self._worker_context == "compact"
+            and evidence is not None
+            and evidence.worker_batch is not None,
         )
         result, digest = await self._invoke(
             worker,
