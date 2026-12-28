@@ -6,6 +6,19 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第十六阶段 · 公开检索基准与跨数据集评测
+
+用 BEIR 的 SciFact 和 NFCorpus 完整测试集评估研究员的检索组件。623 条查询、8,816 篇文档，比较 BM25、本地 E5 和 RRF 融合。相对 BM25，融合的 nDCG@10 分别提升 0.0352 和 0.0296。SciFact 上 E5 的 Recall@10 仍高于融合。独立核验 1,869 组排名，结果仅代表检索质量。
+
+[实验与漏检复盘](docs/beir-v1.md) · [固定方案](data/benchmarks/beir-v1.json) · [逐题相关性记录](docs/beir-v1-results.json)
+
+```powershell
+uv run --frozen python -m examples.beir_bench --baseline
+Start-Process .\data\evaluations\beir-v1\index.html
+```
+
+![BEIR 检索对照](docs/beir-v1.png)
+
 ## 第十五阶段 · 选择性回答与评测校准
 
 新增 12 道双问题，覆盖全部可答、部分可答、不可答和同级冲突，分别统计误拒答、过度作答、漏答与无依据断言。三种 BM25 检索策略完成 72 次离线对照，整题取两页通过 24/24，分问优先取两页通过 22/24。阅读器使用预标注片段，结果仅衡量检索覆盖。
