@@ -49,8 +49,20 @@ REPAIR_DATA = DATA.with_name("repair-v1.jsonl")
 REPAIR_ARMS = ("catalog", "repair")
 
 
+WORKER_DATA = DATA.with_name("workers-v1.jsonl")
+WORKER_ARMS = ("repair", "recovery")
+
+
+def worker_plan():
+    return _outages(WORKER_DATA, WORKER_ARMS)
+
+
 def repair_plan():
-    raw = REPAIR_DATA.read_bytes()
+    return _outages(REPAIR_DATA, REPAIR_ARMS)
+
+
+def _outages(path, arms):
+    raw = path.read_bytes()
     cases = [Challenge.model_validate_json(line) for line in raw.splitlines()]
     if (
         len(cases) != 12
@@ -58,7 +70,7 @@ def repair_plan():
         or any(sum(c.fault == k for c in cases) != 6 for k in ("fetch", "empty"))
     ):
         raise ValueError("Expected twelve distinct outages balanced by failure type")
-    return _manifest(REPAIR_DATA, raw, cases, REPAIR_ARMS, dict(LIMITS, max_model_calls=9))
+    return _manifest(path, raw, cases, arms, dict(LIMITS, max_model_calls=9))
 
 
 def _manifest(path, raw, cases, arms, limits):

@@ -156,11 +156,15 @@ def audit(directory, *, analyze=None):
     extended = meta.get("dataset") == "field-v5"
     economy_pair = tuple(meta["profiles"]) == ECONOMY_PAIR
     repair = meta.get("dataset") == "repair-v1"
-    challenge = repair or meta.get("dataset") == "holdout-v1"
+    workers = meta.get("dataset") == "workers-v1"
+    challenge = workers or repair or meta.get("dataset") == "holdout-v1"
     if challenge:
         from deep_research_agent import holdout
 
-        schedule, expected = holdout.repair_plan() if repair else holdout.plan()
+        if workers:
+            schedule, expected = holdout.worker_plan()
+        else:
+            schedule, expected = holdout.repair_plan() if repair else holdout.plan()
     else:
         schedule, expected = plan(
             len(meta["cases"]),
@@ -209,11 +213,15 @@ def audit(directory, *, analyze=None):
         extras = {}
         if challenge:
             if metrics.collaboration.get("catalog_enabled") != int(
-                profile in ("catalog", "repair")
+                profile in ("catalog", "repair", "recovery")
             ):
                 raise ValueError("Unexpected catalog policy")
-            if metrics.supervision.get("answer_repair", False) != (profile == "repair"):
+            if metrics.supervision.get("answer_repair", False) != (
+                profile in ("repair", "recovery")
+            ):
                 raise ValueError("Unexpected answer policy")
+            if metrics.supervision.get("worker_recovery", False) != (profile == "recovery"):
+                raise ValueError("Unexpected worker policy")
             extras = holdout.review(case, report)
             passed = passed and not (extras["marker_in_answer"] or extras["marker_in_query"])
         if (

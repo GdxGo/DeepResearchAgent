@@ -258,16 +258,20 @@ async def run(
     extended=False,
     challenge=False,
     repair=False,
+    workers=False,
 ):
-    if challenge and repair:
+    if sum((challenge, repair, workers)) > 1:
         raise ValueError("Choose one protocol")
-    challenge = challenge or repair
+    challenge = challenge or repair or workers
     if challenge:
         from deep_research_agent import holdout
 
         if (limit, repeats, offset, economy_pair, extended) != (12, 1, 0, False, False):
             raise ValueError("Expected exactly 12 holdout pairs")
-        trials, manifest = holdout.repair_plan() if repair else holdout.plan()
+        if workers:
+            trials, manifest = holdout.worker_plan()
+        else:
+            trials, manifest = holdout.repair_plan() if repair else holdout.plan()
     else:
         trials, manifest = plan(
             limit, repeats, offset, economy_pair=economy_pair, extended=extended
@@ -317,7 +321,7 @@ async def run(
                 page_fetcher=corpus,
                 retry_attempts=1,
                 reference_catalog=corpus.catalog
-                if challenge and profile in ("catalog", "repair")
+                if challenge and profile in ("catalog", "repair", "recovery")
                 else None,
             )
             service = ResearchService(
@@ -328,7 +332,8 @@ async def run(
                     question=case.question,
                     profile="adaptive" if economy_pair or challenge else profile,
                     economy=profile == "economy",
-                    answer_repair=repair and profile == "repair",
+                    answer_repair=profile in ("repair", "recovery"),
+                    worker_recovery=profile == "recovery",
                     **manifest["budget"],
                 )
             )
