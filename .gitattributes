@@ -1,3 +1,5 @@
 data/evals/review-set-v1.jsonl text eol=lf
 data/benchmarks/*.jsonl text eol=lf
 data/replay/** text eol=lf
+# Preserve the exact bytes hashed before the field-v5 requests.
+data/benchmarks/field-v5.jsonl -text !eol whitespace=cr-at-eol

@@ -247,6 +247,61 @@ function report() {
   $("dialog").showModal();
 }
 
+function calibrationPanel(metrics) {
+  const {
+    pass_wilson_95: bands,
+    token_bootstrap_95: tokens,
+    verifier_vs_judge: v,
+    control_vs_judge: c,
+  } = metrics;
+  const pct = (n) => (100 * n).toFixed(1) + "%";
+  const kinds = {
+    bridge: "跨文档关联",
+    compute: "计算推导",
+    conflict: "同级冲突",
+    exception: "条件例外",
+    missing: "资料缺失",
+    version: "版本变更",
+  };
+  const diffs = benchmark.pairs.map((p) => p.token_delta);
+  const max = Math.max(1, ...diffs.map(Math.abs));
+  return `<section class="below pad" id="uncertainty">
+ <div class="study-head"><h2>按题配对 · 研究 Token 差值</h2>${pill("economy − adaptive")}</div>
+ <div class="study-kpis">${[
+   ["平均差值", tokens.mean_delta],
+   ["95% 配对自助法区间", tokens.interval.join(" 至 ")],
+   ["用量减少", tokens.fewer + " 题"],
+   ["用量增加", tokens.more + " 题"],
+ ]
+   .map(([k, value]) => `<div><small>${k}</small><strong>${esc(value)}</strong></div>`)
+   .join("")}</div>
+ <div class="delta-grid">${benchmark.pairs
+   .map((p) => {
+     const x = p.token_delta,
+       w = (50 * Math.abs(x)) / max;
+     return `<div class="delta-line"><span>${esc(p.case)}</span><div><i style="margin-left:${x < 0 ? 50 - w : 50}%;width:${w}%;background:${x < 0 ? "#007d72" : "#cc681c"}"></i></div><b>${x > 0 ? "+" : ""}${x}</b></div>`;
+   })
+   .join("")}</div>
+ <small>以问题为单位重采样 ${tokens.draws.toLocaleString()} 次。左侧为减少，右侧为增加。区间仅反映当前题集上的波动。</small></section>
+ <section class="below pad" id="agreement"><div class="study-head"><h2>判分一致性与通过率区间</h2>
+ <select id="cal-view" aria-label="选择统计维度"><option value="agreement">核验与判分</option><option value="kinds">按题型查看</option></select></div>
+ <div id="cal-agreement"><p>引用核验与匿名裁判在 ${v.tp + v.tn} / ${v.n} 份回答上一致，Cohen’s κ = ${v.kappa ?? "未定义"}。两者检查范围不同，引用有效仍可能漏答事实。</p>
+ <div class="scroll"><table><thead><tr><th>引用核验</th><th>裁判通过</th><th>裁判未通过</th></tr></thead>
+ <tbody><tr><th>通过</th><td>${v.tp}</td><td>${v.fp}</td></tr><tr><th>未通过</th><td>${v.fn}</td><td>${v.tn}</td></tr></tbody></table></div>
+ <p>历史构造对照与原裁判一致 ${c.tp + c.tn} / ${c.n}。以上均为自动检查，独立人工评分单独统计。</p></div>
+ <div id="cal-kinds" hidden><div class="scroll"><table><thead><tr><th>题型</th><th>adaptive</th><th>economy</th></tr></thead><tbody>${Object.entries(
+   metrics.by_kind,
+ )
+   .map(
+     ([key, r]) => `<tr><th>${esc(kinds[key])}</th><td>${r.adaptive}/2</td><td>${r.economy}/2</td></tr>`,
+   )
+   .join("")}</tbody></table></div></div>
+ <small>各策略通过率的 Wilson 95% 区间　${Object.entries(bands)
+   .map(([name, interval]) => esc(name) + " " + interval.map(pct).join(" – "))
+   .join("　")}。样本有限，无法据此判定质量等效。</small>
+ </section>`;
+}
+
 function fieldDashboard() {
   const { profiles, manifest, totals, controls, rows } = benchmark;
   const sum = (key) => Object.values(totals).reduce((total, r) => total + r[key], 0);
@@ -256,7 +311,7 @@ function fieldDashboard() {
     ["全部请求", sum("requests")],
     ["研究 Token", totals.research.tokens.toLocaleString()],
     ["判分 Token", totals.judge.tokens.toLocaleString()],
-    benchmark.study
+    benchmark.study || benchmark.calibration
       ? ["配对次数", benchmark.pairs.length]
       : ["裁判对照", controls.length ? check + "/" + controls.length : "—"],
     ["总估算费用", "$" + sum("usd").toFixed(4)],
@@ -292,6 +347,7 @@ function fieldDashboard() {
  <div class="scroll"><table><thead><tr><th>策略</th><th>通过</th><th>事实命中</th><th>模型请求</th><th>总 Token</th>
  <th>输入缓存命中率</th><th>检索</th><th>用时中位数</th><th>估算费用</th></tr></thead><tbody>${summary}</tbody></table></div></section>
  ${benchmark.study ? '<div id="study"></div>' : ""}
+ ${benchmark.calibration ? calibrationPanel(benchmark.calibration) : ""}
  <section class="below"><div class="row"><h2>逐题对照</h2><small>${runs.length ? "点击结果查看执行轨迹与裁判意见" : "公开统计版 · 不含回答和轨迹原文"}</small></div>
  <div class="scroll"><table><thead><tr><th>场景</th><th>轮次</th>${manifest.profiles.map((name) => `<th>${esc(name)}</th>`).join("")}<th>Token 差值（后者减前者）</th></tr></thead>
  <tbody>${links}</tbody></table></div></section>
@@ -300,6 +356,11 @@ function fieldDashboard() {
  <p>通过要求全部事实、证据支持、引用归属和必要来源检查均达标。同模型判分可能有偏差，小样本结果仅反映本组资料。${controls.length ? "裁判对照为后加的人工构造样例，独立于研究通过数。" : ""}</p>
  ${controls.length ? `<details><summary>查看裁判对照</summary>${controls.map((c) => `<p>${esc(c.name)}　预期${c.expected ? "通过" : "拒绝"}　实际${c.accepted === null ? "无效" : c.accepted ? "通过" : "拒绝"}</p>`).join("")}</details>` : ""}</section>`;
   if (benchmark.study) drawStudy();
+  if (benchmark.calibration)
+    $("#cal-view").onchange = (e) => {
+      $("#cal-agreement").hidden = e.target.value !== "agreement";
+      $("#cal-kinds").hidden = e.target.value !== "kinds";
+    };
 }
 
 function economyDashboard() {

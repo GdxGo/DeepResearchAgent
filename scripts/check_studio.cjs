@@ -76,6 +76,12 @@ async function check() {
     assert.equal(await page.locator("#pair").inputValue(), "4");
     assert.equal(await page.locator(".study-pair > div").count(), 2);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(pathToFileURL("data/evaluations/field-v5-public.html").href);
+    assert.equal(await page.locator(".delta-line").count(), 12);
+    assert.match(await text("#cal-agreement"), /22 \/ 24/);
+    await page.selectOption("#cal-view", "kinds");
+    assert.equal(await page.locator("#cal-kinds tbody tr").count(), 6);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto(pathToFileURL("data/evaluations/economy/fixtures.html").href);
     assert.match(await text("h1"), /上下文复用/);
     await page.selectOption("#metric", "reuses");

@@ -18,6 +18,7 @@ from deep_research_agent.models import ResearchRequest, SourceRecord
 from deep_research_agent.service import ResearchService
 
 DATA = Path("data/benchmarks/field-v3.jsonl")
+EXTENDED = DATA.with_name("field-v5.jsonl")
 OUT = Path("data/evaluations/field-v3")
 URL = "https://api.deepseek.com"
 MODEL = "deepseek-flash"
@@ -57,8 +58,8 @@ class Case(BaseModel):
         return self
 
 
-def cases():
-    rows = [Case.model_validate_json(line) for line in DATA.read_bytes().splitlines()]
+def cases(path=DATA):
+    rows = [Case.model_validate_json(line) for line in path.read_bytes().splitlines()]
     if not rows or len({r.id for r in rows}) != len(rows):
         raise ValueError("Missing or duplicate cases")
     return rows
@@ -212,8 +213,11 @@ def schedule(dataset, repeats, profiles=PROFILES):
                 yield rep + 1, c, profile
 
 
-def plan(limit, repeats, offset=0, *, economy_pair=False):
-    all_cases = cases()
+def plan(limit, repeats, offset=0, *, economy_pair=False, extended=False):
+    path = EXTENDED if extended else DATA
+    all_cases = cases(path)
+    if extended and (not economy_pair or repeats != 1 or offset or limit not in (6, 12)):
+        raise ValueError("field-v5 requires 6 or 12 economy pairs and one repetition")
     minimum = 1 if economy_pair else 2
     if not 1 <= limit <= len(all_cases) or not minimum <= repeats <= 5:
         raise ValueError(f"Choose 1–6 cases and {minimum}–5 repetitions")
@@ -227,7 +231,7 @@ def plan(limit, repeats, offset=0, *, economy_pair=False):
         profiles=list(profiles),
         repeats=repeats,
         cases=[c.id for c in dataset],
-        dataset_sha256=hashlib.sha256(DATA.read_bytes()).hexdigest(),
+        dataset_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
         judge_sha256=hashlib.sha256(JUDGE.encode()).hexdigest(),
         budget=BUDGET,
         max_requests=len(trials) * (BUDGET["max_model_calls"] + 1),
@@ -235,15 +239,17 @@ def plan(limit, repeats, offset=0, *, economy_pair=False):
         thinking="disabled",
         paid_search=False,
     )
+    if extended:
+        manifest["dataset"] = "field-v5"
     if offset:
         manifest["offset"] = offset
     return trials, manifest
 
 
-async def run(directory, limit, repeats, cap, offset=0, *, economy_pair=False):
-    trials, manifest = plan(limit, repeats, offset, economy_pair=economy_pair)
-    if not manifest["max_requests"] <= cap <= 100:
-        raise ValueError("Plan exceeds request cap or cap exceeds 100")
+async def run(directory, limit, repeats, cap, offset=0, *, economy_pair=False, extended=False):
+    trials, manifest = plan(limit, repeats, offset, economy_pair=economy_pair, extended=extended)
+    if not manifest["max_requests"] <= cap <= (manifest["max_requests"] if extended else 100):
+        raise ValueError("Request cap is outside the allowed range for this plan")
     settings = Settings()
     if (
         not settings.openai_api_key
@@ -344,16 +350,25 @@ def main():
     parser.add_argument(
         "--economy-pair", action="store_true", help="Compare adaptive with and without economy mode"
     )
+    parser.add_argument("--extended", action="store_true", help="Use the field-v5 dataset")
     parser.add_argument("--limit", type=int, default=3)
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--cap", type=int, default=0)
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
+    if args.extended and args.out == OUT:
+        args.out = OUT.parent / "field-v5"
     if not args.live:
         print(
             json.dumps(
-                plan(args.limit, args.repeats, args.offset, economy_pair=args.economy_pair)[1],
+                plan(
+                    args.limit,
+                    args.repeats,
+                    args.offset,
+                    economy_pair=args.economy_pair,
+                    extended=args.extended,
+                )[1],
                 indent=2,
             )
         )
@@ -366,6 +381,7 @@ def main():
             args.cap,
             args.offset,
             economy_pair=args.economy_pair,
+            extended=args.extended,
         )
     )
 

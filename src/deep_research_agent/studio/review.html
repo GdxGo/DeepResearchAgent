@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; base-uri 'none'; form-action 'none'"
+  />
+  <title>DeepResearch · 独立盲评</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f6fa;
+      color: #192641;
+      font:
+        15px/1.7 "Segoe UI",
+        "Microsoft YaHei",
+        sans-serif;
+    }
+    main {
+      max-width: 1120px;
+      margin: auto;
+      padding: 20px;
+    }
+    header,
+    .bar,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    .bar {
+      justify-content: space-between;
+    }
+    header b {
+      font-size: 19px;
+      letter-spacing: -0.5px;
+    }
+    header b span,
+    small {
+      color: #4560cf;
+    }
+    section,
+    footer,
+    .ask {
+      background: white;
+      border: 1px solid #dfe5f1;
+      border-radius: 14px;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 21px;
+      margin: 6px 0;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 12px;
+    }
+    p {
+      margin: 6px 0;
+    }
+    .ask {
+      margin: 18px 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    article {
+      padding: 11px 0;
+      border-top: 1px solid #dae1ef;
+    }
+    article b {
+      color: #285c76;
+    }
+    #answer {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    progress {
+      width: 100%;
+      height: 8px;
+      accent-color: #4066db;
+    }
+    button,
+    input,
+    select {
+      border: 1px solid #ccd6e7;
+      border-radius: 8px;
+      background: white;
+      font: inherit;
+      color: inherit;
+      padding: 7px 12px;
+      max-width: 100%;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #4066db;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .primary,
+    [aria-pressed="true"] {
+      background: #3552ba;
+      color: white;
+    }
+    footer {
+      position: sticky;
+      bottom: 8px;
+      box-shadow: 0 3px 20px #233f6f10;
+    }
+    #note {
+      flex: 1;
+      min-width: 150px;
+    }
+    #hint {
+      color: #586884;
+      font-size: 13px;
+    }
+    @media (max-width: 730px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 12px;
+      }
+      footer {
+        position: static;
+      }
+      h1 {
+        font-size: 18px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b><span>DeepResearch</span> / 独立盲评</b>
+      <div class="bar">
+        <button id="resume">继续评分</button><input type="file" id="file" accept=".json" hidden />
+        <input id="name" placeholder="评审代号，如 R01" maxlength="32" aria-label="评审代号" /><button
+          id="save"
+          class="primary"
+        >
+          导出评分
+        </button>
+      </div>
+    </header>
+    <p id="hint">
+      仅依据本页材料判断。事实完整、结论有依据、引用归属正确才通过。遇到题意歧义可选待讨论。可分批导出，关闭前请保存。
+    </p>
+    <progress id="meter" value="0"></progress>
+    <div class="bar">
+      <b id="count"></b>
+      <div class="bar">
+        <button id="prev">上一项</button
+        ><select aria-label="选择项目" id="jump"></select
+        ><button id="next">下一项</button>
+      </div>
+    </div>
+    <div class="ask">
+      <small>研究问题</small>
+      <h1 id="question"></h1>
+    </div>
+    <div class="grid">
+      <section>
+        <h2>参考材料</h2>
+        <div id="sources"></div>
+      </section>
+      <section>
+        <h2>待评回答</h2>
+        <div id="answer"></div>
+      </section>
+    </div>
+    <footer>
+      <button data-label="pass">通过</button><button data-label="fail">不通过</button
+      ><button data-label="unsure">待讨论</button>
+      <input
+        id="note"
+        aria-label="评分理由"
+        placeholder="记录理由或有争议的原句（可选）"
+        maxlength="500"
+      /><button id="pending">下一未评项 →</button>
+    </footer>
+    <p id="msg" role="status"></p>
+  </main>
+  <script id="payload" type="application/json">
+    @@DATA@@
+  </script>
+  <script>
+    "use strict";
+    const el = (id) => document.getElementById(id);
+    const { cards, deck } = JSON.parse(el("payload").textContent);
+    const ratings = new Map();
+    let index = 0,
+      dirty = false;
+    const buttons = [...document.querySelectorAll("[data-label]")];
+    el("meter").max = cards.length;
+    function update() {
+      const id = cards[index].id;
+      el("count").textContent = "已评 " + ratings.size + " / " + cards.length;
+      el("meter").value = ratings.size;
+      el("jump").replaceChildren(
+        ...cards.map(
+          (c, i) => new Option(i + 1 + " / " + cards.length + (ratings.has(c.id) ? " ✓" : ""), i),
+        ),
+      );
+      el("jump").value = index;
+      buttons.forEach((b) => b.setAttribute("aria-pressed", ratings.get(id)?.label === b.dataset.label));
+      el("pending").disabled = ratings.size === cards.length;
+      el("note").disabled = !ratings.has(id);
+    }
+    function show(i) {
+      index = i;
+      const c = cards[i];
+      el("question").textContent = c.question;
+      el("answer").textContent = c.answer;
+      el("note").value = ratings.get(c.id)?.note || "";
+      el("sources").replaceChildren(
+        ...c.docs.map((d) => {
+          const a = document.createElement("article"),
+            b = document.createElement("b"),
+            p = document.createElement("p");
+          b.textContent = (d.id ? "[" + d.id + "]" : "[未检索]") + " " + d.title;
+          p.textContent = d.text;
+          a.append(b, p);
+          return a;
+        }),
+      );
+      el("prev").disabled = i === 0;
+      el("next").disabled = i === cards.length - 1;
+      update();
+      window.scrollTo(0, 0);
+    }
+    for (const b of buttons)
+      b.onclick = () => {
+        const id = cards[index].id;
+        ratings.set(id, { id, label: b.dataset.label, note: el("note").value });
+        dirty = true;
+        el("msg").textContent = "当前更改尚未导出";
+        update();
+      };
+    el("note").oninput = () => {
+      ratings.get(cards[index].id).note = el("note").value;
+      dirty = true;
+      el("msg").textContent = "当前更改尚未导出";
+    };
+    el("prev").onclick = () => show(index - 1);
+    el("next").onclick = () => show(index + 1);
+    el("jump").onchange = (e) => show(Number(e.target.value));
+    el("pending").onclick = () => {
+      for (let j = 1; j <= cards.length; j++) {
+        const i = (index + j) % cards.length;
+        if (!ratings.has(cards[i].id)) {
+          show(i);
+          break;
+        }
+      }
+    };
+    el("save").onclick = () => {
+      const reviewer = el("name").value.trim();
+      if (!/^[a-zA-Z0-9_-]{1,32}$/.test(reviewer) || !ratings.size) {
+        el("msg").textContent = "请填写评审代号（字母、数字、下划线或短横线），并至少评一项。";
+        return;
+      }
+      const data = JSON.stringify({ deck, reviewer, ratings: [...ratings.values()] }, null, 2);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+      a.download = "ratings-" + reviewer + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      dirty = false;
+      el("msg").textContent = "已请求导出 " + ratings.size + " 项，请检查下载文件。";
+    };
+    window.addEventListener("beforeunload", (e) => {
+      if (dirty) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    });
+    el("resume").onclick = () => {
+      if (ratings.size) {
+        el("msg").textContent = "请在新打开的盲评页面载入文件，避免覆盖当前评分。";
+        return;
+      }
+      el("file").click();
+    };
+    el("file").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const saved = JSON.parse(await file.text());
+        const ids = new Set(cards.map((c) => c.id));
+        if (
+          ratings.size ||
+          saved.deck !== deck ||
+          typeof saved.reviewer !== "string" ||
+          !/^[a-zA-Z0-9_-]{1,32}$/.test(saved.reviewer) ||
+          !Array.isArray(saved.ratings) ||
+          !saved.ratings.length ||
+          !saved.ratings.every(
+            (r) =>
+              ids.delete(r.id) &&
+              ["pass", "fail", "unsure"].includes(r.label) &&
+              typeof r.note === "string" &&
+              r.note.length <= 500,
+          )
+        )
+          throw Error();
+        el("name").value = saved.reviewer;
+        for (const { id, label, note } of saved.ratings) ratings.set(id, { id, label, note });
+        show(
+          Math.max(
+            0,
+            cards.findIndex((c) => !ratings.has(c.id)),
+          ),
+        );
+        el("msg").textContent = "已载入 " + ratings.size + " 项。";
+      } catch {
+        el("msg").textContent = "载入失败，请检查题包、文件格式和重复记录。";
+      } finally {
+        e.target.value = "";
+      }
+    };
+    show(0);
+  </script>
+</html>

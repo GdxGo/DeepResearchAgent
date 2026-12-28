@@ -153,14 +153,18 @@ def audit_controls(folder, remaining):
 
 def audit(directory, *, analyze=None):
     meta = json.loads((directory / "manifest.json").read_bytes())
+    extended = meta.get("dataset") == "field-v5"
     economy_pair = tuple(meta["profiles"]) == ECONOMY_PAIR
     schedule, expected = plan(
-        len(meta["cases"]), meta["repeats"], meta.get("offset", 0), economy_pair=economy_pair
+        len(meta["cases"]),
+        meta["repeats"],
+        meta.get("offset", 0),
+        economy_pair=economy_pair,
+        extended=extended,
     )
-    if (
-        any(meta[k] != v for k, v in expected.items())
-        or not expected["max_requests"] <= meta["cap"] <= 100
-    ):
+    if any(meta[k] != v for k, v in expected.items()) or not expected["max_requests"] <= meta[
+        "cap"
+    ] <= (expected["max_requests"] if extended else 100):
         raise ValueError("Experiment manifest does not match the current fixture or judge")
     groups = ledger(entries(directory / "requests.jsonl"), meta["cap"])
     totals = {

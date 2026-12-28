@@ -6,6 +6,22 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第十阶段 · 扩展基准与裁判校准
+
+在 12 道新题上对照原始调度和节省模式。两组各通过 11/12，研究 Token 减少 9.4%。按题配对重采样，平均每题节省约 562 Token，95% 区间约为 366–733。唯一共同失分题涉及续借期限与变化量的歧义，原分已保留。
+
+新增 240 个工程场景，覆盖 3 种策略和两档预算，共 1,440 次离线运行。提供独立盲评、评分导入和一致性分析工具，尚无人工标注结果。
+
+[实验报告与复现说明](docs/field-v5.md) · [真实模型逐题数据](docs/field-v5-results.json) · [工程回归基线](docs/stress-v1-results.json)
+
+```powershell
+uv run --frozen python -m examples.calibrate --baseline
+Start-Process .\data\evaluations\field-v5-public.html
+uv run --frozen python -m examples.stress --check
+```
+
+![逐题 Token 差值与置信区间](docs/field-v5.png)
+
 ## 第九阶段 · 真实成本对照与失败诊断
 
 对 3 个冻结资料包各做两轮真实模型配对评测。原始调度和节省模式均通过 6/6，研究 Token 从 34,390 降至 29,900（减少 13.1%），检索从 35 次降至 15 次。研究员决策占 Token 降幅的 89.3%。样本较小，结果仅适用于这组资料。

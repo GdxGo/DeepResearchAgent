@@ -24,7 +24,7 @@ from deep_research_agent.service import ResearchService
 
 DATA = Path("data/benchmarks/engineering-v2.jsonl")
 PROFILES = ("one_shot", "full", "multi_agent", "react_team", "shared_team", "adaptive")
-KEY = re.compile(r"\b(?:py|sql)-[a-z]+-(?:a|b|appendix)\b")
+KEY = re.compile(r"\b(?:py|sql)-[a-z]+-(?:a|b|appendix|index)\b")
 LINE = re.compile(r"(.+) \[(S\d+)\]")
 BUDGET = dict(max_iterations=4, max_search_queries=6, max_total_sources=8, max_model_calls=12)
 
