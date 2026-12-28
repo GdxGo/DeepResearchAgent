@@ -71,6 +71,7 @@ class ResearchState(TypedDict):
     max_workers: NotRequired[int]
     soft_token_budget: NotRequired[int | None]
     economy: NotRequired[bool]
+    worker_recovery: NotRequired[bool]
     answer_repair: NotRequired[bool]
     revision: NotRequired[dict | None]
     max_reference_hops: NotRequired[int]
@@ -1214,6 +1215,9 @@ class DeepResearchGraph:
                     knowledge_spans=state.get("knowledge_spans", []),
                     reranker=self.reranker,
                     worker_batch=worker_batch,
+                    worker_recovery=bool(
+                        state.get("worker_recovery") and operation == "react_decide"
+                    ),
                     strict_citations=bool(
                         state.get("answer_repair") and operation == "write_report"
                     ),

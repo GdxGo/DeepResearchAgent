@@ -61,12 +61,20 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Use body citations and allow one verified correction",
     )
+    parser.add_argument(
+        "--worker-recovery",
+        action="store_true",
+        help="Require visible body IDs and retry rejected worker actions once",
+    )
     parser.add_argument("--knowledge-only", action="store_true", help="Never search the web")
     return parser
 
 
 async def _run() -> int:
     args = _parser().parse_args()
+    if args.worker_recovery and args.profile not in REACT_PROFILES:
+        print("--worker-recovery requires ReAct team profiles")
+        return 2
     if args.answer_repair and args.profile not in VERIFIED_PROFILES:
         print("--answer-repair requires verified profiles")
         return 2
@@ -97,6 +105,7 @@ async def _run() -> int:
                 max_workers=args.max_workers,
                 soft_token_budget=args.soft_token_budget,
                 economy=args.economy,
+                worker_recovery=args.worker_recovery,
                 answer_repair=args.answer_repair,
                 max_reference_hops=args.max_reference_hops,
                 max_elapsed_seconds=args.max_elapsed_seconds,

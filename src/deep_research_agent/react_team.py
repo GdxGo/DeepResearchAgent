@@ -5,7 +5,8 @@ from copy import deepcopy
 from time import perf_counter
 from typing import TYPE_CHECKING
 
-from deep_research_agent import adaptive, references, team_memory
+from deep_research_agent import adaptive, references, team_memory, worker_recovery
+from deep_research_agent.answer_repair import allowed_ids
 from deep_research_agent.context import WorkerBatch, retrieval_scope
 from deep_research_agent.knowledge.backend import record_calls
 from deep_research_agent.knowledge.schemas import EvidenceRequest
@@ -31,7 +32,9 @@ def _schedule(tasks, slots):
     # One decision per worker per tick. Prioritize untouched jobs, then least-served jobs.
     owners = set()
     scheduled = []
-    for key in sorted(tasks, key=lambda k: len(tasks[k]["history"])):
+    for key in sorted(
+        tasks, key=lambda k: ("correction" not in tasks[k], len(tasks[k]["history"]))
+    ):
         task = tasks[key]
         if task["status"] != "active" or task["owner"] in owners or len(scheduled) >= slots:
             continue
@@ -98,6 +101,9 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
     tasks = deepcopy(state.get("react_tasks") or _initial(plan, slots, state.get("adaptive_width")))
     remaining = state["max_search_queries"] - graph._budget_used(state)
     active = _schedule(tasks, slots) if graph._within_time_budget(state) else []
+    guarded = state.get("worker_recovery", False)
+    failures = {}
+    permissions = {}
     shared = state["profile"] in SHARED_PROFILES
     board = deepcopy(state.get("team_memory", {}))
     previous_count = len(board.get("conflicts", []))
@@ -148,6 +154,8 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
                 k: dict(source=s.source_id, start=s.start, end=s.end) for k, s in catalog.items()
             },
         )
+        if task.get("correction"):
+            context["correction"] = deepcopy(task["correction"])
         if state.get("max_reference_hops"):
             context["recovery"] = dict(
                 references=references.guidance(state["trace"]),
@@ -202,11 +210,23 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
         task = tasks[key]
         actor = task["owner"]
         metadata = dict(worker_id=actor, task_id=key, round=round_no)
+        if task.pop("correction", None):
+            event.retrieval_details["retry"] = True
+        visible = allowed_ids(state["sources"], event.evidence) if guarded else source_ids
+        if guarded:
+            permissions[key] = sorted(visible)
+            event.retrieval_details["allowed"] = permissions[key]
         event.retrieval_details.update(metadata)
         trace.append(event)
         usage = usage.plus(event.usage)
         if error:
             errors.append(f"{actor}/{key}: {error}")
+            if guarded:
+                failures[key] = dict(
+                    reason="Worker call failed. Return one valid available action.",
+                    allowed=sorted(visible),
+                    blocked=[],
+                )
             task["status"] = "failed"
             continue
         if shared:
@@ -249,8 +269,12 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
             else:
                 task.update(owner=choice.target, previous_owner=actor)
         elif action == "finish":
-            if not set(choice.source_ids) <= source_ids:
-                issue = "unknown source"
+            if not set(choice.source_ids) <= visible:
+                issue = (
+                    "Use only current visible body IDs. Exclude inaccessible sources."
+                    if guarded
+                    else "unknown source"
+                )
             elif state.get("max_reference_hops") and all(
                 references.references(s) for s in state["sources"] if s.id in choice.source_ids
             ):
@@ -261,6 +285,12 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
             task["status"] = "abstained"
         if issue:
             item["error"] = issue
+            if guarded:
+                failures[key] = dict(
+                    reason=issue,
+                    allowed=sorted(visible),
+                    blocked=sorted(set(choice.source_ids) - visible),
+                )
             if sum("error" in h for h in task["history"]) >= 2:
                 task["status"] = "stalled"
         decision = graph._event(
@@ -295,7 +325,7 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
                 )
             message = getattr(choice, "message", None)
             if message:
-                rejected = team_memory.post(board, message, actor, tasks, source_ids, round_no)
+                rejected = team_memory.post(board, message, actor, tasks, visible, round_no)
                 entry = graph._event(
                     trace,
                     category="decision",
@@ -316,6 +346,12 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
             trace.append(event)
             if event.error_type:
                 errors.append(f"{key}: get_evidence failed ({event.error_type})")
+                if guarded:
+                    failures[key] = dict(
+                        reason="Evidence read failed. Use another reference or abstain.",
+                        blocked=[],
+                        allowed=permissions[key],
+                    )
 
     updates = dict(
         trace=graph._resequence(trace),
@@ -333,7 +369,7 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
         await references.expand(graph, state, collected)
         updates.update(collected)
         trace = updates["trace"]
-        for item in pending.values():
+        for key, item in pending.items():
             is_web = item["action"] == "web_search"
             matches = [
                 e
@@ -350,6 +386,12 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
                 event = matches[-1]
                 if event.status != "success" or not event.retrieval_details.get("result_ids"):
                     item["replan"] = "No usable hit. Try a distinct query or abstain."
+            if guarded and (not matches or matches[-1].status != "success"):
+                failures[key] = dict(
+                    reason="Search failed. Review evidence, try another query or abstain.",
+                    blocked=[],
+                    allowed=permissions[key],
+                )
             item["observation"] = {
                 "status": matches[-1].status if matches else "skipped",
                 "shared_sources": [
@@ -375,9 +417,10 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
         )
         trace.append(event)
 
+    retry_pending = worker_recovery.schedule(graph, state, updates, tasks, failures, round_no)
     continuing = bool(
         active
-        and can_follow_up
+        and (can_follow_up or retry_pending)
         and graph._within_time_budget(state)
         and any(t["status"] == "active" for t in tasks.values())
     )

@@ -48,6 +48,7 @@ class EvidenceRequest:
     cache: RankingCache | None = field(default_factory=_active_cache.get)
     worker_batch: "WorkerBatch | None" = None
     prefix_reused: bool = False
+    worker_recovery: bool = False
     strict_citations: bool = False
     draft: str = ""
 

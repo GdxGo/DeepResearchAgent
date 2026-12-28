@@ -129,6 +129,7 @@ class ResearchService:
             "max_workers": request.max_workers,
             "soft_token_budget": request.soft_token_budget,
             "economy": request.economy,
+            "worker_recovery": request.worker_recovery,
             "answer_repair": request.answer_repair,
             "max_reference_hops": request.max_reference_hops,
             "max_elapsed_seconds": request.max_elapsed_seconds,
@@ -228,6 +229,11 @@ class ResearchService:
                     else None
                 ),
             )
+        if request.worker_recovery:
+            from deep_research_agent.worker_recovery import counts
+
+            supervision["worker_recovery"] = True
+            collaboration.update(counts(state["trace"]))
         if request.answer_repair:
             outcomes = [
                 e.retrieval_details["outcome"]

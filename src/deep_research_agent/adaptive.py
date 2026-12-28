@@ -250,6 +250,7 @@ def dispatch(graph, state, tasks, active, can_follow_up):
     def priority(key):
         task = tasks[key]
         return (
+            "correction" not in task,
             not task.get("revisited", False),
             all(q in matched for q in task["topics"]),
             len(task["history"]),
