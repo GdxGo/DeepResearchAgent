@@ -6,6 +6,19 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第十七阶段 · HotpotQA 多跳问答实测
+
+从公开开发集固定抽取 12 道桥接题和 12 道比较题，用 DeepSeek Flash 完成 72 次作答。单次作答、串行 ReAct、并行双研究员的 Joint F1 分别为 0.4917、0.6496 和 0.6329。串行和并行都严格通过 10/24 题。并行耗时中位数比串行低 21.5%，两位研究员却有 22 道题选择了相同的段落。看板第 13 题展示这一行为如何导致关键材料漏检。
+
+[三种策略和失败复盘](docs/hotpot-v1.md) · [固定实验方案](data/benchmarks/hotpot-v1.json) · [逐题指标](docs/hotpot-v1-results.json)
+
+```powershell
+uv run --frozen python -m examples.hotpot --baseline
+Start-Process .\data\evaluations\hotpot-v1\index.html
+```
+
+![多跳问答回放](docs/hotpot-v1.png)
+
 ## 第十六阶段 · 公开检索基准与跨数据集评测
 
 用 BEIR 的 SciFact 和 NFCorpus 完整测试集评估研究员的检索组件。623 条查询、8,816 篇文档，比较 BM25、本地 E5 和 RRF 融合。相对 BM25，融合的 nDCG@10 分别提升 0.0352 和 0.0296。SciFact 上 E5 的 Recall@10 仍高于融合。独立核验 1,869 组排名，结果仅代表检索质量。
