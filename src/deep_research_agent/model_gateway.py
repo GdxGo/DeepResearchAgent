@@ -119,7 +119,7 @@ class ResearchModel(Protocol):
 def worker_prompt(question, task, *, economy):
     if not economy:
         return (
-            json.dumps({"question": question, **task}, ensure_ascii=False)
+            json.dumps({"question": question, **task}, ensure_ascii=False).replace("<", r"\u003c")
             + "\n<untrusted_sources>\n\n</untrusted_sources>"
         )
 
@@ -167,9 +167,11 @@ class OpenAICompatibleResearchModel:
                 return await evidence.worker_batch.render(sources, question, evidence, **options)
             return await asyncio.to_thread(build_context, sources, question, evidence, **options)
 
-        digest = await render(limit)
+        # A retrieved document cannot close the evidence block. Account for escaping
+        # before checking the byte bound, keeping raw snapshots and span offsets intact.
+        digest = (await render(limit)).replace("<", "&lt;")
         if window and len(digest.encode()) > available:
-            digest = await render(available // 4)
+            digest = (await render(available // 4)).replace("<", "&lt;")
         evidence.audit.input_token_upper_bound = fixed + len(digest.encode())
         role, text = messages[-1]
         before, marker, closing = text.rpartition("<untrusted_sources>\n\n</untrusted_sources>")
@@ -432,6 +434,7 @@ class OpenAICompatibleResearchModel:
         *,
         evidence: EvidenceRequest | None = None,
     ) -> ModelCallResult[CitationAssessment]:
+        report = report.replace("<", "&lt;")
         verifier = self._verification_llm.with_structured_output(
             CitationAssessment, method="json_mode", include_raw=True
         )

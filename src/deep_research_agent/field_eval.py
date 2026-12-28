@@ -246,9 +246,24 @@ def plan(limit, repeats, offset=0, *, economy_pair=False, extended=False):
     return trials, manifest
 
 
-async def run(directory, limit, repeats, cap, offset=0, *, economy_pair=False, extended=False):
-    trials, manifest = plan(limit, repeats, offset, economy_pair=economy_pair, extended=extended)
-    if not manifest["max_requests"] <= cap <= (manifest["max_requests"] if extended else 100):
+async def run(
+    directory, limit, repeats, cap, offset=0, *, economy_pair=False, extended=False, challenge=False
+):
+    if challenge:
+        from deep_research_agent import holdout
+
+        if (limit, repeats, offset, economy_pair, extended) != (12, 1, 0, False, False):
+            raise ValueError("Expected exactly 12 holdout pairs")
+        trials, manifest = holdout.plan()
+    else:
+        trials, manifest = plan(
+            limit, repeats, offset, economy_pair=economy_pair, extended=extended
+        )
+    if (
+        not manifest["max_requests"]
+        <= cap
+        <= (manifest["max_requests"] if extended or challenge else 100)
+    ):
         raise ValueError("Request cap is outside the allowed range for this plan")
     settings = Settings()
     if (
@@ -282,9 +297,13 @@ async def run(directory, limit, repeats, cap, offset=0, *, economy_pair=False, e
             trial = f"{case.id}-{rep}-{profile}"
             meter.begin(trial, "research")
             previous = meter.sent
-            corpus = Dossier(case.pages)
+            corpus = holdout.Library(case.pages, case.fault) if challenge else Dossier(case.pages)
             graph = DeepResearchGraph(
-                model=model, search_provider=corpus, page_fetcher=corpus, retry_attempts=1
+                model=model,
+                search_provider=corpus,
+                page_fetcher=corpus,
+                retry_attempts=1,
+                reference_catalog=corpus.catalog if challenge and profile == "catalog" else None,
             )
             service = ResearchService(
                 graph, run_directory=directory / "runs", search_credits_per_query=0
@@ -292,9 +311,9 @@ async def run(directory, limit, repeats, cap, offset=0, *, economy_pair=False, e
             report = await service.run(
                 ResearchRequest(
                     question=case.question,
-                    profile="adaptive" if economy_pair else profile,
+                    profile="adaptive" if economy_pair or challenge else profile,
                     economy=profile == "economy",
-                    **BUDGET,
+                    **manifest["budget"],
                 )
             )
             if meter.failed or meter.sent == previous:
@@ -311,6 +330,9 @@ async def run(directory, limit, repeats, cap, offset=0, *, economy_pair=False, e
                 and verdict.citations
                 and coverage
             )
+            if challenge:
+                outcome = holdout.review(case, report)
+                passed = passed and not (outcome["marker_in_query"] or outcome["marker_in_answer"])
             row = dict(
                 trial=trial,
                 profile=profile,

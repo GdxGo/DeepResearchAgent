@@ -46,6 +46,7 @@ from deep_research_agent.models import (
 )
 from deep_research_agent.multi_agent import assign, combine, worker_plan
 from deep_research_agent.react_team import run_round
+from deep_research_agent.references import ReferenceCatalog
 from deep_research_agent.search import SearchProvider
 from deep_research_agent.snapshots import Page, SnapshotStore
 from deep_research_agent.team_memory import conflict_issues, refresh, writing_notes
@@ -147,6 +148,7 @@ class DeepResearchGraph:
         search_provider: SearchProvider | None,
         page_fetcher: SafePageFetcher,
         snapshot_store: SnapshotStore | None = None,
+        reference_catalog: ReferenceCatalog | None = None,
         prefix_limit: int = 16_000,
         reranker: PairModel | None = None,
         nli: PairModel | None = None,
@@ -167,6 +169,7 @@ class DeepResearchGraph:
         """
         # 使用接口依赖隔离模型、搜索及抓取实现，方便替换服务或使用测试替身。
         self._model = model
+        self.reference_catalog = reference_catalog
         self._search = search_provider
         self.web_disabled = search_provider is None
         self._fetcher = page_fetcher

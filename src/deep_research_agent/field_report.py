@@ -155,16 +155,22 @@ def audit(directory, *, analyze=None):
     meta = json.loads((directory / "manifest.json").read_bytes())
     extended = meta.get("dataset") == "field-v5"
     economy_pair = tuple(meta["profiles"]) == ECONOMY_PAIR
-    schedule, expected = plan(
-        len(meta["cases"]),
-        meta["repeats"],
-        meta.get("offset", 0),
-        economy_pair=economy_pair,
-        extended=extended,
-    )
+    challenge = meta.get("dataset") == "holdout-v1"
+    if challenge:
+        from deep_research_agent import holdout
+
+        schedule, expected = holdout.plan()
+    else:
+        schedule, expected = plan(
+            len(meta["cases"]),
+            meta["repeats"],
+            meta.get("offset", 0),
+            economy_pair=economy_pair,
+            extended=extended,
+        )
     if any(meta[k] != v for k, v in expected.items()) or not expected["max_requests"] <= meta[
         "cap"
-    ] <= (expected["max_requests"] if extended else 100):
+    ] <= (expected["max_requests"] if extended or challenge else 100):
         raise ValueError("Experiment manifest does not match the current fixture or judge")
     groups = ledger(entries(directory / "requests.jsonl"), meta["cap"])
     totals = {
@@ -199,10 +205,16 @@ def audit(directory, *, analyze=None):
         passed = bool(
             verdict and all(facts) and verdict.grounded and verdict.citations and coverage
         )
+        extras = {}
+        if challenge:
+            if metrics.collaboration.get("catalog_enabled") != int(profile == "catalog"):
+                raise ValueError("Unexpected catalog policy")
+            extras = holdout.review(case, report)
+            passed = passed and not (extras["marker_in_answer"] or extras["marker_in_query"])
         if (
             report.run_id != run_id
             or report.question != case.question
-            or report.profile != ("adaptive" if economy_pair else profile)
+            or report.profile != ("adaptive" if economy_pair or challenge else profile)
             or metrics.supervision.get("economy", False) != (profile == "economy")
             or not 1 <= research["requests"] <= expected["budget"]["max_model_calls"]
             or judge["requests"] != 1
@@ -230,6 +242,7 @@ def audit(directory, *, analyze=None):
                 citations=verdict.citations if verdict else None,
                 required_cited=coverage,
                 sources=seen,
+                **extras,
                 **(
                     dict(
                         deferred=metrics.supervision["deferred_queries"],

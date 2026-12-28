@@ -230,6 +230,7 @@ class ResearchService:
         if request.max_reference_hops:
             paths = [e.retrieval_details for e in state["trace"] if e.operation == "reference_path"]
             collaboration.update(
+                catalog_enabled=int(self._graph.reference_catalog is not None),
                 reference_lookups=sum(p["reason"] == "lookup" for p in paths),
                 reference_resolved=sum(p["reason"] == "resolved" for p in paths),
                 reference_cycles=sum(p["reason"] == "cycle" for p in paths),

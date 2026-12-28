@@ -14,6 +14,53 @@ _POINTER = re.compile(
 )
 
 
+_TITLE = r"[\w -]{1,64}"
+_INLINE = re.compile(
+    rf"(?:详见|参见|查阅|参照|请查|依据|以|见|按)\s*《({_TITLE})》"
+    rf"(?:[，,；; ]*(?:或|也可查|备用|改查|备查|若不可用则查)\s*《({_TITLE})》)?"
+)
+
+
+class ReferenceCatalog:
+    """Host-supplied document identities. The model cannot extend this mapping."""
+
+    def __init__(self, documents: dict[str, str]):
+        self.entries = {}
+        for title, url in documents.items():
+            key = title.casefold()
+            if (
+                not re.fullmatch(_TITLE, title)
+                or title.strip() != title
+                or not url
+                or key in self.entries
+            ):
+                raise ValueError("Expected unique, non-empty catalog titles")
+            self.entries[key] = (title, url)
+
+    def contains(self, source):
+        return self.entries.get(source.title.casefold()) == (source.title, str(source.url))
+
+    def targets(self, source):
+        if (
+            not self.contains(source)
+            or source.fetch_status == "knowledge"
+            or source.truncated_by
+            or source.body_characters > len(source.content)
+        ):
+            return ()
+        keys = references(source)
+        if not keys:
+            matches = list(_INLINE.finditer(source.content[:4096]))
+            if len(matches) != 1:
+                return ()
+            keys = tuple(k for k in matches[0].groups() if k)
+        return tuple(
+            dict.fromkeys(
+                self.entries[k.casefold()][0] for k in keys if k.casefold() in self.entries
+            )
+        )
+
+
 def references(source: SourceRecord) -> tuple[str, ...]:
     if (
         source.fetch_status == "knowledge"
@@ -34,18 +81,18 @@ class Step:
     alternative: bool = False
 
 
-def next_step(root, sources, seen, limit, rejected):
+def next_step(root, sources, seen, limit, rejected, catalog=None):
     """Recompute from trusted source IDs after every batch. Backtrack on a dead end."""
     by_title = defaultdict(list)
     for s in sources:
-        if s.fetch_status != "knowledge":
+        if s.fetch_status != "knowledge" and (catalog is None or catalog.contains(s)):
             by_title[s.title.strip().casefold()].append(s)
 
     def visit(source, path, alternative):
         if source.id in path:
             return Step((*path, source.id), "cycle", alternative=alternative)
         path = (*path, source.id)
-        keys = references(source)
+        keys = catalog.targets(source) if catalog is not None else references(source)
         if not keys:
             reason = "resolved" if source.content.strip() else "empty_body"
             if source.truncated_by or source.body_characters > len(source.content):
@@ -78,7 +125,9 @@ async def expand(graph, state, updates):
     limit = state.get("max_reference_hops", 0)
     if not limit or state.get("knowledge_only") or graph.web_disabled:
         return
-    roots = [s for s in updates["sources"][len(state["sources"]) :] if references(s)]
+    catalog = getattr(graph, "reference_catalog", None)
+    targets = references if catalog is None else catalog.targets
+    roots = [s for s in updates["sources"][len(state["sources"]) :] if targets(s)]
     # Never restart depth at a descendant within this tool action.
     if not roots:
         return
@@ -115,7 +164,7 @@ async def expand(graph, state, updates):
         waiting = []
         for root in roots:
             rejected = []
-            step = next_step(root, current["sources"], seen, limit, rejected)
+            step = next_step(root, current["sources"], seen, limit, rejected, catalog)
             for failure in rejected:
                 if failure not in failures:
                     record(failure, failure.reason)
