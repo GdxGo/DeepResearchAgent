@@ -178,3 +178,48 @@ async def test_prompt_uses_rendered_bodies_only_after_truncation():
         80,
     )
     assert "Allowed citation IDs: none." in messages[0][1]
+
+
+async def test_resume_after_second_write_preserves_original_for_rollback(tmp_path):
+    import aiosqlite
+    from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+
+    from deep_research_agent.service import checkpoint_serializer
+
+    conn = aiosqlite.connect(tmp_path / "check.sqlite")
+    corpus = Replay(next(c.pages for _, c, _ in plan()[0] if c.id == "harp-locker"), "empty")
+    draft = "基本存放时限 6 小时 [S4]。原件不可读 [S3]。"
+    model = Writer(draft, "错误的来源 [S99]。")
+    graph = DeepResearchGraph(
+        model=model,
+        search_provider=corpus,
+        page_fetcher=corpus,
+        checkpointer=AsyncSqliteSaver(conn, serde=checkpoint_serializer()),
+    )
+    runner = ResearchService(graph, run_directory=tmp_path, checkpoint_connection=conn)
+    req = ResearchRequest(
+        question="请说明乐器柜基本存放时限。",
+        answer_repair=True,
+        max_search_queries=1,
+        max_model_calls=6,
+    )
+    writes = 0
+
+    async def pause(node):
+        nonlocal writes
+        writes += node == "synthesize"
+        if writes == 2:
+            raise InterruptedError
+
+    try:
+        with pytest.raises(InterruptedError):
+            await runner.run(req, run_id="resume", progress_callback=pause)
+        result = await runner.run(req, run_id="resume", resume=True)
+        assert result.answer_markdown == draft
+        assert result.metrics.model_calls == 6
+        assert result.metrics.supervision["repair_outcome"] == "rejected"
+        assert result.writing_sequence == next(
+            e.sequence for e in result.trace if e.operation == "write_report"
+        )
+    finally:
+        await conn.close()

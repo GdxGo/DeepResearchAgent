@@ -93,6 +93,10 @@ def render(runs, benchmark=None, *, demo=False):
         raise ValueError("Choose at least one run")
     payload = json.dumps(dict(runs=runs, benchmark=benchmark, demo=demo), ensure_ascii=False)
     script = (ASSETS / "app.js").read_text(encoding="utf8")
+    if (
+        benchmark and (benchmark.get("repair") or benchmark.get("policy") == "repair-fixtures")
+    ) or any(e["op"] == "answer_repair" for run in runs for e in run.get("events", [])):
+        script = (ASSETS / "repair.js").read_text(encoding="utf8") + "\n" + script
     if benchmark and benchmark.get("study"):
         script = (ASSETS / "study.js").read_text(encoding="utf8") + "\n" + script
     if benchmark and benchmark.get("robustness"):

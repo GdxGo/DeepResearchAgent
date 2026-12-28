@@ -87,8 +87,8 @@ def paired_p(pairs):
     return min(1.0, 2 * sum(comb(n, k) for k in range(min(wins, losses) + 1)) / 2**n)
 
 
-def validate(results):
-    trials, manifest = plan()
+def validate(results, *, protocol=plan):
+    trials, manifest = protocol()
     if (
         any(results["manifest"][key] != v for key, v in manifest.items())
         or results["manifest"]["cap"] != manifest["max_requests"]

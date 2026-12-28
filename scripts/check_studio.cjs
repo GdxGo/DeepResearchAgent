@@ -93,6 +93,16 @@ async function check() {
     assert.match(await text("#retrieval"), /6\/12/);
     assert.equal(await page.locator("[data-run]").count(), 0);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(pathToFileURL("data/evaluations/repair-v1-public.html").href);
+    assert.equal(await page.locator("#repair-pairs tbody tr").count(), 12);
+    assert.equal(await page.locator("[data-run]").count(), 0);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(pathToFileURL("data/evaluations/repair-v1-offline/index.html").href);
+    assert.match(await text("h1"), /纠错/);
+    assert.equal(await page.locator("#repair-table tbody tr").count(), 6);
+    await page.locator('[data-scenario="outage"]').click();
+    assert.match(await text("#details"), /S3/);
+    assert.match(await text("#details"), /已采用/);
     await page.goto(pathToFileURL("data/evaluations/multihop/index.html").href);
     assert.match(await text("h1"), /多跳/);
     assert.match(await text("tbody"), /160 \/ 240/);

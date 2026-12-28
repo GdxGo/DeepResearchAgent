@@ -1,0 +1,134 @@
+{
+  "policy": "repair-fixtures",
+  "dataset_sha256": "eb54c1fb6a43a7322e38cfb257ec08a1fdc836debc9d09fc0c7272b429d40441",
+  "cases": [
+    "reed-pass",
+    "tile-kiln",
+    "pine-queue",
+    "cove-lab",
+    "brass-key",
+    "leaf-dye",
+    "haze-walk",
+    "cedar-box",
+    "arc-trip",
+    "rain-mill",
+    "iris-seat",
+    "wind-post"
+  ],
+  "matrix": {
+    "clean": {
+      "before": 12,
+      "after": 12,
+      "extra_calls": 0,
+      "outcomes": [
+        "not_needed",
+        "not_needed",
+        "not_needed",
+        "not_needed",
+        "not_needed",
+        "not_needed",
+        "not_needed",
+        "not_needed",
+        "not_needed",
+        "not_needed",
+        "not_needed",
+        "not_needed"
+      ]
+    },
+    "outage": {
+      "before": 0,
+      "after": 12,
+      "extra_calls": 24,
+      "outcomes": [
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted"
+      ]
+    },
+    "unknown": {
+      "before": 0,
+      "after": 12,
+      "extra_calls": 24,
+      "outcomes": [
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted",
+        "accepted"
+      ]
+    },
+    "bad": {
+      "before": 0,
+      "after": 0,
+      "extra_calls": 24,
+      "outcomes": [
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected"
+      ]
+    },
+    "error": {
+      "before": 0,
+      "after": 0,
+      "extra_calls": 12,
+      "outcomes": [
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected"
+      ]
+    },
+    "tight": {
+      "before": 0,
+      "after": 0,
+      "extra_calls": 0,
+      "outcomes": [
+        "budget",
+        "budget",
+        "budget",
+        "budget",
+        "budget",
+        "budget",
+        "budget",
+        "budget",
+        "budget",
+        "budget",
+        "budget",
+        "budget"
+      ]
+    }
+  }
+}

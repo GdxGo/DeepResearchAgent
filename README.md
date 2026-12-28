@@ -6,6 +6,23 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第十三阶段 · 答案核验与自动纠错
+
+新增可选的 `--answer-repair`。写作时只允许引用实际可见的正文。核验发现错误时，系统可在原有预算内重写一次，再次核验失败则回退。默认关闭。
+
+在 12 道专门模拟主档不可用的新题上，严格通过从 0/12 到 8/12。纠错组 7 题首稿通过，1 题重写后通过。引用无正文来源的回答从 10 份降至 1 份，事实命中从 20/24 降至 18/24。另有 144 次离线故障注入，覆盖正常首稿、错误引用、预算不足与回退。
+
+[实验设计与失败分析](docs/repair-v1.md) · [题集](data/benchmarks/repair-v1.jsonl) · [逐题统计](docs/repair-v1-results.json)
+
+```powershell
+uv run --frozen python -m examples.repair_field --baseline
+uv run --frozen python -m examples.repair --check
+Start-Process .\data\evaluations\repair-v1-public.html
+Start-Process .\data\evaluations\repair-v1-offline\index.html
+```
+
+![引用与纠错复盘](docs/repair-v1.png)
+
 ## 第十二阶段 · 留出集泛化与工具故障评测
 
 在 12 道新编中文题上，用 DeepSeek Flash 对照独立索引与受控目录追踪。两组分别通过 7/12 和 10/12，目录组研究 Token 减少 20.3%。目录组取齐了 12 题所需正文，但有两份回答引用了无正文的主档，未通过严格引用检查。样本较小，配对差异未达到统计显著。

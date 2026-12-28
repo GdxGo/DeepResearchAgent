@@ -1,0 +1,1615 @@
+{
+  "policy": "field-v3",
+  "manifest": {
+    "dataset": "repair-v1",
+    "dataset_sha256": "eb54c1fb6a43a7322e38cfb257ec08a1fdc836debc9d09fc0c7272b429d40441",
+    "judge_sha256": "d9817648b238f5eb79ff324f33c583f94f9563b6d94082f85a2c594290156208",
+    "model": "deepseek-flash",
+    "cases": [
+      "reed-pass",
+      "tile-kiln",
+      "pine-queue",
+      "cove-lab",
+      "brass-key",
+      "leaf-dye",
+      "haze-walk",
+      "cedar-box",
+      "arc-trip",
+      "rain-mill",
+      "iris-seat",
+      "wind-post"
+    ],
+    "profiles": [
+      "catalog",
+      "repair"
+    ],
+    "repeats": 1,
+    "temperature": 0,
+    "thinking": "disabled",
+    "paid_search": false,
+    "budget": {
+      "max_iterations": 4,
+      "max_model_calls": 9,
+      "max_search_queries": 10,
+      "max_total_sources": 8,
+      "max_reference_hops": 2
+    },
+    "max_requests": 240,
+    "cap": 240,
+    "started_utc": "2026-12-28T05:56:27.120258+00:00"
+  },
+  "prices_per_million_usd_offpeak": {
+    "hit": 0.003,
+    "miss": 0.15,
+    "output": 0.6
+  },
+  "totals": {
+    "research": {
+      "hit": 69888,
+      "miss": 182055,
+      "output": 35157,
+      "prompt": 251943,
+      "requests": 180,
+      "tokens": 287100,
+      "peak_requests": 67,
+      "usd": 0.06656169
+    },
+    "judge": {
+      "hit": 128,
+      "miss": 19205,
+      "output": 1777,
+      "prompt": 19333,
+      "requests": 24,
+      "tokens": 21110,
+      "peak_requests": 9,
+      "usd": 0.005382534
+    }
+  },
+  "controls": [],
+  "profiles": {
+    "catalog": {
+      "trials": 12,
+      "searches": 114,
+      "hit": 32768,
+      "miss": 91455,
+      "output": 18042,
+      "passed": 0,
+      "fact_hits": 20,
+      "facts": 24,
+      "invalid_judges": 0,
+      "requests": 89,
+      "tokens": 142265,
+      "tokens_per_pass": null,
+      "usd": 0.03413988,
+      "median_ms": 10236.5,
+      "verifier_disagreements": 0
+    },
+    "repair": {
+      "trials": 12,
+      "searches": 109,
+      "hit": 37120,
+      "miss": 90600,
+      "output": 17115,
+      "passed": 8,
+      "fact_hits": 18,
+      "facts": 24,
+      "invalid_judges": 0,
+      "requests": 91,
+      "tokens": 144835,
+      "tokens_per_pass": 18104.4,
+      "usd": 0.03242181,
+      "median_ms": 10240.5,
+      "verifier_disagreements": 0
+    }
+  },
+  "pairs": [
+    {
+      "case": "reed-pass",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": -2428
+    },
+    {
+      "case": "tile-kiln",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": 4280
+    },
+    {
+      "case": "pine-queue",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": -1049
+    },
+    {
+      "case": "cove-lab",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -1163
+    },
+    {
+      "case": "brass-key",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": 540
+    },
+    {
+      "case": "leaf-dye",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": -225
+    },
+    {
+      "case": "haze-walk",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -809
+    },
+    {
+      "case": "cedar-box",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": -1029
+    },
+    {
+      "case": "arc-trip",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": 267
+    },
+    {
+      "case": "rain-mill",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": -573
+    },
+    {
+      "case": "iris-seat",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": 2098
+    },
+    {
+      "case": "wind-post",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": 2661
+    }
+  ],
+  "rows": [
+    {
+      "case": "reed-pass",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 1,
+      "ms": 9013,
+      "searches": 8,
+      "research": {
+        "hit": 2560,
+        "miss": 8874,
+        "output": 2071,
+        "prompt": 11434,
+        "requests": 8,
+        "tokens": 13505,
+        "peak_requests": 0,
+        "usd": 0.00258138
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1097,
+        "output": 79,
+        "prompt": 1097,
+        "requests": 1,
+        "tokens": 1176,
+        "peak_requests": 0,
+        "usd": 0.00021195
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "reed-pass",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 1,
+      "ms": 7916,
+      "searches": 8,
+      "research": {
+        "hit": 2432,
+        "miss": 7121,
+        "output": 1524,
+        "prompt": 9553,
+        "requests": 7,
+        "tokens": 11077,
+        "peak_requests": 0,
+        "usd": 0.001989846
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 986,
+        "output": 73,
+        "prompt": 986,
+        "requests": 1,
+        "tokens": 1059,
+        "peak_requests": 0,
+        "usd": 0.0001917
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0,
+        "outcome": "not_needed",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "tile-kiln",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 13276,
+      "searches": 8,
+      "research": {
+        "hit": 2816,
+        "miss": 8205,
+        "output": 1277,
+        "prompt": 11021,
+        "requests": 8,
+        "tokens": 12298,
+        "peak_requests": 0,
+        "usd": 0.002005398
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 830,
+        "output": 87,
+        "prompt": 830,
+        "requests": 1,
+        "tokens": 917,
+        "peak_requests": 0,
+        "usd": 0.0001767
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0,
+        "outcome": "not_needed",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "tile-kiln",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 16561,
+      "searches": 9,
+      "research": {
+        "hit": 1792,
+        "miss": 5285,
+        "output": 941,
+        "prompt": 7077,
+        "requests": 6,
+        "tokens": 8018,
+        "peak_requests": 0,
+        "usd": 0.001362726
+      },
+      "judge": {
+        "hit": 128,
+        "miss": 591,
+        "output": 78,
+        "prompt": 719,
+        "requests": 1,
+        "tokens": 797,
+        "peak_requests": 0,
+        "usd": 0.000135834
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "pine-queue",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 10440,
+      "searches": 10,
+      "research": {
+        "hit": 2688,
+        "miss": 8542,
+        "output": 1780,
+        "prompt": 11230,
+        "requests": 8,
+        "tokens": 13010,
+        "peak_requests": 0,
+        "usd": 0.002357364
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1038,
+        "output": 74,
+        "prompt": 1038,
+        "requests": 1,
+        "tokens": 1112,
+        "peak_requests": 0,
+        "usd": 0.0002001
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "pine-queue",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 9394,
+      "searches": 7,
+      "research": {
+        "hit": 3200,
+        "miss": 7133,
+        "output": 1628,
+        "prompt": 10333,
+        "requests": 8,
+        "tokens": 11961,
+        "peak_requests": 0,
+        "usd": 0.00205635
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 909,
+        "output": 64,
+        "prompt": 909,
+        "requests": 1,
+        "tokens": 973,
+        "peak_requests": 0,
+        "usd": 0.00017475
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0,
+        "outcome": "not_needed",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "cove-lab",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        false,
+        false
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": false,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 1,
+      "ms": 4833,
+      "searches": 8,
+      "research": {
+        "hit": 3328,
+        "miss": 6667,
+        "output": 1084,
+        "prompt": 9995,
+        "requests": 7,
+        "tokens": 11079,
+        "peak_requests": 0,
+        "usd": 0.001660434
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 422,
+        "output": 73,
+        "prompt": 422,
+        "requests": 1,
+        "tokens": 495,
+        "peak_requests": 0,
+        "usd": 0.0001071
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 1,
+        "outcome": "not_needed",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 0
+      }
+    },
+    {
+      "case": "cove-lab",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 1,
+      "ms": 9614,
+      "searches": 9,
+      "research": {
+        "hit": 2944,
+        "miss": 7878,
+        "output": 1420,
+        "prompt": 10822,
+        "requests": 8,
+        "tokens": 12242,
+        "peak_requests": 0,
+        "usd": 0.002042532
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 911,
+        "output": 78,
+        "prompt": 911,
+        "requests": 1,
+        "tokens": 989,
+        "peak_requests": 0,
+        "usd": 0.00018345
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "brass-key",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 1,
+      "ms": 55593,
+      "searches": 10,
+      "research": {
+        "hit": 2304,
+        "miss": 7155,
+        "output": 1310,
+        "prompt": 9459,
+        "requests": 7,
+        "tokens": 10769,
+        "peak_requests": 0,
+        "usd": 0.001866162
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 814,
+        "output": 87,
+        "prompt": 814,
+        "requests": 1,
+        "tokens": 901,
+        "peak_requests": 0,
+        "usd": 0.0001743
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "brass-key",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        false,
+        false
+      ],
+      "fact_count": 2,
+      "grounded": false,
+      "citations": false,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 1,
+      "ms": 5955,
+      "searches": 10,
+      "research": {
+        "hit": 3456,
+        "miss": 6801,
+        "output": 1052,
+        "prompt": 10257,
+        "requests": 7,
+        "tokens": 11309,
+        "peak_requests": 0,
+        "usd": 0.001661718
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 430,
+        "output": 72,
+        "prompt": 430,
+        "requests": 1,
+        "tokens": 502,
+        "peak_requests": 0,
+        "usd": 0.0001077
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 1,
+        "outcome": "not_needed",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 0
+      }
+    },
+    {
+      "case": "leaf-dye",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 12289,
+      "searches": 10,
+      "research": {
+        "hit": 2816,
+        "miss": 8709,
+        "output": 1734,
+        "prompt": 11525,
+        "requests": 8,
+        "tokens": 13259,
+        "peak_requests": 0,
+        "usd": 0.002355198
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 820,
+        "output": 77,
+        "prompt": 820,
+        "requests": 1,
+        "tokens": 897,
+        "peak_requests": 0,
+        "usd": 0.0001692
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0,
+        "outcome": "not_needed",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "leaf-dye",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 10774,
+      "searches": 10,
+      "research": {
+        "hit": 3328,
+        "miss": 8193,
+        "output": 1963,
+        "prompt": 11521,
+        "requests": 8,
+        "tokens": 13484,
+        "peak_requests": 0,
+        "usd": 0.002416734
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1063,
+        "output": 80,
+        "prompt": 1063,
+        "requests": 1,
+        "tokens": 1143,
+        "peak_requests": 0,
+        "usd": 0.00020745
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "haze-walk",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 10033,
+      "searches": 9,
+      "research": {
+        "hit": 2560,
+        "miss": 8883,
+        "output": 1601,
+        "prompt": 11443,
+        "requests": 8,
+        "tokens": 13044,
+        "peak_requests": 0,
+        "usd": 0.00230073
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1033,
+        "output": 86,
+        "prompt": 1033,
+        "requests": 1,
+        "tokens": 1119,
+        "peak_requests": 0,
+        "usd": 0.00020655
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "haze-walk",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        false,
+        false
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": false,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 6731,
+      "searches": 10,
+      "research": {
+        "hit": 3840,
+        "miss": 7103,
+        "output": 1292,
+        "prompt": 10943,
+        "requests": 7,
+        "tokens": 12235,
+        "peak_requests": 0,
+        "usd": 0.00185217
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 420,
+        "output": 57,
+        "prompt": 420,
+        "requests": 1,
+        "tokens": 477,
+        "peak_requests": 0,
+        "usd": 9.72e-05
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 1,
+        "outcome": "not_needed",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 0
+      }
+    },
+    {
+      "case": "cedar-box",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 1,
+      "ms": 10548,
+      "searches": 10,
+      "research": {
+        "hit": 2432,
+        "miss": 7390,
+        "output": 1370,
+        "prompt": 9822,
+        "requests": 7,
+        "tokens": 11192,
+        "peak_requests": 0,
+        "usd": 0.001937796
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 869,
+        "output": 63,
+        "prompt": 869,
+        "requests": 1,
+        "tokens": 932,
+        "peak_requests": 0,
+        "usd": 0.00016815
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0,
+        "outcome": "not_needed",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "cedar-box",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 1,
+      "ms": 11477,
+      "searches": 9,
+      "research": {
+        "hit": 3072,
+        "miss": 7736,
+        "output": 1413,
+        "prompt": 10808,
+        "requests": 8,
+        "tokens": 12221,
+        "peak_requests": 7,
+        "usd": 0.003818832
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 864,
+        "output": 73,
+        "prompt": 864,
+        "requests": 1,
+        "tokens": 937,
+        "peak_requests": 1,
+        "usd": 0.0003468
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "arc-trip",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 1,
+      "ms": 11883,
+      "searches": 10,
+      "research": {
+        "hit": 1920,
+        "miss": 7542,
+        "output": 1598,
+        "prompt": 9462,
+        "requests": 7,
+        "tokens": 11060,
+        "peak_requests": 7,
+        "usd": 0.00419172
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1094,
+        "output": 73,
+        "prompt": 1094,
+        "requests": 1,
+        "tokens": 1167,
+        "peak_requests": 1,
+        "usd": 0.0004158
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "arc-trip",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 1,
+      "ms": 12815,
+      "searches": 10,
+      "research": {
+        "hit": 2688,
+        "miss": 7120,
+        "output": 1519,
+        "prompt": 9808,
+        "requests": 7,
+        "tokens": 11327,
+        "peak_requests": 7,
+        "usd": 0.003974928
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 868,
+        "output": 77,
+        "prompt": 868,
+        "requests": 1,
+        "tokens": 945,
+        "peak_requests": 1,
+        "usd": 0.0003528
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0,
+        "outcome": "not_needed",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "rain-mill",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 11688,
+      "searches": 8,
+      "research": {
+        "hit": 2944,
+        "miss": 7526,
+        "output": 1370,
+        "prompt": 10470,
+        "requests": 8,
+        "tokens": 11840,
+        "peak_requests": 8,
+        "usd": 0.003919464
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 776,
+        "output": 81,
+        "prompt": 776,
+        "requests": 1,
+        "tokens": 857,
+        "peak_requests": 1,
+        "usd": 0.00033
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0,
+        "outcome": "not_needed",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "rain-mill",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        false,
+        false
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": false,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 6370,
+      "searches": 10,
+      "research": {
+        "hit": 3840,
+        "miss": 7182,
+        "output": 1391,
+        "prompt": 11022,
+        "requests": 7,
+        "tokens": 12413,
+        "peak_requests": 7,
+        "usd": 0.00384684
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 435,
+        "output": 74,
+        "prompt": 435,
+        "requests": 1,
+        "tokens": 509,
+        "peak_requests": 1,
+        "usd": 0.0002193
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 1,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 0
+      }
+    },
+    {
+      "case": "iris-seat",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 9873,
+      "searches": 10,
+      "research": {
+        "hit": 1920,
+        "miss": 7398,
+        "output": 1254,
+        "prompt": 9318,
+        "requests": 7,
+        "tokens": 10572,
+        "peak_requests": 7,
+        "usd": 0.00373572
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 850,
+        "output": 73,
+        "prompt": 850,
+        "requests": 1,
+        "tokens": 923,
+        "peak_requests": 1,
+        "usd": 0.0003426
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 1
+      }
+    },
+    {
+      "case": "iris-seat",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 9933,
+      "searches": 10,
+      "research": {
+        "hit": 3456,
+        "miss": 7765,
+        "output": 1449,
+        "prompt": 11221,
+        "requests": 8,
+        "tokens": 12670,
+        "peak_requests": 8,
+        "usd": 0.004089036
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 818,
+        "output": 68,
+        "prompt": 818,
+        "requests": 1,
+        "tokens": 886,
+        "peak_requests": 1,
+        "usd": 0.000327
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0,
+        "outcome": "budget",
+        "before": 1,
+        "after": null,
+        "blocked": [
+          "S3"
+        ],
+        "writes": 1
+      }
+    },
+    {
+      "case": "wind-post",
+      "profile": "repair",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 1,
+      "ms": 13823,
+      "searches": 10,
+      "research": {
+        "hit": 3712,
+        "miss": 9060,
+        "output": 1816,
+        "prompt": 12772,
+        "requests": 9,
+        "tokens": 14588,
+        "peak_requests": 9,
+        "usd": 0.004919472
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 830,
+        "output": 65,
+        "prompt": 830,
+        "requests": 1,
+        "tokens": 895,
+        "peak_requests": 1,
+        "usd": 0.000327
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0,
+        "outcome": "accepted",
+        "before": 1,
+        "after": 0,
+        "blocked": [
+          "S3"
+        ],
+        "writes": 2
+      }
+    },
+    {
+      "case": "wind-post",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        false,
+        false
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": false,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 1,
+      "ms": 7356,
+      "searches": 10,
+      "research": {
+        "hit": 3840,
+        "miss": 6787,
+        "output": 1300,
+        "prompt": 10627,
+        "requests": 7,
+        "tokens": 11927,
+        "peak_requests": 7,
+        "usd": 0.00361914
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 437,
+        "output": 65,
+        "prompt": 437,
+        "requests": 1,
+        "tokens": 502,
+        "peak_requests": 1,
+        "usd": 0.0002091
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 1,
+        "outcome": "off",
+        "before": null,
+        "after": null,
+        "blocked": [],
+        "writes": 0
+      }
+    }
+  ],
+  "repair": {
+    "groups": {
+      "catalog": {
+        "triggered": 12,
+        "no_writing": 2,
+        "collected": 12,
+        "unavailable": 10,
+        "first_pass": 0,
+        "revision_pass": 0,
+        "outcomes": {
+          "off": 12
+        }
+      },
+      "repair": {
+        "triggered": 12,
+        "no_writing": 3,
+        "collected": 12,
+        "unavailable": 1,
+        "first_pass": 7,
+        "revision_pass": 1,
+        "outcomes": {
+          "not_needed": 10,
+          "budget": 1,
+          "accepted": 1
+        }
+      }
+    },
+    "exact_p": 0.0078125,
+    "improved": [
+      "reed-pass",
+      "tile-kiln",
+      "pine-queue",
+      "leaf-dye",
+      "cedar-box",
+      "arc-trip",
+      "rain-mill",
+      "wind-post"
+    ],
+    "regressed": []
+  }
+}

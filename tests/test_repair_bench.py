@@ -49,3 +49,37 @@ async def test_repair_request_caps_before_transport(tmp_path):
     with pytest.raises(RuntimeError, match="refused"):
         await meter.before(httpx.Request("POST", URL + "/chat/completions"))
     assert meter.sent == 9
+
+
+def test_public_repair_audit_fails_closed_on_outcome_mismatch():
+    from examples.repair_field import check_decision
+
+    row = dict(
+        profile="repair",
+        verified=False,
+        analysis=dict(
+            outcome="accepted", before=1, after=0, writes=2, blocked=["S3"], unavailable_ids=[]
+        ),
+    )
+    with pytest.raises(ValueError, match="decision"):
+        check_decision(row)
+    row["verified"] = True
+    check_decision(row)
+    row["profile"] = "catalog"
+    with pytest.raises(ValueError, match="decision"):
+        check_decision(row)
+
+
+def test_cannot_describe_zero_writes_as_verified_or_rewritten():
+    from examples.repair_field import check_decision
+
+    row = dict(
+        profile="repair",
+        verified=True,
+        passed=True,
+        analysis=dict(
+            outcome="accepted", before=1, after=0, writes=0, blocked=["S3"], unavailable_ids=[]
+        ),
+    )
+    with pytest.raises(ValueError, match="decision"):
+        check_decision(row)
