@@ -1,0 +1,48 @@
+{
+  "version": "beir-v1",
+  "datasets": {
+    "scifact": {
+      "sha256": "536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165",
+      "documents": 5183,
+      "queries": 300,
+      "positive_pairs": 339
+    },
+    "nfcorpus": {
+      "sha256": "efe5be03f8c5b86a5870102d0599d227c8c6e2484328e68c6522560385671b0b",
+      "documents": 3633,
+      "queries": 323,
+      "positive_pairs": 12334
+    }
+  },
+  "split": "test",
+  "unit": "whole document, stripped title then body, ordered by string ID",
+  "arms": [
+    "bm25",
+    "e5",
+    "rrf"
+  ],
+  "bm25": "project BM25Index, unmodified defaults, full text",
+  "encoder": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3:mean-l2:query-passage-v1",
+  "max_tokens": 512,
+  "dense": "exact cosine, CPU float32, model truncation",
+  "candidate_depth": 100,
+  "rrf_k": 60,
+  "primary": "nDCG@10 (linear gain)",
+  "secondary": [
+    "Recall@10",
+    "MRR@10",
+    "Hit@10"
+  ],
+  "contrasts": [
+    "rrf-bm25",
+    "rrf-e5",
+    "e5-bm25"
+  ],
+  "bootstrap": {
+    "seed": 1601,
+    "draws": 10000,
+    "unit": "paired queries within each dataset",
+    "interval": "percentile 95%"
+  },
+  "scope": "no tuning on test split, no live API, no end-to-end answer accuracy"
+}
