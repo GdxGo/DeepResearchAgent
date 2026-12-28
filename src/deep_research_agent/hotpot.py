@@ -61,10 +61,10 @@ def dataset():
     return sample(json.loads(raw))
 
 
-def schedule(rows):
+def schedule(rows, arms=ARMS):
     for i, row in enumerate(rows):
-        start = i % 3
-        for arm in ARMS[start:] + ARMS[:start]:
+        start = i % len(arms)
+        for arm in arms[start:] + arms[:start]:
             yield row, arm
 
 
@@ -208,6 +208,11 @@ async def solve(task, arm, ask):
 async def run(rows, directory, cap, key, transport=None):
     if cap != LIMIT or len(rows) != 24 or sum(COST[a] for _, a in schedule(rows)) != cap:
         raise ValueError("invalid request allowance")
+    await run_trials(rows, directory, cap, key, transport, ARMS, COST, solve)
+
+
+async def run_trials(rows, directory, cap, key, transport, arms, costs, solver):
+    """Shared transport for frozen QA schedules. Each wrapper validates its own allowance."""
     directory.mkdir(parents=True, exist_ok=False)
     meter = Meter(directory, cap, research_limit=3)
     hooks = {"request": [meter.before], "response": [meter.after]}
@@ -242,12 +247,12 @@ async def run(rows, directory, cap, key, transport=None):
             except (ValueError, TypeError):
                 return None
 
-        for row, arm in schedule(rows):
+        for row, arm in schedule(rows, arms):
             trial = f"{row['id']}-{arm}"
-            meter.research_limit = COST[arm]
+            meter.research_limit = costs[arm]
             meter.begin(trial, "research")
             start = time.perf_counter()
-            result = await solve(inputs(row), arm, ask)
+            result = await solver(inputs(row), arm, ask)
             elapsed = round(1000 * (time.perf_counter() - start))
             if meter.remaining or meter.failed:
                 raise ValueError("incomplete trial")

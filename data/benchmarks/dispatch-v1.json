@@ -1,0 +1,61 @@
+{
+  "dataset": "HotpotQA distractor validation",
+  "sha256": "a178c67fccd3c3d001a790a9a6c21722a6767a6812221d43601ebade58ad98bb",
+  "sample": "exclude v1; first 12 valid 10-page records per type by SHA256(id); interleave",
+  "ids": [
+    "5add1aa65542990d50227de1",
+    "5a87136e5542991e771816b2",
+    "5a7e36815542995ed0d166d4",
+    "5ab6f9335542991d322236fc",
+    "5abee41a5542993fe9a41d79",
+    "5a77ca3955429967ab1052a3",
+    "5a7c4a6455429907fabeef53",
+    "5abe731255429965af743f0e",
+    "5ab1e3bb554299340b52541a",
+    "5a851cc85542997b5ce3ffa3",
+    "5ae61e7555429929b0807adf",
+    "5a75eb125542994ccc918659",
+    "5adcad175542994ed6169bc3",
+    "5a84be095542992a431d1a97",
+    "5ab56b3a554299637185c585",
+    "5ac0d1555542997d64295a5d",
+    "5a75436155429974ef308cbc",
+    "5abf877c5542990832d3a147",
+    "5a76648f5542992db9473795",
+    "5a8cf064554299585d9e3775",
+    "5a8a57fe55429930ff3c0da0",
+    "5a71166d5542994082a3e576",
+    "5a7717635542994aec3b71e3",
+    "5a7d2b535542995f4f402224"
+  ],
+  "arms": [
+    "team",
+    "split",
+    "dynamic"
+  ],
+  "requests": {
+    "team": 3,
+    "split": 3,
+    "dynamic": 3
+  },
+  "cap": 216,
+  "model": "deepseek-flash",
+  "temperature": 0,
+  "thinking": "disabled",
+  "unique_pages": 4,
+  "seeds": 2,
+  "order": "rotate left by question index modulo three",
+  "failure": "invalid final scores zero; resolve invalid reads according to arm",
+  "metric": "Joint F1",
+  "success": "Joint EM",
+  "paid_search": false,
+  "judge": false,
+  "prompts": "69dcd1b9add8db2f461918f645a8a6f1cf136f6a3888cb14e49d5ae029b2717e",
+  "policies": {
+    "team": "v1 sequential BM25 fallback",
+    "split": "alternating BM25 partition, local fallback",
+    "dynamic": "reserve valid picks, follow title links then BM25"
+  },
+  "secondary": "coverage, equal raw choices, resolution routes, tokens, latency",
+  "offline": "force both to rank 3 on remaining ten-page records; coverage only"
+}
