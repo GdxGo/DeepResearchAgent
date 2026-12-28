@@ -13,7 +13,7 @@ from deep_research_agent.evaluation import (
     persist_ablation_report,
     persist_experiment,
 )
-from deep_research_agent.models import REACT_PROFILES, ResearchProfile
+from deep_research_agent.models import REACT_PROFILES, VERIFIED_PROFILES, ResearchProfile
 from deep_research_agent.service import ConfigurationError, create_service
 
 
@@ -72,12 +72,20 @@ def _parser() -> argparse.ArgumentParser:
         default=0,
         help="Resolve explicit document references via the search provider (default off)",
     )
+    parser.add_argument(
+        "--answer-repair",
+        action="store_true",
+        help="Use body citations and allow one verified correction",
+    )
     parser.add_argument("--knowledge-only", action="store_true", help="Never search the web")
     return parser
 
 
 async def _run() -> int:
     args = _parser().parse_args()
+    if args.answer_repair and not set(args.profiles) <= VERIFIED_PROFILES:
+        print("--answer-repair requires verified profiles")
+        return 2
     if args.max_reference_hops and not set(args.profiles) <= REACT_PROFILES:
         print("--max-reference-hops requires react_team, shared_team or adaptive")
         return 2
@@ -129,6 +137,7 @@ async def _run() -> int:
         "max_workers": args.max_workers,
         "soft_token_budget": args.soft_token_budget,
         "economy": args.economy,
+        "answer_repair": args.answer_repair,
         "max_reference_hops": args.max_reference_hops,
         "max_elapsed_seconds": args.max_elapsed_seconds,
     }

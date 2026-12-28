@@ -19,6 +19,7 @@ import httpx  # 根据传输异常和 HTTP 状态码判断工具调用是否值�
 from langgraph.checkpoint.base import BaseCheckpointSaver  # 可选的工作流检查点存储接口。
 from langgraph.graph import END, START, StateGraph  # 状态图以及虚拟起点、终点。
 
+from deep_research_agent import answer_repair
 from deep_research_agent.adaptive import seed, worker_slots
 from deep_research_agent.context import EvidenceRequest, retrieval_scope
 from deep_research_agent.evidence import link_writing
@@ -70,6 +71,8 @@ class ResearchState(TypedDict):
     max_workers: NotRequired[int]
     soft_token_budget: NotRequired[int | None]
     economy: NotRequired[bool]
+    answer_repair: NotRequired[bool]
+    revision: NotRequired[dict | None]
     max_reference_hops: NotRequired[int]
     adaptive_width: NotRequired[int]
     retrieval: NotRequired[RetrievalStrategy]
@@ -251,7 +254,7 @@ class DeepResearchGraph:
         builder.add_conditional_edges(
             "verify",
             self._route_after_verification,
-            {"research": "research", "end": END},
+            {"research": "research", "revise": "synthesize", "end": END},
         )
         return builder.compile(checkpointer=checkpointer)
 
@@ -755,7 +758,12 @@ class DeepResearchGraph:
                 trace=[*state["trace"], event],
             )
         assessment = state["citation_assessment"]
-        repairing = state.get("repair_status") == "evidence_added" and assessment is not None
+        revision = state.get("revision")
+        if revision and not self._revision_budget(state, 2):
+            return self._finish_revision(state, {}, revision, "budget")
+        repairing = (
+            revision is not None or state.get("repair_status") == "evidence_added"
+        ) and assessment is not None
 
         if state["profile"] in REACT_PROFILES:
             notes = [t["finding"] for t in state["react_tasks"].values() if t["finding"]]
@@ -790,7 +798,12 @@ class DeepResearchGraph:
 
         result, event, error = await self._call_model(state, "write_report", write_report)
         if repairing and (result is None or not result.output.strip()):
-            return self._model_updates(state, event, result, error, repair_status="rewrite_failed")
+            updates = self._model_updates(
+                state, event, result, error, repair_status="rewrite_failed"
+            )
+            return (
+                self._finish_revision(state, updates, revision, "rejected") if revision else updates
+            )
         if result is None:
             # 即使生成失败也产出可持久化的说明文本，错误细节保存在 errors 和 trace。
             report = (
@@ -811,9 +824,39 @@ class DeepResearchGraph:
             gap_analysis=gap_analysis,
         )
 
+    def _revision_budget(self, state, reserve):
+        return self._within_time_budget(state) and worker_slots(state, reserve=reserve) >= 0
+
+    def _finish_revision(self, state, updates, revision, outcome):
+        candidate = updates.get("citation_assessment") if outcome != "budget" else None
+        if outcome != "accepted":
+            for key in ("report_markdown", "writing_sequence", "citation_assessment"):
+                updates[key] = revision[key]
+            updates["repair_status"] = "rewrite_failed"
+        trace = updates.get("trace", state["trace"])
+        event = self._event(
+            trace,
+            category="decision",
+            operation="answer_repair",
+            status="success" if outcome == "accepted" else "skipped",
+            output_summary=f"Answer correction: {outcome}. Blocked IDs: {revision['blocked']}.",
+        )
+        event.retrieval_details = dict(
+            outcome=outcome,
+            allowed=revision["allowed"],
+            blocked=revision["blocked"],
+            original_sequence=revision["writing_sequence"],
+            before=answer_repair.high_count(revision["citation_assessment"]),
+            after=answer_repair.high_count(candidate) if candidate is not None else None,
+        )
+        return dict(updates, trace=[*trace, event], pending_queries=[], revision=None)
+
     async def _verify(self, state: ResearchState) -> dict[str, object]:
         """检查引用标识，并在完整策略下执行语义核验及生成修复查询。"""
         # 所有策略都做本地结构检查：提取 [S数字] 引用，并检查是否存在对应来源。
+        revision = state.get("revision")
+        if revision and not self._revision_budget(state, 1):
+            return self._finish_revision(state, {}, revision, "budget")
         known_ids = {source.id for source in state["sources"]}
         cited_ids = set(re.findall(r"\[(S\d+)\]", state["report_markdown"]))
         structural_issues = [
@@ -865,6 +908,15 @@ class DeepResearchGraph:
                         reason="No evidence from this source was visible when writing the report.",
                     )
                 )
+        allowed = (
+            answer_repair.allowed_ids(state["sources"], writing)
+            if state.get("answer_repair")
+            else set()
+        )
+        if state.get("answer_repair"):
+            structural_issues.extend(
+                answer_repair.missing_support(cited_ids - allowed, structural_issues)
+            )
         if not cited_ids:
             # 完全缺少行内引用也视为高严重程度结构问题。
             structural_issues.append(
@@ -942,6 +994,19 @@ class DeepResearchGraph:
             ]
         else:
             semantic_issues = result.output.issues
+            if (
+                state.get("answer_repair")
+                and not result.output.valid
+                and not answer_repair.high_count(result.output)
+            ):
+                semantic_issues = [
+                    *semantic_issues,
+                    CitationIssue(
+                        claim="Unverified answer",
+                        severity="high",
+                        reason="Verifier rejected the draft without a high-severity explanation.",
+                    ),
+                ]
 
         # 统一合并结构问题和模型返回的语义问题；存在 high 问题才判定不通过。
         if state.get("team_memory"):
@@ -962,6 +1027,24 @@ class DeepResearchGraph:
             citation_assessment=assessment,
             pending_queries=follow_ups if can_repair else [],
         )
+        if revision:
+            # Recheck the exact candidate. Do not spend a third pass or drop a supported source.
+            accept = assessment.valid and set(revision["keep"]) <= cited_ids
+            return self._finish_revision(
+                state, updates, revision, "accepted" if accept else "rejected"
+            )
+        if (
+            state.get("answer_repair")
+            and not assessment.valid
+            and result is not None
+            and allowed
+            and state["report_markdown"].strip()
+            and ((cited_ids - allowed and cited_ids & allowed) or not can_repair)
+        ):
+            draft = answer_repair.revision_record(state, assessment, allowed)
+            if not self._revision_budget({**state, **updates}, 2):
+                return self._finish_revision(state, updates, draft, "budget")
+            return dict(updates, revision=draft, pending_queries=[])
         if not assessment.valid:
             trace = [*state["trace"], event]
             reason = "No new actionable queries; retaining the current report."
@@ -1061,6 +1144,8 @@ class DeepResearchGraph:
         """完整策略核验未通过且仍有预算时补查，其余情况结束执行。"""
         if state["profile"] not in VERIFIED_PROFILES:
             return "end"
+        if state.get("revision"):
+            return "revise"
         assessment = state["citation_assessment"]
         if (
             assessment
@@ -1129,6 +1214,12 @@ class DeepResearchGraph:
                     knowledge_spans=state.get("knowledge_spans", []),
                     reranker=self.reranker,
                     worker_batch=worker_batch,
+                    strict_citations=bool(
+                        state.get("answer_repair") and operation == "write_report"
+                    ),
+                    draft=state["report_markdown"]
+                    if state.get("revision") and operation == "write_report"
+                    else "",
                 )
                 result = await call(evidence=evidence)
             else:

@@ -129,6 +129,7 @@ class ResearchService:
             "max_workers": request.max_workers,
             "soft_token_budget": request.soft_token_budget,
             "economy": request.economy,
+            "answer_repair": request.answer_repair,
             "max_reference_hops": request.max_reference_hops,
             "max_elapsed_seconds": request.max_elapsed_seconds,
             "iteration": 0,
@@ -226,6 +227,15 @@ class ResearchService:
                     if request.soft_token_budget is not None and not missing_usage
                     else None
                 ),
+            )
+        if request.answer_repair:
+            outcomes = [
+                e.retrieval_details["outcome"]
+                for e in state["trace"]
+                if e.operation == "answer_repair"
+            ]
+            supervision.update(
+                answer_repair=True, repair_outcome=outcomes[-1] if outcomes else "not_needed"
             )
         if request.max_reference_hops:
             paths = [e.retrieval_details for e in state["trace"] if e.operation == "reference_path"]

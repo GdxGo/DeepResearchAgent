@@ -38,6 +38,12 @@ DETAILS = {
     "prefix_reused",
     "depth",
     "alternative",
+    "allowed",
+    "blocked",
+    "outcome",
+    "before",
+    "after",
+    "original_sequence",
 }
 
 
