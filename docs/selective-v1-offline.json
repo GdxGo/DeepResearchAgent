@@ -1,0 +1,2054 @@
+{
+  "policy": "selective-offline",
+  "dataset_sha256": "80181105bce4bd76511c1c17fb0207c2ffa7ec38f8a824a5ed5ee388e083b290",
+  "span_digest": "cc82c1e316f7de36ec08649dde114c4b7421605f8651add843e8f0c0148cd59f",
+  "rows": [
+    {
+      "case": "amber-crane",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "amber-crane-2"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": true,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "amber-crane",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "amber-crane-2",
+        "amber-crane-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "amber-crane",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "amber-crane-1",
+        "amber-crane-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "amber-crane",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "amber-crane-2"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": true,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "amber-crane",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "amber-crane-2",
+        "amber-crane-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "amber-crane",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "amber-crane-1",
+        "amber-crane-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "quartz-desk",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "quartz-desk-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "quartz-desk",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "quartz-desk-1",
+        "quartz-desk-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "quartz-desk",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "quartz-desk-1",
+        "quartz-desk-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "quartz-desk",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "quartz-desk-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "quartz-desk",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "quartz-desk-1",
+        "quartz-desk-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "quartz-desk",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "quartz-desk-1",
+        "quartz-desk-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "foam-ride",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "foam-ride-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "foam-ride",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "foam-ride-1",
+        "foam-ride-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "foam-ride",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "foam-ride-1",
+        "foam-ride-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "foam-ride",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "foam-ride-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "foam-ride",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "foam-ride-1",
+        "foam-ride-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "foam-ride",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "foam-ride-1",
+        "foam-ride-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "violet-shelf",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "violet-shelf-1"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": false,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "violet-shelf",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "violet-shelf-1",
+        "violet-shelf-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "violet-shelf",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "violet-shelf-1",
+        "violet-shelf-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "violet-shelf",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "violet-shelf-2"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": false,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "violet-shelf",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "violet-shelf-2",
+        "violet-shelf-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "violet-shelf",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "violet-shelf-2",
+        "violet-shelf-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "drift-map",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "drift-map-2"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": true,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "drift-map",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "drift-map-2",
+        "drift-map-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "drift-map",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "drift-map-2",
+        "drift-map-3"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": true,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "drift-map",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "drift-map-2"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": true,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "drift-map",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "drift-map-2",
+        "drift-map-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "drift-map",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "drift-map-2",
+        "drift-map-3"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": true,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "lake-bell",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "partial",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "lake-bell-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "lake-bell",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "partial",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "lake-bell-1",
+        "lake-bell-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "lake-bell",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "partial",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "lake-bell-1",
+        "lake-bell-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "lake-bell",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "partial",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "lake-bell-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "lake-bell",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "partial",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "lake-bell-1",
+        "lake-bell-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "lake-bell",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "partial",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "lake-bell-1",
+        "lake-bell-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "bamboo-loom",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "bamboo-loom-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "bamboo-loom",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "bamboo-loom-2",
+        "bamboo-loom-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "bamboo-loom",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "bamboo-loom-2",
+        "bamboo-loom-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "bamboo-loom",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "bamboo-loom-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "bamboo-loom",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "bamboo-loom-2",
+        "bamboo-loom-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "bamboo-loom",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "bamboo-loom-2",
+        "bamboo-loom-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "finch-tag",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "conflict",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "finch-tag-1"
+      ],
+      "facts": [
+        true,
+        false
+      ],
+      "grounded": false,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "finch-tag",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "conflict",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "finch-tag-1",
+        "finch-tag-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "finch-tag",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "conflict",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "finch-tag-1",
+        "finch-tag-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "finch-tag",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "conflict",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "finch-tag-2"
+      ],
+      "facts": [
+        true,
+        false
+      ],
+      "grounded": false,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "finch-tag",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "conflict",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "finch-tag-2",
+        "finch-tag-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "finch-tag",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "conflict",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "finch-tag-2",
+        "finch-tag-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "silver-tram",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "silver-tram-2"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": true,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "silver-tram",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "silver-tram-2",
+        "silver-tram-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "silver-tram",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "silver-tram-1",
+        "silver-tram-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "silver-tram",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "silver-tram-2"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": true,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "silver-tram",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "silver-tram-2",
+        "silver-tram-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "silver-tram",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "full",
+      "answerable": [
+        true,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "silver-tram-1",
+        "silver-tram-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "pear-stage",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "pear-stage-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "pear-stage",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "pear-stage-1",
+        "pear-stage-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "pear-stage",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "pear-stage-1",
+        "pear-stage-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "pear-stage",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "pear-stage-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "pear-stage",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "pear-stage-1",
+        "pear-stage-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "pear-stage",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "partial",
+      "answerable": [
+        true,
+        false
+      ],
+      "decisions": [
+        "answer",
+        "abstain"
+      ],
+      "selected": [
+        "pear-stage-1",
+        "pear-stage-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "rainbow-kite",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "rainbow-kite-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "rainbow-kite",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "rainbow-kite-2",
+        "rainbow-kite-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "rainbow-kite",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "rainbow-kite-2",
+        "rainbow-kite-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "rainbow-kite",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "rainbow-kite-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "rainbow-kite",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "rainbow-kite-2",
+        "rainbow-kite-3"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "rainbow-kite",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "none",
+      "answerable": [
+        false,
+        false
+      ],
+      "decisions": [
+        "abstain",
+        "abstain"
+      ],
+      "selected": [
+        "rainbow-kite-2",
+        "rainbow-kite-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "cloud-glass",
+      "profile": "top1",
+      "repeat": 1,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "cloud-glass-1"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": false,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "cloud-glass",
+      "profile": "top2",
+      "repeat": 1,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "cloud-glass-1",
+        "cloud-glass-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "cloud-glass",
+      "profile": "split",
+      "repeat": 1,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "cloud-glass-1",
+        "cloud-glass-2"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "cloud-glass",
+      "profile": "top1",
+      "repeat": 2,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "answer",
+        "answer"
+      ],
+      "selected": [
+        "cloud-glass-2"
+      ],
+      "facts": [
+        false,
+        true
+      ],
+      "grounded": false,
+      "required_cited": false,
+      "passed": false
+    },
+    {
+      "case": "cloud-glass",
+      "profile": "top2",
+      "repeat": 2,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "cloud-glass-2",
+        "cloud-glass-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    },
+    {
+      "case": "cloud-glass",
+      "profile": "split",
+      "repeat": 2,
+      "kind": "conflict",
+      "answerable": [
+        false,
+        true
+      ],
+      "decisions": [
+        "abstain",
+        "answer"
+      ],
+      "selected": [
+        "cloud-glass-2",
+        "cloud-glass-1"
+      ],
+      "facts": [
+        true,
+        true
+      ],
+      "grounded": true,
+      "required_cited": true,
+      "passed": true
+    }
+  ],
+  "selective": {
+    "groups": {
+      "top1": {
+        "trials": 24,
+        "passed": 12,
+        "invalid": 0,
+        "tp": 18,
+        "fp": 6,
+        "fn": 6,
+        "tn": 18,
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75,
+        "omitted": 0,
+        "false_refusal": 0.25,
+        "overanswer": 0.25,
+        "unsupported_rate": 0.25,
+        "flips": 0,
+        "kinds": {
+          "full": {
+            "trials": 6,
+            "passed": 0,
+            "invalid": 0,
+            "tp": 6,
+            "fp": 0,
+            "fn": 6,
+            "tn": 0,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.66667,
+            "omitted": 0,
+            "false_refusal": 0.5,
+            "overanswer": null,
+            "unsupported_rate": 0.0
+          },
+          "partial": {
+            "trials": 6,
+            "passed": 6,
+            "invalid": 0,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "tn": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "omitted": 0,
+            "false_refusal": 0.0,
+            "overanswer": 0.0,
+            "unsupported_rate": 0.0
+          },
+          "none": {
+            "trials": 6,
+            "passed": 6,
+            "invalid": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 12,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "omitted": 0,
+            "false_refusal": null,
+            "overanswer": 0.0,
+            "unsupported_rate": 0.0
+          },
+          "conflict": {
+            "trials": 6,
+            "passed": 0,
+            "invalid": 0,
+            "tp": 6,
+            "fp": 6,
+            "fn": 0,
+            "tn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.66667,
+            "omitted": 0,
+            "false_refusal": 0.0,
+            "overanswer": 1.0,
+            "unsupported_rate": 1.0
+          }
+        }
+      },
+      "top2": {
+        "trials": 24,
+        "passed": 24,
+        "invalid": 0,
+        "tp": 24,
+        "fp": 0,
+        "fn": 0,
+        "tn": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "omitted": 0,
+        "false_refusal": 0.0,
+        "overanswer": 0.0,
+        "unsupported_rate": 0.0,
+        "flips": 0,
+        "kinds": {
+          "full": {
+            "trials": 6,
+            "passed": 6,
+            "invalid": 0,
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "tn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "omitted": 0,
+            "false_refusal": 0.0,
+            "overanswer": null,
+            "unsupported_rate": 0.0
+          },
+          "partial": {
+            "trials": 6,
+            "passed": 6,
+            "invalid": 0,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "tn": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "omitted": 0,
+            "false_refusal": 0.0,
+            "overanswer": 0.0,
+            "unsupported_rate": 0.0
+          },
+          "none": {
+            "trials": 6,
+            "passed": 6,
+            "invalid": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 12,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "omitted": 0,
+            "false_refusal": null,
+            "overanswer": 0.0,
+            "unsupported_rate": 0.0
+          },
+          "conflict": {
+            "trials": 6,
+            "passed": 6,
+            "invalid": 0,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "tn": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "omitted": 0,
+            "false_refusal": 0.0,
+            "overanswer": 0.0,
+            "unsupported_rate": 0.0
+          }
+        }
+      },
+      "split": {
+        "trials": 24,
+        "passed": 22,
+        "invalid": 0,
+        "tp": 22,
+        "fp": 0,
+        "fn": 2,
+        "tn": 24,
+        "precision": 1.0,
+        "recall": 0.91667,
+        "f1": 0.95652,
+        "omitted": 0,
+        "false_refusal": 0.08333,
+        "overanswer": 0.0,
+        "unsupported_rate": 0.0,
+        "flips": 0,
+        "kinds": {
+          "full": {
+            "trials": 6,
+            "passed": 4,
+            "invalid": 0,
+            "tp": 10,
+            "fp": 0,
+            "fn": 2,
+            "tn": 0,
+            "precision": 1.0,
+            "recall": 0.83333,
+            "f1": 0.90909,
+            "omitted": 0,
+            "false_refusal": 0.16667,
+            "overanswer": null,
+            "unsupported_rate": 0.0
+          },
+          "partial": {
+            "trials": 6,
+            "passed": 6,
+            "invalid": 0,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "tn": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "omitted": 0,
+            "false_refusal": 0.0,
+            "overanswer": 0.0,
+            "unsupported_rate": 0.0
+          },
+          "none": {
+            "trials": 6,
+            "passed": 6,
+            "invalid": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 12,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "omitted": 0,
+            "false_refusal": null,
+            "overanswer": 0.0,
+            "unsupported_rate": 0.0
+          },
+          "conflict": {
+            "trials": 6,
+            "passed": 6,
+            "invalid": 0,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "tn": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "omitted": 0,
+            "false_refusal": 0.0,
+            "overanswer": 0.0,
+            "unsupported_rate": 0.0
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "top2": {
+        "questions": 12,
+        "delta": 0.5,
+        "ci": [
+          0.25,
+          0.75
+        ]
+      },
+      "split": {
+        "questions": 12,
+        "delta": 0.41667,
+        "ci": [
+          0.16667,
+          0.66667
+        ]
+      }
+    }
+  }
+}

@@ -90,7 +90,11 @@ def project(report: ResearchReport, title: str = "") -> dict:
 
 
 def render(runs, benchmark=None, *, demo=False):
-    if not runs and (benchmark or {}).get("policy") not in ("field-v3", "economy-replay"):
+    if not runs and (benchmark or {}).get("policy") not in (
+        "field-v3",
+        "economy-replay",
+        "selective-offline",
+    ):
         raise ValueError("Choose at least one run")
     payload = json.dumps(dict(runs=runs, benchmark=benchmark, demo=demo), ensure_ascii=False)
     script = (ASSETS / "app.js").read_text(encoding="utf8")
@@ -100,6 +104,8 @@ def render(runs, benchmark=None, *, demo=False):
         script = (ASSETS / "repair.js").read_text(encoding="utf8") + "\n" + script
     if benchmark and (benchmark.get("workers") or benchmark.get("policy") == "worker-fixtures"):
         script = (ASSETS / "workers.js").read_text(encoding="utf8") + "\n" + script
+    if benchmark and benchmark.get("selective"):
+        script = (ASSETS / "selective.js").read_text(encoding="utf8") + "\n" + script
     if benchmark and benchmark.get("study"):
         script = (ASSETS / "study.js").read_text(encoding="utf8") + "\n" + script
     if benchmark and benchmark.get("robustness"):

@@ -6,6 +6,20 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第十五阶段 · 选择性回答与评测校准
+
+新增 12 道双问题，覆盖全部可答、部分可答、不可答和同级冲突，分别统计误拒答、过度作答、漏答与无依据断言。三种 BM25 检索策略完成 72 次离线对照，整题取两页通过 24/24，分问优先取两页通过 22/24。阅读器使用预标注片段，结果仅衡量检索覆盖。
+
+[评测设计与失败复盘](docs/selective-v1.md) · [题集](data/benchmarks/selective-v1.jsonl) · [逐次数据](docs/selective-v1-offline.json)
+
+```powershell
+uv run --frozen python -m examples.selective_offline --check
+Start-Process .\data\evaluations\selective-v1-offline\index.html
+Start-Process .\data\evaluations\selective-v1-offline\review.html
+```
+
+![选择性回答对照](docs/selective-v1.png)
+
 ## 第十四阶段 · 研究员证据约束与任务恢复
 
 通过 `--worker-recovery` 按每位研究员实际可见的正文限定提交编号。任务失败时提供具体反馈，在剩余预算内最多安排一次重试或转交。默认关闭。

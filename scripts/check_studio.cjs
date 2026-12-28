@@ -93,6 +93,14 @@ async function check() {
     assert.match(await text("#retrieval"), /6\/12/);
     assert.equal(await page.locator("[data-run]").count(), 0);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(pathToFileURL("data/evaluations/selective-v1-offline/index.html").href);
+    assert.equal(await page.locator("#selective-stats tbody tr").count(), 3);
+    await page.selectOption("#select-kind", "conflict");
+    assert.equal(await page.locator("#selective-cases tbody tr").count(), 6);
+    assert.match(await text("#selective-cases"), /violet-shelf/);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(pathToFileURL("data/evaluations/selective-v1-offline/review.html").href);
+    assert.equal(await page.locator("#jump option").count(), 76);
     await page.goto(pathToFileURL("data/evaluations/workers-v1-offline/index.html").href);
     assert.equal(await page.locator("#worker-fixtures tbody tr").count(), 7);
     await page.locator('[data-worker-case="fail"]').click();
