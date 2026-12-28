@@ -155,11 +155,12 @@ def audit(directory, *, analyze=None):
     meta = json.loads((directory / "manifest.json").read_bytes())
     extended = meta.get("dataset") == "field-v5"
     economy_pair = tuple(meta["profiles"]) == ECONOMY_PAIR
-    challenge = meta.get("dataset") == "holdout-v1"
+    repair = meta.get("dataset") == "repair-v1"
+    challenge = repair or meta.get("dataset") == "holdout-v1"
     if challenge:
         from deep_research_agent import holdout
 
-        schedule, expected = holdout.plan()
+        schedule, expected = holdout.repair_plan() if repair else holdout.plan()
     else:
         schedule, expected = plan(
             len(meta["cases"]),
@@ -207,8 +208,12 @@ def audit(directory, *, analyze=None):
         )
         extras = {}
         if challenge:
-            if metrics.collaboration.get("catalog_enabled") != int(profile == "catalog"):
+            if metrics.collaboration.get("catalog_enabled") != int(
+                profile in ("catalog", "repair")
+            ):
                 raise ValueError("Unexpected catalog policy")
+            if metrics.supervision.get("answer_repair", False) != (profile == "repair"):
+                raise ValueError("Unexpected answer policy")
             extras = holdout.review(case, report)
             passed = passed and not (extras["marker_in_answer"] or extras["marker_in_query"])
         if (

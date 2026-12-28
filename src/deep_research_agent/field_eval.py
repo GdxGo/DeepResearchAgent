@@ -149,7 +149,8 @@ def append(path, row):
 class Meter:
     """Serial trials, concurrent workers. Reserve synchronously before each HTTP send."""
 
-    def __init__(self, directory, cap):
+    def __init__(self, directory, cap, *, research_limit=BUDGET["max_model_calls"]):
+        self.research_limit = research_limit
         self.path = directory / "requests.jsonl"
         self.cap = cap
         self.sent = 0
@@ -159,7 +160,7 @@ class Meter:
 
     def begin(self, trial, role):
         self.trial, self.role = trial, role
-        self.remaining = 1 if role == "judge" else BUDGET["max_model_calls"]
+        self.remaining = 1 if role == "judge" else self.research_limit
 
     async def before(self, request):
         if (
@@ -247,14 +248,26 @@ def plan(limit, repeats, offset=0, *, economy_pair=False, extended=False):
 
 
 async def run(
-    directory, limit, repeats, cap, offset=0, *, economy_pair=False, extended=False, challenge=False
+    directory,
+    limit,
+    repeats,
+    cap,
+    offset=0,
+    *,
+    economy_pair=False,
+    extended=False,
+    challenge=False,
+    repair=False,
 ):
+    if challenge and repair:
+        raise ValueError("Choose one protocol")
+    challenge = challenge or repair
     if challenge:
         from deep_research_agent import holdout
 
         if (limit, repeats, offset, economy_pair, extended) != (12, 1, 0, False, False):
             raise ValueError("Expected exactly 12 holdout pairs")
-        trials, manifest = holdout.plan()
+        trials, manifest = holdout.repair_plan() if repair else holdout.plan()
     else:
         trials, manifest = plan(
             limit, repeats, offset, economy_pair=economy_pair, extended=extended
@@ -273,7 +286,7 @@ async def run(
     ):
         raise ValueError("Expected configured deepseek-flash at api.deepseek.com")
     directory.mkdir(parents=True, exist_ok=False)
-    meter = Meter(directory, cap)
+    meter = Meter(directory, cap, research_limit=manifest["budget"]["max_model_calls"])
     manifest.update(cap=cap, started_utc=datetime.now(UTC).isoformat())
     (directory / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf8")
     async with httpx.AsyncClient(
@@ -303,7 +316,9 @@ async def run(
                 search_provider=corpus,
                 page_fetcher=corpus,
                 retry_attempts=1,
-                reference_catalog=corpus.catalog if challenge and profile == "catalog" else None,
+                reference_catalog=corpus.catalog
+                if challenge and profile in ("catalog", "repair")
+                else None,
             )
             service = ResearchService(
                 graph, run_directory=directory / "runs", search_credits_per_query=0
@@ -313,6 +328,7 @@ async def run(
                     question=case.question,
                     profile="adaptive" if economy_pair or challenge else profile,
                     economy=profile == "economy",
+                    answer_repair=repair and profile == "repair",
                     **manifest["budget"],
                 )
             )

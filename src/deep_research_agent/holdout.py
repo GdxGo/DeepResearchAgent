@@ -42,19 +42,39 @@ def plan():
     cases = [Challenge.model_validate_json(line) for line in raw.splitlines()]
     if len({c.id for c in cases}) != 12 or any(sum(c.kind == k for c in cases) != 3 for k in KINDS):
         raise ValueError("Expected three distinct questions per stratum")
-    return list(schedule(cases, 1, ARMS)), dict(
-        dataset="holdout-v1",
+    return _manifest(DATA, raw, cases, ARMS, LIMITS)
+
+
+REPAIR_DATA = DATA.with_name("repair-v1.jsonl")
+REPAIR_ARMS = ("catalog", "repair")
+
+
+def repair_plan():
+    raw = REPAIR_DATA.read_bytes()
+    cases = [Challenge.model_validate_json(line) for line in raw.splitlines()]
+    if (
+        len(cases) != 12
+        or len({c.id for c in cases}) != 12
+        or any(sum(c.fault == k for c in cases) != 6 for k in ("fetch", "empty"))
+    ):
+        raise ValueError("Expected twelve distinct outages balanced by failure type")
+    return _manifest(REPAIR_DATA, raw, cases, REPAIR_ARMS, dict(LIMITS, max_model_calls=9))
+
+
+def _manifest(path, raw, cases, arms, limits):
+    return list(schedule(cases, 1, arms)), dict(
+        dataset=path.stem,
         dataset_sha256=hashlib.sha256(raw).hexdigest(),
         judge_sha256=hashlib.sha256(JUDGE.encode()).hexdigest(),
         model=MODEL,
         cases=[c.id for c in cases],
-        profiles=list(ARMS),
+        profiles=list(arms),
         repeats=1,
         temperature=0,
         thinking="disabled",
         paid_search=False,
-        budget=LIMITS,
-        max_requests=len(cases) * 2 * (LIMITS["max_model_calls"] + 1),
+        budget=limits,
+        max_requests=len(cases) * 2 * (limits["max_model_calls"] + 1),
     )
 
 
