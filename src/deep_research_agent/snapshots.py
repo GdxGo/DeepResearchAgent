@@ -3,6 +3,7 @@
 import hashlib
 import re
 from pathlib import Path
+from threading import Lock
 from uuid import uuid4
 
 from bs4 import BeautifulSoup, NavigableString, Tag
@@ -124,17 +125,27 @@ def normalize(raw: str, *, html: bool = True) -> Page:
     return Page(text="\n".join(parts), blocks=blocks, status="body" if parts else "empty")
 
 
+# Bound lock memory while serializing publication of identical content across store
+# instances. Atomic replacement still protects readers in other processes.
+_SNAPSHOT_LOCKS = tuple(Lock() for _ in range(256))
+
+
 class SnapshotStore:
     def __init__(self, directory: Path):
         self.directory = directory
 
     def save(self, page: Page) -> str:
-        key = page.version
+        payload = page.model_dump_json()
+        key = digest(payload)
+        with _SNAPSHOT_LOCKS[int(key[:2], 16)]:
+            self._publish(key, payload.encode())
+        return key
+
+    def _publish(self, key: str, payload: bytes) -> None:
         self.directory.mkdir(parents=True, exist_ok=True)
         target = self.directory / f"{key}.json"
-        payload = page.model_dump_json().encode()
         if target.exists() and target.read_bytes() == payload:
-            return key
+            return
         tmp = target.with_suffix(f".{uuid4().hex}.tmp")
         try:
             tmp.write_bytes(payload)
@@ -146,12 +157,13 @@ class SnapshotStore:
                     raise
         finally:
             tmp.unlink(missing_ok=True)
-        return key
 
     def load(self, key: str) -> Page:
         if not re.fullmatch("[0-9a-f]{64}", key):
             raise ValueError("Invalid snapshot ID")
-        page = Page.model_validate_json((self.directory / f"{key}.json").read_bytes())
+        with _SNAPSHOT_LOCKS[int(key[:2], 16)]:
+            payload = (self.directory / f"{key}.json").read_bytes()
+        page = Page.model_validate_json(payload)
         if page.version != key:
             raise ValueError("Snapshot hash mismatch")
         return page
