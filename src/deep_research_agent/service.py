@@ -129,6 +129,7 @@ class ResearchService:
             "max_workers": request.max_workers,
             "soft_token_budget": request.soft_token_budget,
             "economy": request.economy,
+            "max_reference_hops": request.max_reference_hops,
             "max_elapsed_seconds": request.max_elapsed_seconds,
             "iteration": 0,
             "plan": None,
@@ -225,6 +226,17 @@ class ResearchService:
                     if request.soft_token_budget is not None and not missing_usage
                     else None
                 ),
+            )
+        if request.max_reference_hops:
+            paths = [e.retrieval_details for e in state["trace"] if e.operation == "reference_path"]
+            collaboration.update(
+                reference_lookups=sum(p["reason"] == "lookup" for p in paths),
+                reference_resolved=sum(p["reason"] == "resolved" for p in paths),
+                reference_cycles=sum(p["reason"] == "cycle" for p in paths),
+                reference_fallbacks=sum(
+                    p["reason"] == "resolved" and p["alternative"] for p in paths
+                ),
+                reference_stops=sum(p["reason"] not in ("lookup", "resolved") for p in paths),
             )
         metrics = RunMetrics(
             supervision=supervision,

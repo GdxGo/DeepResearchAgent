@@ -6,6 +6,21 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第十一阶段 · 多跳证据追踪与失败恢复
+
+当资料正文指向另一份记录时，研究团队可沿显式索引追查正文、识别循环，并在首选路径失效时尝试备选来源。默认关闭，使用 `--max-reference-hops 2` 启用两跳追踪。
+
+在 240 道冻结工程题上，低预算共享团队从 160 题通过提升到 240 题，自适应策略从 200 题提升到 240 题。两种策略、两档预算合计 960 次离线运行，检索总数增加 200 次。脚本模型结果只反映这组检索结构。
+
+[原理、开销与边界](docs/multihop.md) · [逐项对照数据](docs/multihop-results.json)
+
+```powershell
+uv run --frozen python -m examples.multihop --demo
+Start-Process .\data\evaluations\multihop\index.html
+```
+
+![多跳追踪与恢复路径](docs/multihop.png)
+
 ## 第十阶段 · 扩展基准与裁判校准
 
 在 12 道新题上对照原始调度和节省模式。两组各通过 11/12，研究 Token 减少 9.4%。按题配对重采样，平均每题节省约 562 Token，95% 区间约为 366–733。唯一共同失分题涉及续借期限与变化量的歧义，原分已保留。

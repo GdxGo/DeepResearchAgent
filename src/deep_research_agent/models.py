@@ -97,6 +97,7 @@ class ResearchRequest(BaseModel):
     max_workers: int = Field(default=4, ge=1, le=4)
     soft_token_budget: int | None = Field(default=None, ge=1)
     economy: bool = False
+    max_reference_hops: int = Field(default=0, ge=0, le=3)
     # 使用的研究策略，默认执行完整流程。
     profile: ResearchProfile = "full"
     retrieval: RetrievalStrategy = "prefix"
@@ -104,7 +105,9 @@ class ResearchRequest(BaseModel):
     knowledge_only: bool = False
 
     @model_validator(mode="after")
-    def validate_economy(self):
+    def validate_team_options(self):
+        if self.max_reference_hops and self.profile not in REACT_PROFILES:
+            raise ValueError("Reference traversal requires a ReAct team profile")
         if self.economy and self.profile != "adaptive":
             raise ValueError("economy requires the adaptive profile")
         return self

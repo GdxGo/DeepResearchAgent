@@ -69,6 +69,7 @@ class ResearchState(TypedDict):
     max_workers: NotRequired[int]
     soft_token_budget: NotRequired[int | None]
     economy: NotRequired[bool]
+    max_reference_hops: NotRequired[int]
     adaptive_width: NotRequired[int]
     retrieval: NotRequired[RetrievalStrategy]
     writing_sequence: NotRequired[int]
@@ -490,6 +491,17 @@ class DeepResearchGraph:
         merged = merged[: state["max_total_sources"]]
         for index, source in enumerate(merged, start=1):
             source.id = f"S{index}"
+
+        if state.get("max_reference_hops"):
+            usable = {
+                str(s.url): s.id
+                for s in merged
+                if s.content.strip() and s.fetch_status != "knowledge"
+            }
+            for records, event, _ in search_results:
+                event.retrieval_details["result_ids"] = list(
+                    dict.fromkeys(usable[str(s.url)] for s in records if str(s.url) in usable)
+                )
 
         by_version = {
             (str(s.url), s.snapshot_id): s for s in merged if s.fetch_status == "knowledge"

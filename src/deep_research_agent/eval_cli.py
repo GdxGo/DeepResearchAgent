@@ -13,7 +13,7 @@ from deep_research_agent.evaluation import (
     persist_ablation_report,
     persist_experiment,
 )
-from deep_research_agent.models import ResearchProfile
+from deep_research_agent.models import REACT_PROFILES, ResearchProfile
 from deep_research_agent.service import ConfigurationError, create_service
 
 
@@ -65,12 +65,22 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--economy", action="store_true", help="Enable for adaptive-only experiments"
     )
+    parser.add_argument(
+        "--max-reference-hops",
+        type=int,
+        choices=range(4),
+        default=0,
+        help="Resolve explicit document references via the search provider (default off)",
+    )
     parser.add_argument("--knowledge-only", action="store_true", help="Never search the web")
     return parser
 
 
 async def _run() -> int:
     args = _parser().parse_args()
+    if args.max_reference_hops and not set(args.profiles) <= REACT_PROFILES:
+        print("--max-reference-hops requires react_team, shared_team or adaptive")
+        return 2
     if args.economy and args.profiles != ["adaptive"]:
         print("--economy requires --profiles adaptive")
         return 2
@@ -119,6 +129,7 @@ async def _run() -> int:
         "max_workers": args.max_workers,
         "soft_token_budget": args.soft_token_budget,
         "economy": args.economy,
+        "max_reference_hops": args.max_reference_hops,
         "max_elapsed_seconds": args.max_elapsed_seconds,
     }
     runner = EvaluationRunner(service)

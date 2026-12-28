@@ -45,6 +45,7 @@ jobs:
           uv run --frozen python -m deep_research_agent.field_report --baseline
           uv run --frozen python -m examples.study --baseline
           uv run --frozen python -m examples.calibrate --baseline
+          uv run --frozen python -m examples.multihop --check
           npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/studio" playwright-core@1.66.1
           NODE_PATH="$RUNNER_TEMP/studio/node_modules" node scripts/check_studio.cjs
       - name: Check offline strategy and budget regressions

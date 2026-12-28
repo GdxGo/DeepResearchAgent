@@ -833,3 +833,47 @@ button.study-step:hover {
     font-size: 15px;
   }
 }
+
+.hop-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hop-bar .bar {
+  width: 110px;
+  min-width: 110px;
+  margin: 0;
+}
+.hop-bar .bar i {
+  background: var(--blue);
+}
+.hop-bar .bar i.green {
+  background: var(--mint);
+}
+.hop-row {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) 2fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.hop-row button {
+  text-align: left;
+}
+.hop-row .pill {
+  margin: 2px;
+}
+@media (max-width: 800px) {
+  .hop-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .hop-row button,
+  .hop-row div {
+    grid-column: 1/-1;
+  }
+  .hop-row .pill {
+    white-space: normal;
+  }
+}

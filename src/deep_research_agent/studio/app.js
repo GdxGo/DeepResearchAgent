@@ -9,6 +9,7 @@ const esc = (v) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 const names = {
+  reference_path: "引用链追踪",
   create_plan: "规划问题",
   react_decide: "研究员决策",
   web_search: "网页检索",
@@ -38,6 +39,28 @@ const label = (e) =>
       : e.op;
 const info = (e) => {
   const m = e.meta;
+  if (e.op === "reference_path") {
+    const reason = {
+      resolved: "找到目标正文",
+      lookup: "检索下一跳",
+      cycle: "检测到循环",
+      empty_body: "正文为空",
+      incomplete_body: "正文不完整",
+      ambiguous_title: "标题有歧义",
+      not_found: "未找到目标",
+      depth_limit: "达到跳数上限",
+      time_limit: "时间不足",
+      query_limit: "检索额度耗尽",
+      source_limit: "来源已满",
+    };
+    return (
+      m.source_ids.join(" → ") +
+      (m.query ? " → " + m.query : "") +
+      " · " +
+      (reason[m.reason] || m.reason) +
+      (m.alternative ? " · 备用路径" : "")
+    );
+  }
   if (m.reopened?.length) return "重新打开 " + m.reopened.join("、");
   if (e.op === "team_sync") return "结论 " + m.findings + " · 冲突 " + m.conflicts;
   if (e.op === "team_message" || m.action === "handoff") return m.worker_id + " → " + m.target;
@@ -69,13 +92,16 @@ function selectRun(index) {
   current = index;
   const mark = events().findIndex(
     (e) =>
+      e.op === "reference_path" ||
       e.meta.reopened?.length ||
       e.meta.action === "handoff" ||
       e.meta.action === "abstain" ||
       e.op === "adaptive_route" ||
       e.status === "error",
   );
-  position = Math.max(mark, 0);
+  const terminal = events().findIndex((e) => e.op === "reference_path" && e.meta.reason === "resolved");
+  const stop = events().findIndex((e) => e.op === "reference_path" && e.status === "skipped");
+  position = terminal >= 0 ? terminal : stop >= 0 ? stop : Math.max(mark, 0);
   show("replay");
   window.scrollTo(0, 0);
 }
@@ -150,7 +176,9 @@ function lanes() {
     return;
   }
   let html = "<small>执行者</small>" + rounds.map((t) => `<small>第 ${esc(t)} 轮</small>`).join("");
-  const shared = steps.some((e) => ["team_sync", "team_message", "adaptive_route"].includes(e.op));
+  const shared = steps.some((e) =>
+    ["team_sync", "team_message", "adaptive_route", "reference_path"].includes(e.op),
+  );
   for (const [i, w] of [...workers, ...(shared ? [null] : [])].entries()) {
     html += `<div class="actor"><b class="badge ${w ? (i % 2 ? "green" : "") : "gray"}">${esc(w || "Σ")}</b>${w ? "研究员" : "调度"}</div>`;
     for (const t of rounds) {
@@ -159,7 +187,7 @@ function lanes() {
           e.meta.round === t &&
           (w
             ? e.meta.worker_id === w && ["react_action", "worker_review"].includes(e.op)
-            : ["team_sync", "team_message", "adaptive_route"].includes(e.op)),
+            : ["team_sync", "team_message", "adaptive_route", "reference_path"].includes(e.op)),
       );
       html += `<div class="slot">${matches.map(cell).join("") || "<small>—</small>"}</div>`;
     }
@@ -418,7 +446,50 @@ function economyDashboard() {
   draw();
 }
 
+function multihopDashboard() {
+  const { profiles, cases, hops } = benchmark;
+  const cap = mode === "tight" ? 6 : 12;
+  const entries = ["adaptive", "shared_team"].map((k) => [k, profiles[k + "-" + cap]]);
+  const sum = (k) => entries.reduce((n, [, v]) => n + v[k], 0);
+  const stats = [
+    ["策略 × 题目", cases * entries.length],
+    ["修复失败项", sum("after") - sum("before")],
+    ["新增失败", entries.reduce((n, [, v]) => n + v.regressed.length, 0)],
+    ["识别循环", sum("reference_cycles")],
+    ["解析目标正文", sum("reference_resolved")],
+  ];
+  const chart = (value, cls) =>
+    `<div class="hop-bar"><div class="bar"><i class="${cls}" style="width:${(100 * value) / cases}%"></i></div><b>${value} / ${cases}</b></div>`;
+  $("#main").innerHTML =
+    `<div class="intro">${heading("多跳证据追踪", "离线脚本模型 · 40 组探针 × 6 类检索场景 · 最多追踪 " + hops + " 跳")}
+    <div class="seg">${[
+      ["tight", 6],
+      ["standard", 12],
+    ]
+      .map(([k, n]) => `<button data-budget="${k}" aria-pressed="${mode === k}">上限 ${n} 次</button>`)
+      .join("")}</div></div>
+    <div class="stats field">${stats.map(([k, v]) => `<div><small>${k}</small><strong>${v}</strong></div>`).join("")}</div>
+    <section class="pad"><div class="study-head"><h2>逐题配对 · 通过数与工具开销</h2>${pill("原始策略 → 开启追踪")}</div>
+    <div class="scroll"><table><thead><tr><th>策略</th><th>原始通过数</th><th>开启后通过数</th><th>模型调用</th><th>检索次数</th><th>恢复项</th></tr></thead>
+    <tbody>${entries.map(([arm, r]) => `<tr><th>${arm}</th><td>${chart(r.before, "")}</td><td>${chart(r.after, "green")}</td><td>${r.calls_before} → ${r.calls}</td><td>${r.searches_before} → ${r.searches}</td><td>+${r.recovered.length}</td></tr>`).join("")}</tbody></table></div>
+    ${entries.map(([arm, r]) => `<details><summary>${arm} · 查看恢复的 ${r.recovered.length} 个场景</summary><p>${r.recovered.map(esc).join("　")}</p></details>`).join("")}
+    <small>每次追加查询都计入检索预算。访问目标正文只表示检索成功，仍需对照来源和答案判分。此处未调用真实模型。</small></section>
+    <section class="below pad"><div class="study-head"><h2>执行轨迹 · 从索引到证据</h2><small>独立回放 · 固定 6 次模型调用上限</small></div>
+    ${runs
+      .map(
+        (r, i) =>
+          `<div class="hop-row"><button data-run="${i}">${esc(r.title)} ↗</button><div>${
+            r.events
+              .filter((e) => e.op === "reference_path" && e.meta.reason !== "lookup")
+              .map((e) => pill(info(e), e.meta.reason === "resolved" ? "ok" : "warn"))
+              .join(" ") || pill("未追踪")
+          }</div><small>检索 ${r.queries} 次</small>${pill(r.passed ? "通过" : "未通过", r.passed ? "ok" : "warn")}</div>`,
+      )
+      .join("")}</section>`;
+}
+
 function dashboard() {
+  if (benchmark.policy === "multihop") return multihopDashboard();
   if (benchmark.policy === "economy-replay") return economyDashboard();
   if (benchmark.policy === "field-v3") return fieldDashboard();
   const b = benchmark,
@@ -578,5 +649,5 @@ document.addEventListener("click", (e) => {
   }
   if (b.id === "close") $("dialog").close();
 });
-if (!runs.length || benchmark?.policy === "field-v3") show("bench");
+if (!runs.length || ["field-v3", "multihop"].includes(benchmark?.policy)) show("bench");
 else selectRun(0);

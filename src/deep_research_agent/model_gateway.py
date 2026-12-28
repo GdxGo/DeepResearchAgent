@@ -238,6 +238,13 @@ class OpenAICompatibleResearchModel:
                 "ownership. Inspect conflict pairs and seek independent clarification. "
                 "If unresolved, mention both sides and their sources without choosing a winner. "
             )
+        if "recovery" in task:
+            collaboration += (
+                "Inspect recovery paths. A resolved path identifies a candidate terminal source, "
+                "not proof. Verify its body and cite substantive sources, not redirects. "
+                "After a cycle, failed lookup or rejected action, try a distinct, independent "
+                "query if available; otherwise abstain when evidence is missing. "
+            )
         if "supervisor" in task:
             collaboration += (
                 "Planned searches ran first. Body matches are only lexical hints. "

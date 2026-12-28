@@ -18,6 +18,7 @@ DETAILS = {
     "note",
     "target",
     "source_ids",
+    "result_ids",
     "conflicts",
     "reopened",
     "findings",
@@ -35,6 +36,8 @@ DETAILS = {
     "seed_reason",
     "deferred",
     "prefix_reused",
+    "depth",
+    "alternative",
 }
 
 

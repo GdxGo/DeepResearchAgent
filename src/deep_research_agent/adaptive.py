@@ -4,6 +4,7 @@ import re
 from math import ceil
 from typing import TYPE_CHECKING
 
+from deep_research_agent import references
 from deep_research_agent.models import GapAnalysis
 from deep_research_agent.retrieval import terms
 
@@ -163,7 +164,13 @@ async def seed(graph: "DeepResearchGraph", state: "ResearchState"):
         for tool, queries in (("web_search", web), ("search_knowledge", local))
         for q in queries
     ]
-    matched = matching(questions, updates["sources"])
+    # Reference lookups share the search budget but are not seed queries.
+    await references.expand(graph, state, updates)
+    board = updates["team_memory"]
+    bodies = updates["sources"]
+    if state.get("max_reference_hops"):
+        bodies = [s for s in bodies if not references.references(s)]
+    matched = matching(questions, bodies)
     missing = [q for q in questions if q not in matched]
     conflicts = len(board["conflicts"])
     complex_query = bool(_COMPLEX.search(state["question"]))
@@ -233,7 +240,10 @@ async def seed(graph: "DeepResearchGraph", state: "ResearchState"):
 def dispatch(graph, state, tasks, active, can_follow_up):
     """Prioritize reopened work, then gaps. Permit extra searches only with a return slot."""
     todo = [q for task in tasks.values() if task["status"] == "active" for q in task["topics"]]
-    matched = matching(todo, state["sources"])
+    bodies = state["sources"]
+    if state.get("max_reference_hops"):
+        bodies = [s for s in bodies if not references.references(s)]
+    matched = matching(todo, bodies)
     slots = max(0, worker_slots(state))
     conflicts = state.get("team_memory", {}).get("conflicts", [])
 

@@ -5,7 +5,7 @@ from copy import deepcopy
 from time import perf_counter
 from typing import TYPE_CHECKING
 
-from deep_research_agent import adaptive, team_memory
+from deep_research_agent import adaptive, references, team_memory
 from deep_research_agent.context import WorkerBatch, retrieval_scope
 from deep_research_agent.knowledge.backend import record_calls
 from deep_research_agent.knowledge.schemas import EvidenceRequest
@@ -148,6 +148,15 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
                 k: dict(source=s.source_id, start=s.start, end=s.end) for k, s in catalog.items()
             },
         )
+        if state.get("max_reference_hops"):
+            context["recovery"] = dict(
+                references=references.guidance(state["trace"]),
+                previous_error=(
+                    task["history"][-1].get("error") or task["history"][-1].get("replan")
+                )
+                if task["history"]
+                else None,
+            )
         if automatic:
             context["supervisor"] = {
                 "body_matches": {q: matches.get(q, [])[:4] for q in task["topics"]},
@@ -242,6 +251,10 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
         elif action == "finish":
             if not set(choice.source_ids) <= source_ids:
                 issue = "unknown source"
+            elif state.get("max_reference_hops") and all(
+                references.references(s) for s in state["sources"] if s.id in choice.source_ids
+            ):
+                issue = "index only; check terminal sources or abstain"
             else:
                 task.update(status="finished", finding=f"{key} {choice.source_ids}: {choice.note}")
         else:
@@ -317,6 +330,7 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
         collected = await graph._collect(
             {**state, **updates, "pending_queries": web}, local_only_queries=local
         )
+        await references.expand(graph, state, collected)
         updates.update(collected)
         trace = updates["trace"]
         for item in pending.values():
@@ -332,6 +346,10 @@ async def run_round(graph: "DeepResearchGraph", state: "ResearchState") -> dict:
                     and " ".join(item["query"].split()) in e.retrieval_details.get("queries", [])
                 )
             ]
+            if state.get("max_reference_hops") and is_web and matches:
+                event = matches[-1]
+                if event.status != "success" or not event.retrieval_details.get("result_ids"):
+                    item["replan"] = "No usable hit. Try a distinct query or abstain."
             item["observation"] = {
                 "status": matches[-1].status if matches else "skipped",
                 "shared_sources": [
