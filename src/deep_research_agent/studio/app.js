@@ -9,6 +9,7 @@ const esc = (v) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 const names = {
+  worker_recovery: "研究员恢复",
   answer_repair: "答案纠错",
   reference_path: "引用链追踪",
   create_plan: "规划问题",
@@ -40,6 +41,27 @@ const label = (e) =>
       : e.op;
 const info = (e) => {
   const m = e.meta;
+  if (e.op === "worker_recovery") {
+    const action = {
+      retry: "原研究员重试",
+      reassign: "任务转交",
+      budget: "预算不足",
+      stalled: "停止重试",
+    };
+    return (
+      (action[m.outcome] || m.outcome) +
+      " · " +
+      m.worker_id +
+      " → " +
+      m.target +
+      " · " +
+      m.reason +
+      " · 先前可用 " +
+      (m.allowed.join("、") || "无") +
+      " · 被拒编号 " +
+      (m.blocked.join("、") || "无")
+    );
+  }
   if (e.op === "answer_repair" && m.outcome)
     return (
       (decisions[m.outcome] || m.outcome) +
@@ -114,7 +136,7 @@ function selectRun(index) {
   );
   const terminal = events().findIndex((e) => e.op === "reference_path" && e.meta.reason === "resolved");
   const stop = events().findIndex((e) => e.op === "reference_path" && e.status === "skipped");
-  const revision = events().findIndex((e) => e.op === "answer_repair");
+  const revision = events().findIndex((e) => e.op === "worker_recovery" || e.op === "answer_repair");
   position = revision >= 0 ? revision : terminal >= 0 ? terminal : stop >= 0 ? stop : Math.max(mark, 0);
   show("replay");
   window.scrollTo(0, 0);
@@ -353,7 +375,11 @@ function fieldDashboard() {
     ["全部请求", sum("requests")],
     ["研究 Token", totals.research.tokens.toLocaleString()],
     ["判分 Token", totals.judge.tokens.toLocaleString()],
-    benchmark.study || benchmark.calibration || benchmark.robustness || benchmark.repair
+    benchmark.study ||
+    benchmark.calibration ||
+    benchmark.robustness ||
+    benchmark.repair ||
+    benchmark.workers
       ? ["配对次数", benchmark.pairs.length]
       : ["裁判对照", controls.length ? check + "/" + controls.length : "—"],
     ["总估算费用", "$" + sum("usd").toFixed(4)],
@@ -388,6 +414,7 @@ function fieldDashboard() {
  <section><div class="row"><h2>研究阶段</h2><small>单独核算裁判开销 · 检索仅访问本地资料</small></div>
  <div class="scroll"><table><thead><tr><th>策略</th><th>通过</th><th>事实命中</th><th>模型请求</th><th>总 Token</th>
  <th>输入缓存命中率</th><th>检索</th><th>用时中位数</th><th>估算费用</th></tr></thead><tbody>${summary}</tbody></table></div></section>
+ ${benchmark.workers ? workerPanel() : ""}
  ${benchmark.repair ? repairPanel() : ""}
  ${benchmark.robustness ? '<div id="holdout"></div>' : ""}
  ${benchmark.study ? '<div id="study"></div>' : ""}
@@ -399,6 +426,7 @@ function fieldDashboard() {
  <p>全部 ${sum("tokens").toLocaleString()} Token。研究 ${money(totals.research.usd)}，回答判分 ${money(totals.judge.usd)}，裁判对照 ${money(totals.controls?.usd || 0)}。根据请求时段和缓存分类估算，实际扣费以服务商账单为准。</p>
  <p>通过要求全部事实、证据支持、引用归属和必要来源检查均达标。${benchmark.robustness ? "留出集还要求查询与回答不含测试标记。" : ""}同模型判分可能有偏差，小样本结果仅反映本组资料。${controls.length ? "裁判对照为后加的人工构造样例，独立于研究通过数。" : ""}</p>
  ${controls.length ? `<details><summary>查看裁判对照</summary>${controls.map((c) => `<p>${esc(c.name)}　预期${c.expected ? "通过" : "拒绝"}　实际${c.accepted === null ? "无效" : c.accepted ? "通过" : "拒绝"}</p>`).join("")}</details>` : ""}</section>`;
+  if (benchmark.workers) workerFilter();
   if (benchmark.repair) repairFilter();
   if (benchmark.robustness) drawHoldout();
   if (benchmark.study) drawStudy();
@@ -507,6 +535,7 @@ function multihopDashboard() {
 }
 
 function dashboard() {
+  if (benchmark.policy === "worker-fixtures") return workerFixtures();
   if (benchmark.policy === "repair-fixtures") return repairFixtures();
   if (benchmark.policy === "multihop") return multihopDashboard();
   if (benchmark.policy === "economy-replay") return economyDashboard();
@@ -668,6 +697,9 @@ document.addEventListener("click", (e) => {
   }
   if (b.id === "close") $("dialog").close();
 });
-if (!runs.length || ["field-v3", "multihop", "repair-fixtures"].includes(benchmark?.policy))
+if (
+  !runs.length ||
+  ["field-v3", "multihop", "repair-fixtures", "worker-fixtures"].includes(benchmark?.policy)
+)
   show("bench");
 else selectRun(0);

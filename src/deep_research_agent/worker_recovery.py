@@ -82,3 +82,30 @@ def counts(trace):
         worker_reassignments=sum(d["outcome"] == "reassign" for d in decisions),
         worker_recovered=len(completed),
     )
+
+
+def diagnostics(report):
+    """Use final task status, not the presence of an earlier, possibly reopened note."""
+    rounds = [e.retrieval_details for e in report.trace if e.operation == "react_round"]
+    tasks = rounds[-1]["tasks"] if rounds else {}
+    stats = counts(report.trace)
+    for key, value in stats.items():
+        if report.metrics.collaboration.get(key, 0) != value:
+            raise ValueError("Worker metrics differ from the event log")
+    return dict(
+        **stats,
+        tasks=len(tasks),
+        completed=sum(t["status"] == "finished" for t in tasks.values()),
+        decisions=sum(e.operation == "react_decide" for e in report.trace),
+        rejected_ids=sum(
+            e.operation == "react_action"
+            and e.status == "skipped"
+            and e.retrieval_details["action"] == "finish"
+            and (
+                e.output_summary == "unknown source"
+                or e.output_summary.startswith("Use only current visible")
+            )
+            for e in report.trace
+        ),
+        refused=any(e.operation == "abstain" for e in report.trace),
+    )

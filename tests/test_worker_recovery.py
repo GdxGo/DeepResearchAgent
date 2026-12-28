@@ -2,95 +2,19 @@
 
 import pytest
 
-from deep_research_agent.context import EvidenceRequest, build_context
-from deep_research_agent.graph import DeepResearchGraph
-from deep_research_agent.holdout import Library, repair_plan
+from deep_research_agent.context import EvidenceRequest
+from deep_research_agent.holdout import repair_plan
 from deep_research_agent.model_gateway import OpenAICompatibleResearchModel
 from deep_research_agent.models import (
-    CitationAssessment,
-    ResearchPlan,
     ResearchRequest,
-    SharedAction,
     SourceRecord,
 )
-from deep_research_agent.service import ResearchService
-from tests.fakes import FakeResearchModel
-
-
-class Worker(FakeResearchModel):
-    supports_retrieval = True
-
-    def __init__(self, mode):
-        super().__init__()
-        self.mode = mode
-
-    async def create_plan(self, question):
-        return self._result(
-            ResearchPlan(
-                objective=question, subquestions=["查当期开放细则", "确认适用条件", "复核备份记录"]
-            )
-        )
-
-    async def decide_action(self, question, task, sources, *, evidence):
-        build_context(
-            sources, question, evidence, limit=10 if self.mode == "hidden" else 2000, per_source=320
-        )
-        ids = ["S4"]
-        key = task["task_id"]
-        feedback = task.get("correction")
-        if self.mode == "mixed" and not (
-            feedback and feedback["blocked"] == ["S3"] and "S4" in feedback["allowed"]
-        ):
-            ids = ["S1", "S3", "S4"]
-        if key == "W1" and self.mode == "fail" and task["worker"] == "W1":
-            raise RuntimeError("worker offline")
-        if self.mode == "duplicate" and key == "W1" and not feedback:
-            return self._result(SharedAction(action="web_search", query="查当期开放细则"))
-        if self.mode == "timeout" and key == "W1" and not feedback:
-            return self._result(SharedAction(action="web_search", query="missing"))
-        if self.mode == "unknown":
-            ids = ["S700"]
-        return self._result(SharedAction(action="finish", source_ids=ids, note="见备份说明。"))
-
-    async def write_report(self, question, plan, sources, gap_analysis, *, evidence, **kwargs):
-        build_context(sources, question, evidence, limit=2000, per_source=320)
-        return self._result(sources[3].content + " [S4]。")
-
-    async def verify_citations(self, question, report, sources, *, evidence):
-        return self._result(CitationAssessment(valid=True))
+from examples.worker_replay import fixture
 
 
 def setup(path, mode="mixed", case_id="cove-lab", budget=9, enabled=True, conn=None):
-    from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
-
-    from deep_research_agent.service import checkpoint_serializer
-
     case = next(c for _, c, _ in repair_plan()[0] if c.id == case_id)
-
-    class Unavailable(Library):
-        async def search(self, query, *, max_results):
-            if query == "missing":
-                raise TimeoutError("simulated")
-            return await super().search(query, max_results=max_results)
-
-    corpus = Unavailable(case.pages, case.fault)
-    graph = DeepResearchGraph(
-        model=Worker(mode),
-        search_provider=corpus,
-        page_fetcher=corpus,
-        reference_catalog=corpus.catalog,
-        retry_attempts=1,
-        checkpointer=AsyncSqliteSaver(conn, serde=checkpoint_serializer()) if conn else None,
-    )
-    return ResearchService(graph, run_directory=path, checkpoint_connection=conn), ResearchRequest(
-        question=case.question,
-        profile="adaptive",
-        worker_recovery=enabled,
-        answer_repair=True,
-        max_model_calls=budget,
-        max_iterations=4,
-        max_reference_hops=2,
-    )
+    return fixture(path, case, mode, enabled, budget, conn)
 
 
 async def trial(path, **kwargs):

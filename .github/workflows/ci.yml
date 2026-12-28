@@ -49,6 +49,8 @@ jobs:
           uv run --frozen python -m examples.holdout --baseline
           uv run --frozen python -m examples.repair --check
           uv run --frozen python -m examples.repair_field --baseline
+          uv run --frozen python -m examples.worker_replay --check
+          uv run --frozen python -m examples.worker_field --baseline
           npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/studio" playwright-core@1.66.1
           NODE_PATH="$RUNNER_TEMP/studio/node_modules" node scripts/check_studio.cjs
       - name: Check offline strategy and budget regressions

@@ -6,6 +6,23 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第十四阶段 · 研究员证据约束与任务恢复
+
+通过 `--worker-recovery` 按每位研究员实际可见的正文限定提交编号。任务失败时提供具体反馈，在剩余预算内最多安排一次重试或转交。默认关闭。
+
+在 12 道新编主档故障题上，两组都启用答案纠错。研究任务完成数从 13/36 提升至 36/36，资料齐全仍拒答从 7 题降到 0 题，严格通过从 4/12 提升到 11/12。真实恢复组全部首次提交成功。另用 168 次离线运行验证重试、转交和证据缺失时的拒答。
+
+[实验设计与失败案例](docs/workers-v1.md) · [新题集](data/benchmarks/workers-v1.jsonl) · [真实对照统计](docs/workers-v1-results.json)
+
+```powershell
+uv run --frozen python -m examples.worker_field --baseline
+uv run --frozen python -m examples.worker_replay --check
+Start-Process .\data\evaluations\workers-v1-public.html
+Start-Process .\data\evaluations\workers-v1-offline\index.html
+```
+
+![研究员协作复盘](docs/workers-v1.png)
+
 ## 第十三阶段 · 答案核验与自动纠错
 
 新增可选的 `--answer-repair`。写作时只允许引用实际可见的正文。核验发现错误时，系统可在原有预算内重写一次，再次核验失败则回退。默认关闭。

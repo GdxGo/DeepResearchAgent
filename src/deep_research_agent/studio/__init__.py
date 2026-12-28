@@ -38,6 +38,7 @@ DETAILS = {
     "prefix_reused",
     "depth",
     "alternative",
+    "retry",
     "allowed",
     "blocked",
     "outcome",
@@ -97,6 +98,8 @@ def render(runs, benchmark=None, *, demo=False):
         benchmark and (benchmark.get("repair") or benchmark.get("policy") == "repair-fixtures")
     ) or any(e["op"] == "answer_repair" for run in runs for e in run.get("events", [])):
         script = (ASSETS / "repair.js").read_text(encoding="utf8") + "\n" + script
+    if benchmark and (benchmark.get("workers") or benchmark.get("policy") == "worker-fixtures"):
+        script = (ASSETS / "workers.js").read_text(encoding="utf8") + "\n" + script
     if benchmark and benchmark.get("study"):
         script = (ASSETS / "study.js").read_text(encoding="utf8") + "\n" + script
     if benchmark and benchmark.get("robustness"):
