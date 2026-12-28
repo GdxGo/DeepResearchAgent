@@ -114,18 +114,26 @@ def material(case, report):
     return data, coverage, len(observed)
 
 
-async def judge(client, key, data):
+async def judge(client, key, data, *, selective_judge=None):
+    schema = Verdict
+    model, prompt = MODEL, JUDGE
+    if selective_judge is not None:
+        from deep_research_agent.selective import PRO, PROMPT, Decision
+
+        if selective_judge not in (MODEL, PRO):
+            raise ValueError("Unsupported judge")
+        model, prompt, schema = selective_judge, PROMPT, Decision
     response = await client.post(
         URL + "/chat/completions",
         headers={"Authorization": "Bearer " + key},
         json=dict(
-            model=MODEL,
+            model=model,
             temperature=0,
             thinking={"type": "disabled"},
             max_tokens=512,
             response_format={"type": "json_object"},
             messages=[
-                {"role": "system", "content": JUDGE},
+                {"role": "system", "content": prompt},
                 {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
             ],
         ),
@@ -133,7 +141,7 @@ async def judge(client, key, data):
     response.raise_for_status()
     try:
         choice = response.json()["choices"][0]
-        v = Verdict.model_validate_json(choice["message"]["content"])
+        v = schema.model_validate_json(choice["message"]["content"])
         if choice["finish_reason"] != "stop" or len(v.facts) != len(data["checklist"]):
             return None
         return v
@@ -259,11 +267,19 @@ async def run(
     challenge=False,
     repair=False,
     workers=False,
+    selective_judge=None,
 ):
-    if sum((challenge, repair, workers)) > 1:
+    probing = selective_judge is not None
+    if sum((challenge, repair, workers, probing)) > 1:
         raise ValueError("Choose one protocol")
     challenge = challenge or repair or workers
-    if challenge:
+    if probing:
+        from deep_research_agent import selective
+
+        if (limit, repeats, offset, economy_pair, extended) != (12, 2, 0, False, False):
+            raise ValueError("Unexpected selective protocol")
+        trials, manifest = selective.plan(selective_judge)
+    elif challenge:
         from deep_research_agent import holdout
 
         if (limit, repeats, offset, economy_pair, extended) != (12, 1, 0, False, False):
@@ -279,7 +295,7 @@ async def run(
     if (
         not manifest["max_requests"]
         <= cap
-        <= (manifest["max_requests"] if extended or challenge else 100)
+        <= (manifest["max_requests"] if extended or challenge or probing else 100)
     ):
         raise ValueError("Request cap is outside the allowed range for this plan")
     settings = Settings()
@@ -330,7 +346,7 @@ async def run(
             report = await service.run(
                 ResearchRequest(
                     question=case.question,
-                    profile="adaptive" if economy_pair or challenge else profile,
+                    profile="adaptive" if economy_pair or challenge or probing else profile,
                     economy=profile == "economy",
                     answer_repair=profile in ("repair", "recovery"),
                     worker_recovery=profile == "recovery",
@@ -341,7 +357,9 @@ async def run(
                 raise RuntimeError("Model transport failed. Inspect the local request ledger.")
             data, coverage, seen = material(case, report)
             meter.begin(trial, "judge")
-            verdict = await judge(client, settings.openai_api_key, data)
+            verdict = await judge(
+                client, settings.openai_api_key, data, selective_judge=selective_judge
+            )
             if meter.failed:
                 raise RuntimeError("Judge transport failed")
             passed = bool(
@@ -351,7 +369,9 @@ async def run(
                 and verdict.citations
                 and coverage
             )
-            if challenge:
+            if probing:
+                passed = selective.passed(case, verdict, coverage)
+            elif challenge:
                 outcome = holdout.review(case, report)
                 passed = passed and not (outcome["marker_in_query"] or outcome["marker_in_answer"])
             row = dict(

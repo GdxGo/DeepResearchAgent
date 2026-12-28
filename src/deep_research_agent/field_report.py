@@ -30,7 +30,10 @@ def entries(path):
     return [json.loads(line) for line in path.read_bytes().splitlines()]
 
 
-def ledger(events, cap):
+PRO_PRICES = dict(hit=0.022, miss=0.66, output=1.98)
+
+
+def ledger(events, cap, *, judge_model=MODEL):
     """Join by transport slot, not response order. Reject incomplete billing data."""
     sent = {}
     received = {}
@@ -46,7 +49,7 @@ def ledger(events, cap):
                 slot not in sent
                 or slot in received
                 or event["status"] != 200
-                or event["model"] != MODEL
+                or event["model"] != (judge_model if sent[slot]["role"] == "judge" else MODEL)
             ):
                 raise ValueError("Unmatched, duplicate or failed response")
             if any(type(event.get(k)) is not int or event[k] < 0 for k in (*PRICES, "prompt")):
@@ -63,7 +66,8 @@ def ledger(events, cap):
             raise ValueError("Expected UTC transport timestamps")
         peak = dt.weekday() < 5 and (1 <= dt.hour < 4 or 6 <= dt.hour < 10)
         bill = received[slot]
-        usd = sum(bill[k] * price for k, price in PRICES.items()) * (2 if peak else 1) / 1e6
+        rates = PRO_PRICES if event["role"] == "judge" and judge_model != MODEL else PRICES
+        usd = sum(bill[k] * price for k, price in rates.items()) * (2 if peak else 1) / 1e6
         groups[(event["trial"], event["role"])].append(dict(**bill, usd=usd, peak=peak))
     return groups
 
@@ -158,7 +162,14 @@ def audit(directory, *, analyze=None):
     repair = meta.get("dataset") == "repair-v1"
     workers = meta.get("dataset") == "workers-v1"
     challenge = workers or repair or meta.get("dataset") == "holdout-v1"
-    if challenge:
+    probing = meta.get("dataset") == "selective-v1"
+    schema = Verdict
+    if probing:
+        from deep_research_agent import selective
+
+        schedule, expected = selective.plan(meta["judge_model"])
+        schema = selective.Decision
+    elif challenge:
         from deep_research_agent import holdout
 
         if workers:
@@ -175,9 +186,13 @@ def audit(directory, *, analyze=None):
         )
     if any(meta[k] != v for k, v in expected.items()) or not expected["max_requests"] <= meta[
         "cap"
-    ] <= (expected["max_requests"] if extended or challenge else 100):
+    ] <= (expected["max_requests"] if extended or challenge or probing else 100):
         raise ValueError("Experiment manifest does not match the current fixture or judge")
-    groups = ledger(entries(directory / "requests.jsonl"), meta["cap"])
+    groups = ledger(
+        entries(directory / "requests.jsonl"),
+        meta["cap"],
+        judge_model=expected.get("judge_model", MODEL),
+    )
     totals = {
         role: usage([b for (_, r), bills in groups.items() if r == role for b in bills])
         for role in ("research", "judge")
@@ -205,12 +220,24 @@ def audit(directory, *, analyze=None):
         judge = usage(groups.pop((trial, "judge"), []))
         metrics = report.metrics
         _, coverage, seen = material(case, report)
-        verdict = Verdict.model_validate(row["judge"]) if row["judge"] is not None else None
+        verdict = schema.model_validate(row["judge"]) if row["judge"] is not None else None
         facts = verdict.facts if verdict else []
         passed = bool(
             verdict and all(facts) and verdict.grounded and verdict.citations and coverage
         )
         extras = {}
+        if probing:
+            if not metrics.supervision.get("answer_repair") or metrics.supervision.get(
+                "worker_recovery", False
+            ) != (profile == "recovery"):
+                raise ValueError("Unexpected research arm")
+            passed = selective.passed(case, verdict, coverage)
+            extras = dict(
+                kind=case.kind,
+                decisions=verdict.decisions if verdict else [],
+                answerable=case.answerable,
+                early_stop=any(e.operation == "abstain" for e in report.trace),
+            )
         if challenge:
             if metrics.collaboration.get("catalog_enabled") != int(
                 profile in ("catalog", "repair", "recovery")
@@ -227,7 +254,7 @@ def audit(directory, *, analyze=None):
         if (
             report.run_id != run_id
             or report.question != case.question
-            or report.profile != ("adaptive" if economy_pair or challenge else profile)
+            or report.profile != ("adaptive" if economy_pair or challenge or probing else profile)
             or metrics.supervision.get("economy", False) != (profile == "economy")
             or not 1 <= research["requests"] <= expected["budget"]["max_model_calls"]
             or judge["requests"] != 1
@@ -296,6 +323,15 @@ def audit(directory, *, analyze=None):
         policy="field-v3",
         manifest=meta,
         prices_per_million_usd_offpeak=PRICES,
+        **(
+            dict(
+                judge_prices_per_million_usd_offpeak=PRO_PRICES
+                if expected["judge_model"] != MODEL
+                else PRICES
+            )
+            if probing
+            else {}
+        ),
         totals=totals,
         controls=checks,
         profiles=profiles,
