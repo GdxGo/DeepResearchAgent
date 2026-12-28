@@ -82,6 +82,17 @@ async function check() {
     await page.selectOption("#cal-view", "kinds");
     assert.equal(await page.locator("#cal-kinds tbody tr").count(), 6);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(pathToFileURL("data/evaluations/holdout-v1-public.html").href);
+    assert.equal(await page.locator(".hold-grid > div").count(), 4);
+    await page.selectOption("#subset", "outage");
+    assert.equal(await page.locator("#hold-cases tbody tr").count(), 6);
+    assert.match(await text("#hold-cases"), /引用无正文来源/);
+    await page.selectOption("#subset", "changed");
+    assert.equal(await page.locator("#hold-cases tbody tr").count(), 10);
+    await page.selectOption("#sweep", "2");
+    assert.match(await text("#retrieval"), /6\/12/);
+    assert.equal(await page.locator("[data-run]").count(), 0);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto(pathToFileURL("data/evaluations/multihop/index.html").href);
     assert.match(await text("h1"), /多跳/);
     assert.match(await text("tbody"), /160 \/ 240/);

@@ -6,6 +6,21 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第十二阶段 · 留出集泛化与工具故障评测
+
+在 12 道新编中文题上，用 DeepSeek Flash 对照独立索引与受控目录追踪。两组分别通过 7/12 和 10/12，目录组研究 Token 减少 20.3%。目录组取齐了 12 题所需正文，但有两份回答引用了无正文的主档，未通过严格引用检查。样本较小，配对差异未达到统计显著。
+
+[实验报告与失败复盘](docs/holdout-v1.md) · [冻结资料](data/benchmarks/holdout-v1.jsonl) · [逐次统计](docs/holdout-v1-results.json)
+
+以下命令离线复核统计，运行 96 次检索测试并生成交互看板。
+
+```powershell
+uv run --frozen python -m examples.holdout --baseline
+Start-Process .\data\evaluations\holdout-v1-public.html
+```
+
+![留出集按题型对照](docs/holdout-v1.png)
+
 ## 第十一阶段 · 多跳证据追踪与失败恢复
 
 当资料正文指向另一份记录时，研究团队可沿显式索引追查正文、识别循环，并在首选路径失效时尝试备选来源。默认关闭，使用 `--max-reference-hops 2` 启用两跳追踪。

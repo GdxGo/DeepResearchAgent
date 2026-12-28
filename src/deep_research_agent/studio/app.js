@@ -339,7 +339,7 @@ function fieldDashboard() {
     ["全部请求", sum("requests")],
     ["研究 Token", totals.research.tokens.toLocaleString()],
     ["判分 Token", totals.judge.tokens.toLocaleString()],
-    benchmark.study || benchmark.calibration
+    benchmark.study || benchmark.calibration || benchmark.robustness
       ? ["配对次数", benchmark.pairs.length]
       : ["裁判对照", controls.length ? check + "/" + controls.length : "—"],
     ["总估算费用", "$" + sum("usd").toFixed(4)],
@@ -374,6 +374,7 @@ function fieldDashboard() {
  <section><div class="row"><h2>研究阶段</h2><small>单独核算裁判开销 · 检索仅访问本地资料</small></div>
  <div class="scroll"><table><thead><tr><th>策略</th><th>通过</th><th>事实命中</th><th>模型请求</th><th>总 Token</th>
  <th>输入缓存命中率</th><th>检索</th><th>用时中位数</th><th>估算费用</th></tr></thead><tbody>${summary}</tbody></table></div></section>
+ ${benchmark.robustness ? '<div id="holdout"></div>' : ""}
  ${benchmark.study ? '<div id="study"></div>' : ""}
  ${benchmark.calibration ? calibrationPanel(benchmark.calibration) : ""}
  <section class="below"><div class="row"><h2>逐题对照</h2><small>${runs.length ? "点击结果查看执行轨迹与裁判意见" : "公开统计版 · 不含回答和轨迹原文"}</small></div>
@@ -381,8 +382,9 @@ function fieldDashboard() {
  <tbody>${links}</tbody></table></div></section>
  <section class="below pad"><h2>费用与判分说明</h2>
  <p>全部 ${sum("tokens").toLocaleString()} Token。研究 ${money(totals.research.usd)}，回答判分 ${money(totals.judge.usd)}，裁判对照 ${money(totals.controls?.usd || 0)}。根据请求时段和缓存分类估算，实际扣费以服务商账单为准。</p>
- <p>通过要求全部事实、证据支持、引用归属和必要来源检查均达标。同模型判分可能有偏差，小样本结果仅反映本组资料。${controls.length ? "裁判对照为后加的人工构造样例，独立于研究通过数。" : ""}</p>
+ <p>通过要求全部事实、证据支持、引用归属和必要来源检查均达标。${benchmark.robustness ? "留出集还要求查询与回答不含测试标记。" : ""}同模型判分可能有偏差，小样本结果仅反映本组资料。${controls.length ? "裁判对照为后加的人工构造样例，独立于研究通过数。" : ""}</p>
  ${controls.length ? `<details><summary>查看裁判对照</summary>${controls.map((c) => `<p>${esc(c.name)}　预期${c.expected ? "通过" : "拒绝"}　实际${c.accepted === null ? "无效" : c.accepted ? "通过" : "拒绝"}</p>`).join("")}</details>` : ""}</section>`;
+  if (benchmark.robustness) drawHoldout();
   if (benchmark.study) drawStudy();
   if (benchmark.calibration)
     $("#cal-view").onchange = (e) => {

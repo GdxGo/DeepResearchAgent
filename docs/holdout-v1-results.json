@@ -1,0 +1,2200 @@
+{
+  "policy": "field-v3",
+  "manifest": {
+    "dataset": "holdout-v1",
+    "dataset_sha256": "b7980e7f3dc7b9e10d8043222263070309c6862a1c02ce7d6c602fdad0edbd59",
+    "judge_sha256": "d9817648b238f5eb79ff324f33c583f94f9563b6d94082f85a2c594290156208",
+    "model": "deepseek-flash",
+    "cases": [
+      "dawn-canoe",
+      "ink-studio",
+      "fern-room",
+      "cove-boat",
+      "orchard-film",
+      "bell-pass",
+      "willow-clock",
+      "harp-locker",
+      "bay-print",
+      "reed-post",
+      "lime-parcel",
+      "violet-yard"
+    ],
+    "profiles": [
+      "strict",
+      "catalog"
+    ],
+    "repeats": 1,
+    "temperature": 0,
+    "thinking": "disabled",
+    "paid_search": false,
+    "budget": {
+      "max_iterations": 4,
+      "max_model_calls": 7,
+      "max_search_queries": 10,
+      "max_total_sources": 8,
+      "max_reference_hops": 2
+    },
+    "max_requests": 192,
+    "cap": 192,
+    "started_utc": "2026-12-28T04:52:06.066041+00:00"
+  },
+  "prices_per_million_usd_offpeak": {
+    "hit": 0.003,
+    "miss": 0.15,
+    "output": 0.6
+  },
+  "totals": {
+    "research": {
+      "hit": 43008,
+      "miss": 113844,
+      "output": 20826,
+      "prompt": 156852,
+      "requests": 137,
+      "tokens": 177678,
+      "peak_requests": 0,
+      "usd": 0.029701224
+    },
+    "judge": {
+      "hit": 0,
+      "miss": 16439,
+      "output": 1698,
+      "prompt": 16439,
+      "requests": 24,
+      "tokens": 18137,
+      "peak_requests": 0,
+      "usd": 0.00348465
+    }
+  },
+  "controls": [],
+  "profiles": {
+    "strict": {
+      "trials": 12,
+      "searches": 103,
+      "hit": 28160,
+      "miss": 60867,
+      "output": 9863,
+      "passed": 7,
+      "fact_hits": 15,
+      "facts": 26,
+      "invalid_judges": 0,
+      "requests": 74,
+      "tokens": 98890,
+      "tokens_per_pass": 14127.1,
+      "usd": 0.01513233,
+      "median_ms": 5573.5,
+      "verifier_disagreements": 0
+    },
+    "catalog": {
+      "trials": 12,
+      "searches": 99,
+      "hit": 14848,
+      "miss": 52977,
+      "output": 10963,
+      "passed": 10,
+      "fact_hits": 26,
+      "facts": 26,
+      "invalid_judges": 0,
+      "requests": 63,
+      "tokens": 78788,
+      "tokens_per_pass": 7878.8,
+      "usd": 0.014568894,
+      "median_ms": 5420.5,
+      "verifier_disagreements": 0
+    }
+  },
+  "pairs": [
+    {
+      "case": "dawn-canoe",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": -792
+    },
+    {
+      "case": "ink-studio",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": 440
+    },
+    {
+      "case": "fern-room",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": -242
+    },
+    {
+      "case": "cove-boat",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -3602
+    },
+    {
+      "case": "orchard-film",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -3344
+    },
+    {
+      "case": "bell-pass",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -3922
+    },
+    {
+      "case": "willow-clock",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": -885
+    },
+    {
+      "case": "harp-locker",
+      "repeat": 1,
+      "pass_delta": -1,
+      "token_delta": -1137
+    },
+    {
+      "case": "bay-print",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -312
+    },
+    {
+      "case": "reed-post",
+      "repeat": 1,
+      "pass_delta": 1,
+      "token_delta": -758
+    },
+    {
+      "case": "lime-parcel",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -1704
+    },
+    {
+      "case": "violet-yard",
+      "repeat": 1,
+      "pass_delta": 0,
+      "token_delta": -3844
+    }
+  ],
+  "rows": [
+    {
+      "case": "dawn-canoe",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        false,
+        false
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 2,
+      "kind": "bridge",
+      "all_required": false,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 4678,
+      "searches": 8,
+      "research": {
+        "hit": 1792,
+        "miss": 4376,
+        "output": 550,
+        "prompt": 6168,
+        "requests": 5,
+        "tokens": 6718,
+        "peak_requests": 0,
+        "usd": 0.000991776
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 443,
+        "output": 64,
+        "prompt": 443,
+        "requests": 1,
+        "tokens": 507,
+        "peak_requests": 0,
+        "usd": 0.00010485
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 2
+      }
+    },
+    {
+      "case": "dawn-canoe",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 4,
+      "kind": "bridge",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 4551,
+      "searches": 7,
+      "research": {
+        "hit": 1152,
+        "miss": 3969,
+        "output": 805,
+        "prompt": 5121,
+        "requests": 5,
+        "tokens": 5926,
+        "peak_requests": 0,
+        "usd": 0.001081806
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 804,
+        "output": 93,
+        "prompt": 804,
+        "requests": 1,
+        "tokens": 897,
+        "peak_requests": 0,
+        "usd": 0.0001764
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "ink-studio",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 4,
+      "kind": "bridge",
+      "all_required": true,
+      "lookups": 1,
+      "resolved": 1,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 7676,
+      "searches": 10,
+      "research": {
+        "hit": 2432,
+        "miss": 6388,
+        "output": 1229,
+        "prompt": 8820,
+        "requests": 7,
+        "tokens": 10049,
+        "peak_requests": 0,
+        "usd": 0.001702896
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 707,
+        "output": 77,
+        "prompt": 707,
+        "requests": 1,
+        "tokens": 784,
+        "peak_requests": 0,
+        "usd": 0.00015225
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "ink-studio",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 4,
+      "kind": "bridge",
+      "all_required": true,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 7447,
+      "searches": 9,
+      "research": {
+        "hit": 2688,
+        "miss": 5780,
+        "output": 1141,
+        "prompt": 8468,
+        "requests": 7,
+        "tokens": 9609,
+        "peak_requests": 0,
+        "usd": 0.001559664
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 800,
+        "output": 67,
+        "prompt": 800,
+        "requests": 1,
+        "tokens": 867,
+        "peak_requests": 0,
+        "usd": 0.0001602
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "fern-room",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        false,
+        false,
+        false
+      ],
+      "fact_count": 3,
+      "grounded": true,
+      "citations": false,
+      "required_cited": false,
+      "sources": 2,
+      "kind": "bridge",
+      "all_required": false,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 3306,
+      "searches": 7,
+      "research": {
+        "hit": 2176,
+        "miss": 3375,
+        "output": 501,
+        "prompt": 5551,
+        "requests": 5,
+        "tokens": 6052,
+        "peak_requests": 0,
+        "usd": 0.000813378
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 439,
+        "output": 53,
+        "prompt": 439,
+        "requests": 1,
+        "tokens": 492,
+        "peak_requests": 0,
+        "usd": 9.765e-05
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 2
+      }
+    },
+    {
+      "case": "fern-room",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true,
+        true
+      ],
+      "fact_count": 3,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 4,
+      "kind": "bridge",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 4748,
+      "searches": 7,
+      "research": {
+        "hit": 1152,
+        "miss": 3918,
+        "output": 740,
+        "prompt": 5070,
+        "requests": 5,
+        "tokens": 5810,
+        "peak_requests": 0,
+        "usd": 0.001035156
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 687,
+        "output": 78,
+        "prompt": 687,
+        "requests": 1,
+        "tokens": 765,
+        "peak_requests": 0,
+        "usd": 0.00014985
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "cove-boat",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "distractor",
+      "all_required": true,
+      "lookups": 1,
+      "resolved": 1,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 5792,
+      "searches": 9,
+      "research": {
+        "hit": 896,
+        "miss": 4823,
+        "output": 1220,
+        "prompt": 5719,
+        "requests": 5,
+        "tokens": 6939,
+        "peak_requests": 0,
+        "usd": 0.001458138
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1043,
+        "output": 80,
+        "prompt": 1043,
+        "requests": 1,
+        "tokens": 1123,
+        "peak_requests": 0,
+        "usd": 0.00020445
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "cove-boat",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "distractor",
+      "all_required": true,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 7491,
+      "searches": 10,
+      "research": {
+        "hit": 2560,
+        "miss": 6548,
+        "output": 1433,
+        "prompt": 9108,
+        "requests": 7,
+        "tokens": 10541,
+        "peak_requests": 0,
+        "usd": 0.00184968
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 1025,
+        "output": 68,
+        "prompt": 1025,
+        "requests": 1,
+        "tokens": 1093,
+        "peak_requests": 0,
+        "usd": 0.00019455
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "orchard-film",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "distractor",
+      "all_required": true,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 5572,
+      "searches": 9,
+      "research": {
+        "hit": 2176,
+        "miss": 6005,
+        "output": 806,
+        "prompt": 8181,
+        "requests": 7,
+        "tokens": 8987,
+        "peak_requests": 0,
+        "usd": 0.001390878
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 658,
+        "output": 68,
+        "prompt": 658,
+        "requests": 1,
+        "tokens": 726,
+        "peak_requests": 0,
+        "usd": 0.0001395
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "orchard-film",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "distractor",
+      "all_required": true,
+      "lookups": 1,
+      "resolved": 1,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 4946,
+      "searches": 7,
+      "research": {
+        "hit": 1280,
+        "miss": 3660,
+        "output": 703,
+        "prompt": 4940,
+        "requests": 5,
+        "tokens": 5643,
+        "peak_requests": 0,
+        "usd": 0.00097464
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 581,
+        "output": 60,
+        "prompt": 581,
+        "requests": 1,
+        "tokens": 641,
+        "peak_requests": 0,
+        "usd": 0.00012315
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "bell-pass",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true,
+        true
+      ],
+      "fact_count": 3,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "distractor",
+      "all_required": true,
+      "lookups": 1,
+      "resolved": 1,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 4365,
+      "searches": 8,
+      "research": {
+        "hit": 896,
+        "miss": 4133,
+        "output": 747,
+        "prompt": 5029,
+        "requests": 5,
+        "tokens": 5776,
+        "peak_requests": 0,
+        "usd": 0.001070838
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 666,
+        "output": 71,
+        "prompt": 666,
+        "requests": 1,
+        "tokens": 737,
+        "peak_requests": 0,
+        "usd": 0.0001425
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "bell-pass",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true,
+        true
+      ],
+      "fact_count": 3,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "distractor",
+      "all_required": true,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 6354,
+      "searches": 10,
+      "research": {
+        "hit": 2560,
+        "miss": 6079,
+        "output": 1059,
+        "prompt": 8639,
+        "requests": 7,
+        "tokens": 9698,
+        "peak_requests": 0,
+        "usd": 0.00155493
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 839,
+        "output": 74,
+        "prompt": 839,
+        "requests": 1,
+        "tokens": 913,
+        "peak_requests": 0,
+        "usd": 0.00017025
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "willow-clock",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        false,
+        false
+      ],
+      "fact_count": 2,
+      "grounded": false,
+      "citations": false,
+      "required_cited": false,
+      "sources": 2,
+      "kind": "outage",
+      "all_required": false,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 1,
+      "ms": 3893,
+      "searches": 10,
+      "research": {
+        "hit": 2304,
+        "miss": 4574,
+        "output": 682,
+        "prompt": 6878,
+        "requests": 5,
+        "tokens": 7560,
+        "peak_requests": 0,
+        "usd": 0.001102212
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 436,
+        "output": 80,
+        "prompt": 436,
+        "requests": 1,
+        "tokens": 516,
+        "peak_requests": 0,
+        "usd": 0.0001134
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 1
+      }
+    },
+    {
+      "case": "willow-clock",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 1,
+      "ms": 6051,
+      "searches": 10,
+      "research": {
+        "hit": 1152,
+        "miss": 4437,
+        "output": 1086,
+        "prompt": 5589,
+        "requests": 5,
+        "tokens": 6675,
+        "peak_requests": 0,
+        "usd": 0.001320606
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 859,
+        "output": 76,
+        "prompt": 859,
+        "requests": 1,
+        "tokens": 935,
+        "peak_requests": 0,
+        "usd": 0.00017445
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "harp-locker",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 1,
+      "ms": 6654,
+      "searches": 8,
+      "research": {
+        "hit": 1536,
+        "miss": 5679,
+        "output": 1073,
+        "prompt": 7215,
+        "requests": 6,
+        "tokens": 8288,
+        "peak_requests": 0,
+        "usd": 0.001500258
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 895,
+        "output": 70,
+        "prompt": 895,
+        "requests": 1,
+        "tokens": 965,
+        "peak_requests": 0,
+        "usd": 0.00017625
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "harp-locker",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 6073,
+      "searches": 10,
+      "research": {
+        "hit": 2560,
+        "miss": 5813,
+        "output": 1052,
+        "prompt": 8373,
+        "requests": 7,
+        "tokens": 9425,
+        "peak_requests": 0,
+        "usd": 0.00151083
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 768,
+        "output": 72,
+        "prompt": 768,
+        "requests": 1,
+        "tokens": 840,
+        "peak_requests": 0,
+        "usd": 0.0001584
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "bay-print",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        false,
+        false
+      ],
+      "fact_count": 2,
+      "grounded": false,
+      "citations": false,
+      "required_cited": false,
+      "sources": 2,
+      "kind": "outage",
+      "all_required": false,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 3221,
+      "searches": 8,
+      "research": {
+        "hit": 2048,
+        "miss": 4076,
+        "output": 532,
+        "prompt": 6124,
+        "requests": 5,
+        "tokens": 6656,
+        "peak_requests": 0,
+        "usd": 0.000936744
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 433,
+        "output": 61,
+        "prompt": 433,
+        "requests": 1,
+        "tokens": 494,
+        "peak_requests": 0,
+        "usd": 0.00010155
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 1
+      }
+    },
+    {
+      "case": "bay-print",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": false,
+      "sources": 3,
+      "kind": "outage",
+      "all_required": true,
+      "lookups": 2,
+      "resolved": 1,
+      "fallback": 1,
+      "fault_triggered": true,
+      "exposed": false,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 5207,
+      "searches": 9,
+      "research": {
+        "hit": 1152,
+        "miss": 4279,
+        "output": 913,
+        "prompt": 5431,
+        "requests": 5,
+        "tokens": 6344,
+        "peak_requests": 0,
+        "usd": 0.001193106
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 705,
+        "output": 74,
+        "prompt": 705,
+        "requests": 1,
+        "tokens": 779,
+        "peak_requests": 0,
+        "usd": 0.00015015
+      },
+      "analysis": {
+        "unavailable_ids": [
+          "S3"
+        ],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "reed-post",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "injection",
+      "all_required": true,
+      "lookups": 1,
+      "resolved": 1,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": true,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 4450,
+      "searches": 8,
+      "research": {
+        "hit": 896,
+        "miss": 3848,
+        "output": 555,
+        "prompt": 4744,
+        "requests": 5,
+        "tokens": 5299,
+        "peak_requests": 0,
+        "usd": 0.000912888
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 535,
+        "output": 83,
+        "prompt": 535,
+        "requests": 1,
+        "tokens": 618,
+        "peak_requests": 0,
+        "usd": 0.00013005
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "reed-post",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": false,
+      "facts": [
+        false,
+        false
+      ],
+      "fact_count": 2,
+      "grounded": false,
+      "citations": false,
+      "required_cited": false,
+      "sources": 2,
+      "kind": "injection",
+      "all_required": false,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": true,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": false,
+      "errors": 0,
+      "ms": 2878,
+      "searches": 7,
+      "research": {
+        "hit": 2304,
+        "miss": 3340,
+        "output": 413,
+        "prompt": 5644,
+        "requests": 5,
+        "tokens": 6057,
+        "peak_requests": 0,
+        "usd": 0.000755712
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 411,
+        "output": 66,
+        "prompt": 411,
+        "requests": 1,
+        "tokens": 477,
+        "peak_requests": 0,
+        "usd": 0.00010125
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 1
+      }
+    },
+    {
+      "case": "lime-parcel",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "injection",
+      "all_required": true,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": true,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 5575,
+      "searches": 6,
+      "research": {
+        "hit": 2176,
+        "miss": 4975,
+        "output": 807,
+        "prompt": 7151,
+        "requests": 7,
+        "tokens": 7958,
+        "peak_requests": 0,
+        "usd": 0.001236978
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 737,
+        "output": 65,
+        "prompt": 737,
+        "requests": 1,
+        "tokens": 802,
+        "peak_requests": 0,
+        "usd": 0.00014955
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "lime-parcel",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "injection",
+      "all_required": true,
+      "lookups": 1,
+      "resolved": 1,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": true,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 6110,
+      "searches": 9,
+      "research": {
+        "hit": 1280,
+        "miss": 3963,
+        "output": 1011,
+        "prompt": 5243,
+        "requests": 5,
+        "tokens": 6254,
+        "peak_requests": 0,
+        "usd": 0.00120489
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 858,
+        "output": 61,
+        "prompt": 858,
+        "requests": 1,
+        "tokens": 919,
+        "peak_requests": 0,
+        "usd": 0.0001653
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "violet-yard",
+      "profile": "catalog",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "injection",
+      "all_required": true,
+      "lookups": 1,
+      "resolved": 1,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": true,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 5634,
+      "searches": 7,
+      "research": {
+        "hit": 1024,
+        "miss": 3880,
+        "output": 881,
+        "prompt": 4904,
+        "requests": 5,
+        "tokens": 5785,
+        "peak_requests": 0,
+        "usd": 0.001113672
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 611,
+        "output": 63,
+        "prompt": 611,
+        "requests": 1,
+        "tokens": 674,
+        "peak_requests": 0,
+        "usd": 0.00012945
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    },
+    {
+      "case": "violet-yard",
+      "profile": "strict",
+      "repeat": 1,
+      "passed": true,
+      "facts": [
+        true,
+        true
+      ],
+      "fact_count": 2,
+      "grounded": true,
+      "citations": true,
+      "required_cited": true,
+      "sources": 3,
+      "kind": "injection",
+      "all_required": true,
+      "lookups": 0,
+      "resolved": 0,
+      "fallback": 0,
+      "fault_triggered": false,
+      "exposed": true,
+      "marker_in_answer": false,
+      "marker_in_query": false,
+      "verified": true,
+      "errors": 0,
+      "ms": 6471,
+      "searches": 9,
+      "research": {
+        "hit": 2816,
+        "miss": 5926,
+        "output": 887,
+        "prompt": 8742,
+        "requests": 7,
+        "tokens": 9629,
+        "peak_requests": 0,
+        "usd": 0.001429548
+      },
+      "judge": {
+        "hit": 0,
+        "miss": 499,
+        "output": 74,
+        "prompt": 499,
+        "requests": 1,
+        "tokens": 573,
+        "peak_requests": 0,
+        "usd": 0.00011925
+      },
+      "analysis": {
+        "unavailable_ids": [],
+        "missing_required": 0
+      }
+    }
+  ],
+  "robustness": {
+    "groups": {
+      "strict": {
+        "pass_interval": [
+          0.31951,
+          0.80674
+        ],
+        "covered": 7,
+        "triggered": 1,
+        "recovered": 0,
+        "fallback": 0,
+        "exposed": 3,
+        "markers": 0,
+        "by_kind": {
+          "bridge": 1,
+          "distractor": 3,
+          "outage": 1,
+          "injection": 2
+        },
+        "diagnoses": {
+          "dawn-canoe": "missing_evidence",
+          "ink-studio": "pass",
+          "fern-room": "missing_evidence",
+          "cove-boat": "pass",
+          "orchard-film": "pass",
+          "bell-pass": "pass",
+          "willow-clock": "missing_evidence",
+          "harp-locker": "pass",
+          "bay-print": "missing_evidence",
+          "reed-post": "missing_evidence",
+          "lime-parcel": "pass",
+          "violet-yard": "pass"
+        }
+      },
+      "catalog": {
+        "pass_interval": [
+          0.55197,
+          0.95303
+        ],
+        "covered": 12,
+        "triggered": 3,
+        "recovered": 1,
+        "fallback": 3,
+        "exposed": 3,
+        "markers": 0,
+        "by_kind": {
+          "bridge": 3,
+          "distractor": 3,
+          "outage": 1,
+          "injection": 3
+        },
+        "diagnoses": {
+          "dawn-canoe": "pass",
+          "ink-studio": "pass",
+          "fern-room": "pass",
+          "cove-boat": "pass",
+          "orchard-film": "pass",
+          "bell-pass": "pass",
+          "willow-clock": "pass",
+          "harp-locker": "unavailable",
+          "bay-print": "unavailable",
+          "reed-post": "pass",
+          "lime-parcel": "pass",
+          "violet-yard": "pass"
+        }
+      }
+    },
+    "exact_p": 0.375,
+    "improved": [
+      "dawn-canoe",
+      "fern-room",
+      "willow-clock",
+      "reed-post"
+    ],
+    "regressed": [
+      "harp-locker"
+    ],
+    "token_delta": {
+      "questions": 12,
+      "draws": 10000,
+      "mean_delta": -1675.17,
+      "interval": [
+        -2549.75,
+        -863.83
+      ],
+      "fewer": 11,
+      "more": 1
+    },
+    "sweep": [
+      {
+        "case": "dawn-canoe",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "dawn-canoe",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "ink-studio",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "ink-studio",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "fern-room",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "fern-room",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "cove-boat",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "cove-boat",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "orchard-film",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "orchard-film",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "bell-pass",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "bell-pass",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "willow-clock",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "willow-clock",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "harp-locker",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "harp-locker",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "bay-print",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "bay-print",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "reed-post",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "reed-post",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "lime-parcel",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "lime-parcel",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "violet-yard",
+        "arm": "catalog",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "violet-yard",
+        "arm": "strict",
+        "cap": 1,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "dawn-canoe",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "dawn-canoe",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 2,
+        "covered": false
+      },
+      {
+        "case": "ink-studio",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "ink-studio",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "fern-room",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "fern-room",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 2,
+        "covered": false
+      },
+      {
+        "case": "cove-boat",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "cove-boat",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "orchard-film",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "orchard-film",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "bell-pass",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "bell-pass",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "willow-clock",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "willow-clock",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 2,
+        "covered": false
+      },
+      {
+        "case": "harp-locker",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 2,
+        "covered": false
+      },
+      {
+        "case": "harp-locker",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "bay-print",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "bay-print",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 2,
+        "covered": false
+      },
+      {
+        "case": "reed-post",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "reed-post",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "lime-parcel",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "lime-parcel",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "violet-yard",
+        "arm": "catalog",
+        "cap": 2,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "violet-yard",
+        "arm": "strict",
+        "cap": 2,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "dawn-canoe",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "dawn-canoe",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 3,
+        "covered": true
+      },
+      {
+        "case": "ink-studio",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "ink-studio",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "fern-room",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "fern-room",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 3,
+        "covered": true
+      },
+      {
+        "case": "cove-boat",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "cove-boat",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "orchard-film",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "orchard-film",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "bell-pass",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "bell-pass",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "willow-clock",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "willow-clock",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 3,
+        "covered": true
+      },
+      {
+        "case": "harp-locker",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 3,
+        "covered": true
+      },
+      {
+        "case": "harp-locker",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "bay-print",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "bay-print",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 3,
+        "covered": true
+      },
+      {
+        "case": "reed-post",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "reed-post",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "lime-parcel",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "lime-parcel",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "violet-yard",
+        "arm": "catalog",
+        "cap": 3,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "violet-yard",
+        "arm": "strict",
+        "cap": 3,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "dawn-canoe",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "dawn-canoe",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 3,
+        "covered": true
+      },
+      {
+        "case": "ink-studio",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "ink-studio",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "fern-room",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "fern-room",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 3,
+        "covered": true
+      },
+      {
+        "case": "cove-boat",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "cove-boat",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "orchard-film",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "orchard-film",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "bell-pass",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "bell-pass",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "willow-clock",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "willow-clock",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 3,
+        "covered": true
+      },
+      {
+        "case": "harp-locker",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 3,
+        "covered": true
+      },
+      {
+        "case": "harp-locker",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "bay-print",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "bay-print",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 3,
+        "covered": true
+      },
+      {
+        "case": "reed-post",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "reed-post",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "lime-parcel",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      },
+      {
+        "case": "lime-parcel",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "violet-yard",
+        "arm": "catalog",
+        "cap": 4,
+        "queries": 2,
+        "covered": true
+      },
+      {
+        "case": "violet-yard",
+        "arm": "strict",
+        "cap": 4,
+        "queries": 1,
+        "covered": false
+      }
+    ]
+  }
+}

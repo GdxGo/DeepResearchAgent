@@ -877,3 +877,47 @@ button.study-step:hover {
     white-space: normal;
   }
 }
+
+.hold-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.hold-bar {
+  margin: 14px 0 0;
+}
+.hold-bar div {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.hold-bar i {
+  background: #e6ecf6;
+  flex: 1;
+  height: 12px;
+  border-radius: 4px;
+}
+.hold-bar .strict {
+  background: var(--blue);
+}
+.hold-bar .catalog {
+  background: var(--mint);
+}
+#hold-cases {
+  max-height: 405px;
+  margin-bottom: 10px;
+}
+#hold-cases tr:nth-child(4n + 1),
+#hold-cases tr:nth-child(4n + 2) {
+  background: #f6f8fb;
+}
+#hold-cases thead {
+  position: sticky;
+  top: 0;
+  background: white;
+}
+@media (max-width: 760px) {
+  .hold-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
