@@ -12,9 +12,12 @@ METRICS = ("em", "f1", "sp_em", "sp_f1", "sp_recall", "joint_em", "joint_f1")
 
 
 def summarize(spec, rows):
-    expected = [(case, arm) for case, arm in h.schedule(spec["ids"])]
+    arms = spec["arms"]
+    n = len(spec["ids"])
+    expected = list(h.schedule(spec["ids"], arms))
     if (
-        len(set(spec["ids"])) != 24
+        n not in (12, 24)
+        or len(set(spec["ids"])) != n
         or [(r["id"], r["arm"]) for r in rows] != expected
         or sum(r["calls"] for r in rows) != spec["cap"]
     ):
@@ -22,7 +25,7 @@ def summarize(spec, rows):
     for i, r in enumerate(rows):
         if (
             r["kind"] != ("bridge", "comparison")[i // 3 % 2]
-            or r["calls"] != h.COST[r["arm"]]
+            or r["calls"] != spec["requests"][r["arm"]]
             or any(
                 type(r[k]) is not int or r[k] < 0 for k in ("prompt", "output", "ms", "fallbacks")
             )
@@ -36,7 +39,7 @@ def summarize(spec, rows):
             raise ValueError("inconsistent trial metrics")
     groups = {}
     scores = {}
-    for arm in h.ARMS:
+    for arm in arms:
         data = [r for r in rows if r["arm"] == arm]
         scores[arm] = np.array([r["joint_f1"] for r in data])
         groups[arm] = dict(
@@ -55,9 +58,11 @@ def summarize(spec, rows):
         )
     rng = np.random.default_rng(1701)
     # Keep equal type weights and all arms for each resampled question.
-    indices = np.hstack([rng.integers(0, 12, (10000, 12)) * 2 + offset for offset in (0, 1)])
+    indices = np.hstack(
+        [rng.integers(0, n // 2, (10000, n // 2)) * 2 + offset for offset in (0, 1)]
+    )
     pairs = {}
-    for left, right in (("react", "single"), ("team", "single"), ("team", "react")):
+    for left, right in ((arms[1], arms[0]), (arms[2], arms[0]), (arms[2], arms[1])):
         delta = scores[left] - scores[right]
         ci = np.percentile(delta[indices].mean(axis=1), [2.5, 97.5])
         signs = np.sign(delta.round(12))
@@ -81,6 +86,10 @@ def check_observations(row, arm, trial):
         seen.append(pick)
     if len(seen) != 4 or seen != trial["pages"] or trial["fallbacks"] != bad:
         raise ValueError("inconsistent page trace")
+    return check_citations(row, seen, trial)
+
+
+def check_citations(row, seen, trial):
     titles = row["context"]["title"]
     sentences = row["context"]["sentences"]
     visible = {(titles[d], i) for d in seen for i in range(len(sentences[d]))}
@@ -93,23 +102,25 @@ def check_observations(row, arm, trial):
     return h.support_set(row) <= visible
 
 
-def audit(cases, directory):
-    usage = ledger(entries(directory / "requests.jsonl"), h.LIMIT)
+def audit(cases, directory, *, protocol=h.protocol, observe=check_observations):
+    spec = protocol(cases)
+    arms = spec["arms"]
+    usage = ledger(entries(directory / "requests.jsonl"), spec["cap"])
     trials = entries(directory / "trials.jsonl")
     gold = []
-    predictions = {a: dict(answer={}, sp={}) for a in h.ARMS}
+    predictions = {a: dict(answer={}, sp={}) for a in arms}
     rows = []
     for r in cases:
         gold.append(
             {"_id": r["id"], "answer": r["answer"], "supporting_facts": sorted(h.support_set(r))}
         )
-    for (row, arm), trial in zip(h.schedule(cases), trials, strict=True):
+    for (row, arm), trial in zip(h.schedule(cases, arms), trials, strict=True):
         key = row["id"]
         name = f"{key}-{arm}"
         if trial["trial"] != name:
             raise ValueError("trial ID mismatch")
         bills = usage.pop((name, "research"), [])
-        covered = check_observations(row, arm, trial)
+        covered = observe(row, arm, trial)
         answer = trial["answer"]
         support = trial["support"]
         predictions[arm]["answer"][key] = answer
@@ -132,7 +143,6 @@ def audit(cases, directory):
         )
     if usage:
         raise ValueError("unknown requests")
-    spec = h.protocol(cases)
     summary = summarize(spec, rows)
     for key, value in {"gold": gold, **predictions}.items():
         (directory / f"{key}.json").write_text(json.dumps(value), encoding="utf8")
@@ -169,11 +179,17 @@ def validate_trace(row):
             bad += 1
         elif pages[j] != pick:
             raise ValueError("invalid selected page")
+    if row["fallbacks"] != bad:
+        raise ValueError("invalid fallback count")
+    check_support(row)
+
+
+def check_support(row):
+    pages = row["pages"]
     gold = {tuple(x) for x in row["required"]}
     cited = {tuple(x) for x in row["cited"]}
     if (
         not gold
-        or row["fallbacks"] != bad
         or row["covered"] != all(p in pages for p, _ in gold)
         or any(p not in pages for p, _ in cited)
         or any(

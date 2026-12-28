@@ -6,6 +6,19 @@ DeepResearchAgent 是一个面向开放式问题的研究工具。它用 LangGra
 
 [协作回放与架构图](docs/studio.md) · [六种策略的对照实验](docs/benchmark-v2.md) · [真实模型试验记录](docs/benchmark-v1.md)
 
+## 第十八阶段 · 并行选页去重与任务重分配
+
+比较原并行组、候选互斥和动态重分配。在 7,296 道 HotpotQA 题上强制两位研究员选择同一页，动态补位使完整证据覆盖率从 58.85% 提高到 78.82%。固定上轮 24 对真实提案回放，找回 1 题、丢失 1 题，覆盖仍为 22/24。本阶段只测证据获取，未重新生成答案。
+
+[覆盖实验与反例](docs/dispatch-v1.md) · [分配逻辑](src/deep_research_agent/dispatch.py) · [离线统计](docs/dispatch-v1-offline.json)
+
+```powershell
+uv run --frozen python -m examples.dispatch --baseline
+Start-Process .\data\evaluations\dispatch-v1\index.html
+```
+
+![并行选页回放](docs/dispatch-v1.png)
+
 ## 第十七阶段 · HotpotQA 多跳问答实测
 
 从公开开发集固定抽取 12 道桥接题和 12 道比较题，用 DeepSeek Flash 完成 72 次作答。单次作答、串行 ReAct、并行双研究员的 Joint F1 分别为 0.4917、0.6496 和 0.6329。串行和并行都严格通过 10/24 题。并行耗时中位数比串行低 21.5%，两位研究员却有 22 道题选择了相同的段落。看板第 13 题展示这一行为如何导致关键材料漏检。

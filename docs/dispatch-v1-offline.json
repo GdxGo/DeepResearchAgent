@@ -1,0 +1,332 @@
+{
+  "forced": {
+    "all": {
+      "n": 7296,
+      "arms": {
+        "team": {
+          "covered": 4294,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 7296,
+          "same": 7296
+        },
+        "split": {
+          "covered": 4294,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 7296,
+          "same": 7296
+        },
+        "dynamic": {
+          "covered": 5751,
+          "gained": 1549,
+          "lost": 92,
+          "changed": 2614,
+          "link": 3321,
+          "bm25": 3975,
+          "same": 7296
+        }
+      },
+      "ci": [
+        0.18983,
+        0.209567
+      ]
+    },
+    "bridge": {
+      "n": 5874,
+      "arms": {
+        "team": {
+          "covered": 3473,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 5874,
+          "same": 5874
+        },
+        "split": {
+          "covered": 3473,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 5874,
+          "same": 5874
+        },
+        "dynamic": {
+          "covered": 4659,
+          "gained": 1268,
+          "lost": 82,
+          "changed": 2130,
+          "link": 2690,
+          "bm25": 3184,
+          "same": 5874
+        }
+      },
+      "ci": [
+        0.190671,
+        0.213143
+      ]
+    },
+    "comparison": {
+      "n": 1422,
+      "arms": {
+        "team": {
+          "covered": 821,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 1422,
+          "same": 1422
+        },
+        "split": {
+          "covered": 821,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 1422,
+          "same": 1422
+        },
+        "dynamic": {
+          "covered": 1092,
+          "gained": 281,
+          "lost": 10,
+          "changed": 484,
+          "link": 631,
+          "bm25": 791,
+          "same": 1422
+        }
+      },
+      "ci": [
+        0.168776,
+        0.211674
+      ]
+    }
+  },
+  "reader": {
+    "all": {
+      "n": 7296,
+      "arms": {
+        "team": {
+          "covered": 5646,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 7296,
+          "same": 7296
+        },
+        "split": {
+          "covered": 5675,
+          "gained": 93,
+          "lost": 64,
+          "changed": 1237,
+          "link": 0,
+          "bm25": 0,
+          "same": 0
+        },
+        "dynamic": {
+          "covered": 5892,
+          "gained": 304,
+          "lost": 58,
+          "changed": 1094,
+          "link": 1324,
+          "bm25": 5972,
+          "same": 7296
+        }
+      },
+      "ci": [
+        0.028646,
+        0.038788
+      ]
+    },
+    "bridge": {
+      "n": 5874,
+      "arms": {
+        "team": {
+          "covered": 4633,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 5874,
+          "same": 5874
+        },
+        "split": {
+          "covered": 4666,
+          "gained": 79,
+          "lost": 46,
+          "changed": 1023,
+          "link": 0,
+          "bm25": 0,
+          "same": 0
+        },
+        "dynamic": {
+          "covered": 4780,
+          "gained": 190,
+          "lost": 43,
+          "changed": 805,
+          "link": 966,
+          "bm25": 4908,
+          "same": 5874
+        }
+      },
+      "ci": [
+        0.019918,
+        0.030133
+      ]
+    },
+    "comparison": {
+      "n": 1422,
+      "arms": {
+        "team": {
+          "covered": 1013,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 1422,
+          "same": 1422
+        },
+        "split": {
+          "covered": 1009,
+          "gained": 14,
+          "lost": 18,
+          "changed": 214,
+          "link": 0,
+          "bm25": 0,
+          "same": 0
+        },
+        "dynamic": {
+          "covered": 1112,
+          "gained": 114,
+          "lost": 15,
+          "changed": 289,
+          "link": 358,
+          "bm25": 1064,
+          "same": 1422
+        }
+      },
+      "ci": [
+        0.054852,
+        0.085091
+      ]
+    }
+  },
+  "previous": {
+    "all": {
+      "n": 24,
+      "arms": {
+        "team": {
+          "covered": 22,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 25,
+          "same": 22
+        },
+        "split": {
+          "covered": 22,
+          "gained": 1,
+          "lost": 1,
+          "changed": 9,
+          "link": 0,
+          "bm25": 28,
+          "same": 22
+        },
+        "dynamic": {
+          "covered": 22,
+          "gained": 1,
+          "lost": 1,
+          "changed": 7,
+          "link": 7,
+          "bm25": 18,
+          "same": 22
+        }
+      },
+      "ci": [
+        -0.125,
+        0.125
+      ]
+    },
+    "bridge": {
+      "n": 12,
+      "arms": {
+        "team": {
+          "covered": 10,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 14,
+          "same": 11
+        },
+        "split": {
+          "covered": 10,
+          "gained": 1,
+          "lost": 1,
+          "changed": 6,
+          "link": 0,
+          "bm25": 15,
+          "same": 11
+        },
+        "dynamic": {
+          "covered": 11,
+          "gained": 1,
+          "lost": 0,
+          "changed": 5,
+          "link": 5,
+          "bm25": 9,
+          "same": 11
+        }
+      },
+      "ci": [
+        0.0,
+        0.25
+      ]
+    },
+    "comparison": {
+      "n": 12,
+      "arms": {
+        "team": {
+          "covered": 12,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "link": 0,
+          "bm25": 11,
+          "same": 11
+        },
+        "split": {
+          "covered": 12,
+          "gained": 0,
+          "lost": 0,
+          "changed": 3,
+          "link": 0,
+          "bm25": 13,
+          "same": 11
+        },
+        "dynamic": {
+          "covered": 11,
+          "gained": 0,
+          "lost": 1,
+          "changed": 2,
+          "link": 2,
+          "bm25": 9,
+          "same": 11
+        }
+      },
+      "ci": [
+        -0.25,
+        0.0
+      ]
+    }
+  }
+}

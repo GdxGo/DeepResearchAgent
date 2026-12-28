@@ -61,18 +61,28 @@ def pools(order, arm):
     return [order[2 + i :: 2] if arm == "split" else order[2:] for i in range(2)]
 
 
+def mentions(pages, src, available):
+    page = pages[src]
+    if "edges" in page:
+        yield from (i for i in available if i in page["edges"])
+        return
+    body = " ".join(s for _, s in page["sentences"]).casefold()
+    for dest in available:
+        title = pages[dest]["title"].strip().casefold()
+        if (
+            len(title) >= 4
+            and title in body
+            and re.search(r"(?<!\w)" + re.escape(title) + r"(?!\w)", body)
+        ):
+            yield dest
+
+
 def follow(pages, visible, available):
     """Use only already assigned bodies and unread titles. New pages take precedence."""
     for src in visible:
-        body = " ".join(s for _, s in pages[src]["sentences"]).casefold()
-        for dest in available:
-            title = pages[dest]["title"].strip().casefold()
-            if (
-                len(title) >= 4
-                and title in body
-                and re.search(r"(?<!\w)" + re.escape(title) + r"(?!\w)", body)
-            ):
-                return dest, src
+        first = next(mentions(pages, src, available), None)
+        if first is not None:
+            return first, src
     return available[0], None
 
 

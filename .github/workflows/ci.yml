@@ -51,6 +51,7 @@ jobs:
           uv run --frozen python -m examples.repair_field --baseline
           uv run --frozen python -m examples.worker_replay --check
           uv run --frozen python -m examples.worker_field --baseline
+          uv run --frozen python -m examples.dispatch --baseline
           uv run --frozen python -m examples.hotpot --baseline
           uv run --frozen python -m examples.beir_bench --baseline
           uv run --frozen python -m examples.selective_offline --check

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>并行研究员 · 选页与重分配</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f6;color:#163343;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:26px}
+header,.bar,nav,.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{border-top:4px solid #127369;padding:14px 0}
+small,.note,footer{font-size:13px;color:#536875}
+small{font-weight:650;letter-spacing:1.6px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,4vw,33px)}h2{font-size:18px}h3{font-size:16px}
+button,input,select{max-width:100%;border:1px solid #c3d1db;border-radius:7px;padding:6px 10px;background:white;color:inherit;font:inherit}
+button,select{cursor:pointer}button[aria-pressed=true]{color:white;background:#18394d;border-color:#18394d}button:disabled{opacity:.42;cursor:default}
+section{padding:19px;border:1px solid #dbe3e9;border-radius:14px;margin:12px 0;background:white}
+#intro{padding:10px 14px;background:#e5efef;border-radius:8px}
+#scope{display:flex;gap:5px}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+td,th{padding:9px 7px;border-bottom:1px solid #e4eaee}
+th{font-size:13px;font-weight:500;color:#526778}
+td:first-child,th:first-child{text-align:left}
+td:nth-child(3){min-width:142px;text-align:left}
+.track{background:#ebeff4;height:7px;border-radius:8px;overflow:hidden}
+.track div{height:100%;background:#91a3b5}
+tr:nth-child(2) .track div{background:#5779a9}
+tr:nth-child(3) .track div{background:#008779}
+#delta{color:#006b61;font-weight:650;margin-top:10px}
+#browse{margin:13px 0 8px}
+#key{overflow-wrap:anywhere}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+article{background:#f5f8fa;border-radius:8px;padding:13px;border-top:3px solid #91a3b5}
+article:nth-child(2){border-color:#5779a9}
+article:nth-child(3){border-color:#008779}
+.chip{display:inline-block;background:#e3eaf0;border-radius:5px;padding:2px 7px;margin:3px 3px 3px 0;font-size:14px}
+.yes{background:#d5eee8;color:#00695e}.no{background:#fce6d9;color:#99491d}
+.read{margin:8px 0}
+.route{padding:8px 0;border-top:1px solid #dae4e9;line-height:1.6}
+.route:last-child{padding-bottom:0}
+footer{padding-top:4px}
+@media(max-width:810px){main{padding:12px}section{padding:13px}#cards{grid-template-columns:1fr}body{font-size:14px}
+td:first-child,th:first-child{position:sticky;left:0;background:white}
+button,select,input{padding:6px 8px}
+td:nth-child(3),th:nth-child(3){display:none}}
+</style>
+<main>
+<header><div><small>DEEP RESEARCH AGENT　 /　 HOTPOTQA　 18</small>
+<h1>并行研究员 · 选页与重分配</h1></div>
+<nav id="modes"><button data-mode="previous">上轮选页回放</button><button data-mode="forced">强制撞选</button><button data-mode="reader">标题匹配</button></nav></header>
+<p id="intro"></p>
+<section>
+<div class="bar"><h2>完整证据覆盖　<span id="count" class="note"></span></h2>
+<nav id="scope"><button data-scope="all">全部</button><button data-scope="bridge">桥接题</button><button data-scope="comparison">比较题</button></nav></div>
+<div class="wrap"><table><thead><tr><th>分配策略</th><th>覆盖题数</th><th>覆盖比例</th><th>同选题数</th><th>按标题补位</th><th>BM25 补位</th><th>找回</th><th>丢失</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p id="delta"></p>
+<div class="note">每次只读四段。包含全部标注段落即为覆盖。找回和丢失均与原并行组逐题比较。补位按次数计，一题可有两次补位。</div>
+</section>
+<section>
+<div class="bar"><h2>逐题追踪 <span id="matches" class="note"></span></h2>
+<div class="controls"><select id="filter" aria-label="筛选动态组结果"><option value="all">全部结果</option><option value="gain">动态组找回</option><option value="loss">动态组丢失</option><option value="link">按标题补位</option><option value="changed">实读集合变化</option></select>
+<input type="search" placeholder="题号或 ID" size="14" aria-label="题号或 ID" id="search"></div></div>
+<div id="details">
+<div id="browse" class="bar"><div id="key"></div><nav><button id="prev">上一题</button><span id="pos"></span><button id="next">下一题</button></nav></div>
+<div id="gold"></div><div id="cards"></div>
+<div class="note">P 为从零开始的段落编号。绿色代表所需证据。初始两页由 BM25 排名决定。A 和 B 分别代表实体研究员与关系研究员。</div>
+</div>
+</section>
+<footer>HotpotQA distractor 开发集 · Yang 等，2018 · CC BY-SA 4.0　/　仅测证据覆盖，没有生成新答案。页面离线运行。</footer>
+</main>
+<script>
+const data=__DATA__;
+const $=s=>document.querySelector(s),arms=["team","split","dynamic"],labels=["原并行组","候选互斥","动态重分配"];
+const intros={
+ previous:"固定第十七阶段的 24 对真实选页，只替换分配规则。互斥组会拒绝不属于本人的候选。无法由此推断模型看到不同候选时会如何选择。",
+ forced:"在另 7,296 道题上强制两位研究员都选 BM25 第三名，模拟同选冲突。互斥组的第二位收到越界选择，按本组排名补位。",
+ reader:"与强制撞选使用同一批题。两个规则相同的模拟研究员从各自候选池查找初始正文提到的标题。全池时选择相同，互斥时各选一页。"};
+const reasons={accept:"保留",duplicate:"重复",outside:"不在候选池",invalid:"无效",seed:"已读"};
+let mode="previous",scope="all",index=0,rows=[];
+const pc=x=>(x*100).toFixed(2),page=n=>n===null?"无":"P"+n;
+function add(parent,tag,text,cls=""){const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el}
+function summary(){
+ for(const b of $("#modes").children)b.setAttribute("aria-pressed",b.dataset.mode===mode);
+ for(const b of $("#scope").children)b.setAttribute("aria-pressed",b.dataset.scope===scope);
+ $("#intro").textContent=intros[mode];
+ const {n,arms:g,ci}=data.summary[mode][scope];
+ $("#count").textContent=n+" 题";$("#metrics").replaceChildren();
+ arms.forEach((a,i)=>{
+ const m=g[a],tr=$("#metrics").insertRow();tr.insertCell().textContent=labels[i];
+ tr.insertCell().textContent=m.covered+" / "+n+"　"+pc(m.covered/n)+"%";
+ const track=add(tr.insertCell(),"div","","track");add(track,"div","").style.width=pc(m.covered/n)+"%";
+ for(const k of ["same","link","bm25","gained","lost"])tr.insertCell().textContent=m[k];
+ });
+ const diff=(g.dynamic.covered-g.team.covered)/n;
+ $("#delta").textContent="动态组相对原并行组　"+(diff>0?"+":"")+pc(diff)+" 个百分点　·　95% 配对区间 ["+ci.map(pc).join(", ")+"] 个百分点";
+}
+const covered=(req,p)=>req.every(i=>p.includes(i));
+function draw(){
+ const [n,r]=rows[index], [id,kind,req,order]=r;
+ $("#key").textContent="第 "+n+" 题 · "+(kind==="bridge"?"桥接":"比较")+" · "+id;
+ $("#pos").textContent=(index+1)+" / "+rows.length;
+ $("#prev").disabled=index===0;$("#next").disabled=index===rows.length-1;
+ $("#gold").textContent="所需段落　"+req.map(page).join("、")+"　 /　初始段落　"+order.slice(0,2).map(page).join("、");
+ $("#cards").replaceChildren();
+ labels.forEach((name,i)=>{
+ const [choices,pages,why,routes,links]=r[4+i],ok=covered(req,pages);
+ const box=add($("#cards"),"article",""),head=add(box,"div","","bar");
+ add(head,"h3",name);add(head,"span",ok?"完整":"缺 "+req.filter(p=>!pages.includes(p)).map(page).join("、"),"chip "+(ok?"yes":"no"));
+ const actual=add(box,"div","实读　","read");for(const p of pages)add(actual,"span",page(p),"chip"+(req.includes(p)?" yes":""));
+ choices.forEach((pick,j)=>{
+ const dest=page(pages[2+j]),line=add(box,"div","","route");
+ add(line,"div",(j?"B":"A")+" 选 "+page(pick)+"　·　"+reasons[why[j]]+"　→　"+dest);
+ const pool=order.slice(2).filter((p,k)=>i!==1||k%2===j);
+ const note=routes[j]==="worker"?"直接采用":routes[j]==="link"?page(links[j])+" 正文提及 "+dest+" 标题":"按 BM25 补位";
+ add(line,"div",note+"　/　候选 "+pool.length+" 页","note");
+ });
+ });
+}
+function update(){
+ summary();const f=$("#filter").value,q=$("#search").value.trim().toLowerCase();
+ rows=[];data.groups[mode].forEach((r,i)=>{
+ if(scope!=="all"&&r[1]!==scope)return;
+ if(q&&String(i+1)!==q&&!r[0].includes(q))return;
+ const a=r[4][1],b=r[6][1],before=covered(r[2],a),after=covered(r[2],b);
+ if(f==="all"||f==="gain"&&!before&&after||f==="loss"&&before&&!after||
+ f==="link"&&r[6][3].includes("link")||f==="changed"&&!covered(a,b))rows.push([i+1,r]);
+ });
+ $("#matches").textContent=" · "+rows.length+" 题";$("#details").hidden=!rows.length;
+ index=mode==="previous"?Math.max(0,rows.findIndex(([i])=>i===13)):0;
+ if(rows.length)draw();
+}
+for(const b of $("#scope").children)b.onclick=()=>{scope=b.dataset.scope;update()};
+for(const b of $("#modes").children)b.onclick=()=>{mode=b.dataset.mode;scope="all";$("#filter").value="all";$("#search").value="";update()};
+$("#prev").onclick=()=>{index--;draw()};$("#next").onclick=()=>{index++;draw()};
+$("#filter").onchange=update;$("#search").oninput=update;update();
+</script></html>
